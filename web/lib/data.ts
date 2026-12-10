@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { rpc, select } from "./supabase";
+import type { Network, NetworkLine, NetworkStation } from "./network";
 import type { Availability, CollectorHealth, CurrentLine, HeatmapCell, Incident, Period } from "./types";
 
 // O coletor grava a cada 2 minutos. Um minuto de cache no servidor é fresco
@@ -84,4 +85,51 @@ export async function getHeatmap(lineId: number, days: number): Promise<HeatmapC
     p_to: to.toISOString(),
     p_line_id: lineId,
   });
+}
+
+/**
+ * Cadastro da rede: linhas com estações, em ordem. Muda só com migration,
+ * então o cache é longo.
+ */
+export async function getNetwork(): Promise<Network> {
+  "use cache";
+  cacheLife("hours");
+  const [lines, operators, stations, positions] = await Promise.all([
+    select<{ id: number; name: string; color_hex: string; operator_id: string | null; mode: string | null }[]>(
+      "lines?select=id,name,color_hex,operator_id,mode&is_active=is.true&order=id",
+    ),
+    select<{ id: string; name: string }[]>("operators?select=id,name"),
+    select<{ id: string; name: string; lat: number; lon: number; wikidata_id: string | null }[]>(
+      "stations?select=id,name,lat,lon,wikidata_id",
+    ),
+    select<{ line_id: number; station_id: string; seq: number }[]>(
+      "line_stations?select=line_id,station_id,seq&order=line_id,seq",
+    ),
+  ]);
+
+  const operatorName = new Map(operators.map((o) => [o.id, o.name]));
+  const byLine = new Map<number, string[]>();
+  for (const p of positions) byLine.set(p.line_id, [...(byLine.get(p.line_id) ?? []), p.station_id]);
+
+  const networkLines: NetworkLine[] = lines
+    .filter((l) => (byLine.get(l.id)?.length ?? 0) > 1)
+    .map((l) => ({
+      id: l.id,
+      name: l.name,
+      color: l.color_hex,
+      operator: l.operator_id ? (operatorName.get(l.operator_id) ?? null) : null,
+      mode: l.mode,
+      stations: byLine.get(l.id)!,
+    }));
+
+  const servedBy = new Map<string, number[]>();
+  for (const l of networkLines) for (const s of l.stations) servedBy.set(s, [...(servedBy.get(s) ?? []), l.id]);
+
+  const networkStations: Record<string, NetworkStation> = {};
+  for (const s of stations) {
+    const served = servedBy.get(s.id);
+    if (!served) continue;
+    networkStations[s.id] = { id: s.id, name: s.name, lat: s.lat, lon: s.lon, wikidataId: s.wikidata_id, lines: served };
+  }
+  return { lines: networkLines, stations: networkStations };
 }

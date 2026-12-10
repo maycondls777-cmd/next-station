@@ -15,8 +15,11 @@ O **coletor da vertente Live**, ligado desde a fase 1 para o histórico
 começar a acumular cedo, e o **front Live** em `web/`: quadro das linhas com as
 últimas 24 h, e uma página por linha com tempo em operação normal, linha do
 tempo de 7 dias, ocorrências e mapa de calor por dia e horário. A página
-inicial também tem um mapa esquemático interativo das linhas 1 a 5 (trens
-animados, estações com a situação atual da linha). O schema já foi desenhado
+inicial tem uma prévia do mapa da rede, e `/rede` traz o mapa esquemático
+completo (Metrô + CPTM, linhas 1 a 13, 15 e 17): busca de estações e linhas,
+filtros por linha, painel da estação com integrações e situação ao vivo,
+zoom e navegação por teclado. Estações e traçados vêm do Wikidata; o mapa é
+um diagrama, sem precisão geográfica. Mockup em `docs/rede-desktop-16x9.png`. O schema já foi desenhado
 para a vertente Route.
 
 | Peça | Onde |
@@ -26,7 +29,7 @@ para a vertente Route.
 | Schema, regra do histórico e consultas | `supabase/migrations/` |
 | Rodada manual pelo Node | `scripts/collect.ts` |
 | Testes (parser, coletor, banco) | `tests/` |
-| Front Live (Next.js) | `web/` |
+| Front Live (Next.js): quadro, linha e mapa da rede `/rede` | `web/` |
 
 **Fontes**, lidas juntas a cada rodada:
 
@@ -90,7 +93,7 @@ npm run dev
 
 Abre em `http://localhost:3000` lendo o banco de produção só com a chave
 publicável (leitura pública por RLS). Os dados ficam em cache de 1 min no
-quadro e de até 10 min no mapa de calor.
+quadro e de até 10 min no mapa de calor. O cadastro da rede fica em cache de algumas horas.
 
 > Atrás de proxy corporativo, o `fetch` do Node só usa `HTTPS_PROXY` com
 > `NODE_USE_ENV_PROXY=1`.

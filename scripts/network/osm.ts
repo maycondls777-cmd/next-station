@@ -46,6 +46,7 @@ export const KNOWN_LINES: readonly KnownLine[] = [
   { id: 3, name: "Vermelha", operatorId: "metro", mode: "metro" },
   { id: 4, name: "Amarela", operatorId: "viaquatro", mode: "metro" },
   { id: 5, name: "Lilás", operatorId: "viamobilidade", mode: "metro" },
+  { id: 6, name: "Laranja", operatorId: "linhauni", mode: "metro" },
   { id: 7, name: "Rubi", operatorId: "cptm", mode: "commuter_rail" },
   { id: 8, name: "Diamante", operatorId: "viamobilidade", mode: "commuter_rail" },
   { id: 9, name: "Esmeralda", operatorId: "viamobilidade", mode: "commuter_rail" },

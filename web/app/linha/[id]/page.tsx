@@ -28,7 +28,7 @@ const HEATMAP_DAYS = 90;
 
 export default function LinePage({ params }: PageProps<"/linha/[id]">) {
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
       <Link href="/" className="text-sm text-ink-2 hover:text-ink">
         ← Todas as linhas
       </Link>

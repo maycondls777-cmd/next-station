@@ -1,0 +1,151 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, LocateFixed, MapPinned, X } from "lucide-react";
+import Link from "next/link";
+import { StatusPill } from "@/components/status";
+import { isInterchange, neighbors, type LiveLine, type Network, type NetworkStation } from "@/lib/network";
+import { Chip } from "./network-search";
+
+export function StationCard({
+  station,
+  network,
+  live,
+  onPickStation,
+  onCenter,
+  onClose,
+}: {
+  station: NetworkStation;
+  network: Network;
+  /** Situação ao vivo por linha (só linhas com fonte de status). */
+  live: Record<number, LiveLine>;
+  onPickStation: (id: string) => void;
+  onCenter: () => void;
+  onClose: () => void;
+}) {
+  const interchange = isInterchange(station);
+  const osm = `https://www.openstreetmap.org/?mlat=${station.lat}&mlon=${station.lon}#map=17/${station.lat}/${station.lon}`;
+
+  return (
+    <article className="rounded-xl border border-rule bg-surface-1" aria-labelledby={`st-${station.id}`}>
+      <header className="flex items-start gap-3 border-b border-rule px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-ink-2">
+            {interchange ? `Integração · ${station.lines.length} linhas` : "Estação"}
+          </p>
+          <h2 id={`st-${station.id}`} className="mt-0.5 text-lg font-semibold leading-snug tracking-tight">
+            {station.name}
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="-mr-1 grid size-8 shrink-0 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink"
+          aria-label="Fechar estação"
+        >
+          <X className="size-4" />
+        </button>
+      </header>
+
+      <ul className="divide-y divide-rule">
+        {station.lines.map((lineId) => {
+          const line = network.lines.find((l) => l.id === lineId)!;
+          const { prev, next } = neighbors(line, station.id);
+          const status = live[lineId];
+          return (
+            <li key={lineId} className="space-y-2 px-4 py-3">
+              <div className="flex items-start gap-2.5">
+                <Chip id={line.id} color={line.color} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium leading-6">
+                    Linha {line.id} – {line.name}
+                    {line.operator && <span className="font-normal text-ink-2"> · {line.operator}</span>}
+                  </p>
+                  {status ? (
+                    <StatusPill status={status.isStale ? null : status.status} />
+                  ) : (
+                    <p className="text-sm text-ink-2">Sem fonte de situação ao vivo</p>
+                  )}
+                </div>
+                {status && (
+                  <Link
+                    href={`/linha/${line.id}`}
+                    className="grid size-8 shrink-0 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink"
+                    aria-label={`Situação e histórico da Linha ${line.id}`}
+                    title="Situação e histórico"
+                  >
+                    <ChevronRight className="size-4" />
+                  </Link>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5 pl-[34px] text-xs">
+                <Neighbor id={prev} network={network} onPick={onPickStation} dir="prev" />
+                <Neighbor id={next} network={network} onPick={onPickStation} dir="next" />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <footer className="flex flex-wrap gap-2 border-t border-rule px-4 py-3">
+        <button
+          type="button"
+          onClick={onCenter}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-rule px-2.5 text-sm font-medium hover:bg-surface-2"
+        >
+          <LocateFixed className="size-4" aria-hidden="true" />
+          Centralizar
+        </button>
+        <a
+          href={osm}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-rule px-2.5 text-sm font-medium hover:bg-surface-2"
+        >
+          <MapPinned className="size-4" aria-hidden="true" />
+          Entorno
+          <span className="sr-only">(abre o OpenStreetMap em nova aba)</span>
+        </a>
+        {station.wikidataId && (
+          <a
+            href={`https://www.wikidata.org/wiki/${station.wikidataId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-auto inline-flex h-8 items-center gap-1 px-1 text-xs text-ink-2 hover:text-ink hover:underline"
+          >
+            Fonte: Wikidata
+            <ExternalLink className="size-3" aria-hidden="true" />
+          </a>
+        )}
+      </footer>
+    </article>
+  );
+}
+
+function Neighbor({
+  id,
+  network,
+  onPick,
+  dir,
+}: {
+  id: string | null;
+  network: Network;
+  onPick: (id: string) => void;
+  dir: "prev" | "next";
+}) {
+  if (!id) {
+    return <span className="inline-flex h-7 items-center rounded-md px-2 text-ink-2">Fim da linha</span>;
+  }
+  const name = network.stations[id]?.name ?? id;
+  return (
+    <button
+      type="button"
+      onClick={() => onPick(id)}
+      className="inline-flex h-7 max-w-full items-center gap-1 rounded-md bg-surface-2 px-2 text-ink hover:bg-rule"
+      aria-label={`${dir === "prev" ? "Estação anterior" : "Próxima estação"}: ${name}`}
+    >
+      {dir === "prev" && <ArrowLeft className="size-3 shrink-0" aria-hidden="true" />}
+      <span className="truncate">{name}</span>
+      {dir === "next" && <ArrowRight className="size-3 shrink-0" aria-hidden="true" />}
+    </button>
+  );
+}

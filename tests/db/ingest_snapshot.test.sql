@@ -116,16 +116,16 @@ select pg_temp.eq((select started_at from line_status_periods where line_id = 1 
 -- 9. Situação desconhecida e linha nova na fonte.
 select pg_temp.ingest(pg_temp.snap(32, jsonb_build_array(
   pg_temp.line(15, 'banana', 'Operação Esquisita'),
-  pg_temp.line(6, 'normal', 'Operação Normal'))));
+  pg_temp.line(16, 'normal', 'Operação Normal'))));
 select pg_temp.eq(pg_temp.open_status(15), 'unknown'::line_status, 'situação fora do enum vira unknown');
 select pg_temp.eq((select status_text from line_status_periods where line_id = 15 and ended_at is null), 'Operação Esquisita', 'texto original preservado');
-select pg_temp.eq((select auto_discovered from lines where id = 6), true, 'linha 6 cadastrada automaticamente');
-select pg_temp.eq((select color_hex from lines where id = 6), '#123456', 'cor da fonte');
+select pg_temp.eq((select auto_discovered from lines where id = 16), true, 'linha 16 cadastrada automaticamente');
+select pg_temp.eq((select color_hex from lines where id = 16), '#123456', 'cor da fonte');
 
 -- 10. Linha some da fonte: fecha na última leitura.
 select pg_temp.ingest(pg_temp.snap(34, jsonb_build_array(pg_temp.line(15, 'banana', 'Operação Esquisita'))));
-select pg_temp.eq((select end_reason from line_status_periods where line_id = 6), 'line_missing', 'linha 6 fechada por sumiço');
-select pg_temp.eq((select ended_at from line_status_periods where line_id = 6), pg_temp.at(32), 'sumiço fecha na última leitura');
+select pg_temp.eq((select end_reason from line_status_periods where line_id = 16), 'line_missing', 'linha 16 fechada por sumiço');
+select pg_temp.eq((select ended_at from line_status_periods where line_id = 16), pg_temp.at(32), 'sumiço fecha na última leitura');
 
 -- 10b. Leitura parcial (a API da Motiva caiu, o Metrô respondeu): a rodada é
 --      ok, o erro fica registrado e as linhas 8 e 9 fecham na última leitura.
@@ -150,9 +150,9 @@ select pg_temp.eq((select route_usable from line_status_current where line_id = 
 select pg_temp.eq((select route_time_factor from line_status_current where line_id = 1), 1.00, 'linha normal fator 1');
 select pg_temp.eq((select is_stale from line_status_current where line_id = 1), false, 'leitura fresca');
 select pg_temp.eq((select incident_started_at from line_status_current where line_id = 4), pg_temp.at(56), 'ocorrência atual na view');
-select pg_temp.eq((select count(*) from line_status_current where line_id = 6)::int, 1, 'linha descoberta aparece');
-select pg_temp.eq((select is_stale from line_status_current where line_id = 6), true, 'linha sumida = dado velho');
-select pg_temp.eq((select route_usable from line_status_current where line_id = 6), true, 'dado velho assume utilizável');
+select pg_temp.eq((select count(*) from line_status_current where line_id = 16)::int, 1, 'linha descoberta aparece');
+select pg_temp.eq((select is_stale from line_status_current where line_id = 16), true, 'linha sumida = dado velho');
+select pg_temp.eq((select route_usable from line_status_current where line_id = 16), true, 'dado velho assume utilizável');
 
 -- line_status_at: o passado.
 select pg_temp.eq((select status from line_status_at(pg_temp.at(5)) where line_id = 3), 'reduced_speed'::line_status, 'linha 3 reduzida em +5');

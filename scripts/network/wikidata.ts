@@ -24,6 +24,7 @@ export const WIKIDATA_LINES: Readonly<Record<number, string>> = {
   3: "Q3294315",
   4: "Q3308457",
   5: "Q3308465",
+  6: "Q3293620",
   7: "Q3296728",
   8: "Q3296720",
   9: "Q5245848",

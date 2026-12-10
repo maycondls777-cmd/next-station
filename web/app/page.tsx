@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { CollectorHealthNote } from "@/components/collector-health";
-import { LiveMap } from "@/components/live-map";
+import { NetworkExplorer } from "@/components/network/network-explorer";
 import { LineBadge, StatusPill } from "@/components/status";
 import { Timeline, TimelineLegend } from "@/components/timeline";
-import { getCollectorHealth, getCurrentLines, getRecentPeriods } from "@/lib/data";
+import { getCollectorHealth, getCurrentLines, getNetwork, getRecentPeriods } from "@/lib/data";
 import { formatAgo, formatTime } from "@/lib/format";
-import { buildMetroMapItems, METRO_MAP_LINES } from "@/lib/metro-map";
+import { liveByLine } from "@/lib/network-live";
 
 export default function Home() {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Situação das linhas</h1>
         <p className="mt-1 text-sm text-ink-2">Metrô de São Paulo e linhas 8 e 9, agora e nas últimas 24 horas.</p>
@@ -31,7 +31,12 @@ function usefulDetail(detail: string | null, statusText: string | null) {
 }
 
 async function Board() {
-  const [lines, health, recent] = await Promise.all([getCurrentLines(), getCollectorHealth(), getRecentPeriods(24)]);
+  const [lines, health, recent, network] = await Promise.all([
+    getCurrentLines(),
+    getCollectorHealth(),
+    getRecentPeriods(24),
+    getNetwork(),
+  ]);
   const normal = lines.filter((l) => l.status === "normal" && !l.is_stale).length;
   const disrupted = lines.filter((l) => l.is_disruption && !l.is_stale).length;
 
@@ -81,7 +86,7 @@ async function Board() {
       </ul>
       <TimelineLegend />
 
-      <LiveMap items={buildMetroMapItems(lines)} lines={METRO_MAP_LINES} />
+      <NetworkExplorer network={network} live={liveByLine(lines)} variant="compact" />
     </>
   );
 }
