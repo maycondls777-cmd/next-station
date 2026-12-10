@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ShieldCheck, Timer, Users } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 import { AlertsCard } from "@/components/home/alerts-card";
 import { Hero } from "@/components/home/hero";
@@ -137,9 +138,16 @@ async function LinesSection() {
             </div>
             {unmonitored.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1">Ainda sem situação oficial:</span>
+                <span className="mr-1">Sem fonte pública de situação ao vivo (veja horário e canal oficial):</span>
                 {unmonitored.map((l) => (
-                  <LineBadge key={l.id} id={l.id} color={l.color} size="sm" />
+                  <Link
+                    key={l.id}
+                    href={`/linha/${l.id}`}
+                    aria-label={`Linha ${l.id} – ${l.name}: horário e canal oficial`}
+                    className="rounded-md transition hover:opacity-80"
+                  >
+                    <LineBadge id={l.id} color={l.color} size="sm" />
+                  </Link>
                 ))}
               </div>
             )}

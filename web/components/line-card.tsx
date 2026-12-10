@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { OpenBadge } from "@/components/line-hours";
 import { formatAgo, formatTime } from "@/lib/format";
 import { STATUS, usefulDetail } from "@/lib/status";
 import type { CurrentLine, Period } from "@/lib/types";
@@ -43,6 +44,9 @@ export function LineCard({
             <ChevronRight className="size-4 shrink-0 text-ink-2 transition group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
           </div>
           <StatusPill status={status} />
+          <div className="mt-1">
+            <OpenBadge lineId={line.line_id} />
+          </div>
         </div>
       </div>
 

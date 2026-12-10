@@ -2,7 +2,9 @@
 
 import { ArrowLeft, ArrowRight, ChevronRight, LocateFixed, X } from "lucide-react";
 import Link from "next/link";
+import { OpenBadge, TransferRules } from "@/components/line-hours";
 import { StatusPill } from "@/components/status";
+import { transfersAt } from "@/lib/operating-hours";
 import { isInterchange, neighbors, type LiveLine, type Network, type NetworkStation } from "@/lib/network";
 import { NearbyButton } from "./nearby-dialog";
 import { Chip } from "./network-search";
@@ -27,6 +29,7 @@ export function StationCard({
   actions?: React.ReactNode;
 }) {
   const interchange = isInterchange(station);
+  const transfers = transfersAt(station.id, station.lines);
 
   return (
     <article className="glass rounded-2xl" aria-labelledby={`st-${station.id}`}>
@@ -66,19 +69,20 @@ export function StationCard({
                   {status ? (
                     <StatusPill status={status.isStale ? null : status.status} />
                   ) : (
-                    <p className="text-sm text-ink-2">Sem fonte de situação ao vivo</p>
+                    <p className="text-sm text-ink-2">Sem fonte pública de situação ao vivo</p>
                   )}
+                  <div className="mt-1">
+                    <OpenBadge lineId={line.id} />
+                  </div>
                 </div>
-                {status && (
-                  <Link
-                    href={`/linha/${line.id}`}
-                    className="grid size-8 shrink-0 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink"
-                    aria-label={`Situação e histórico da Linha ${line.id}`}
-                    title="Situação e histórico"
-                  >
-                    <ChevronRight className="size-4" />
-                  </Link>
-                )}
+                <Link
+                  href={`/linha/${line.id}`}
+                  className="grid size-8 shrink-0 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink"
+                  aria-label={`Detalhes da Linha ${line.id}`}
+                  title="Detalhes da linha"
+                >
+                  <ChevronRight className="size-4" />
+                </Link>
               </div>
               <div className="flex flex-wrap gap-1.5 pl-[34px] text-xs">
                 <Neighbor id={prev} network={network} onPick={onPickStation} dir="prev" />
@@ -88,6 +92,12 @@ export function StationCard({
           );
         })}
       </ul>
+
+      {transfers.length > 0 && (
+        <div className="border-t border-rule px-4 py-3">
+          <TransferRules rules={transfers} />
+        </div>
+      )}
 
       {actions && <div className="border-t border-rule px-4 py-3">{actions}</div>}
 

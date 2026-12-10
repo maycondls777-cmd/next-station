@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { IncidentList } from "@/components/incident-list";
 import { Heatmap } from "@/components/heatmap";
+import { LineHoursPanel, SourceLink } from "@/components/line-hours";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LineRatings } from "@/components/ratings/line-ratings";
 import { RatingsProvider } from "@/components/ratings/ratings-provider";
@@ -16,8 +17,11 @@ import {
   getCurrentLines,
   getHeatmap,
   getIncidents,
+  getNetwork,
   getRecentPeriods,
 } from "@/lib/data";
+import type { NetworkLine } from "@/lib/network";
+import { SOURCES } from "@/lib/operating-hours";
 import { publicSupabase } from "@/lib/supabase";
 import { formatDateTime, formatDay, formatDuration, formatPercent } from "@/lib/format";
 import { clampFrom, usefulDetail } from "@/lib/status";
@@ -26,15 +30,15 @@ import type { Availability } from "@/lib/types";
 // Linhas conhecidas: pré-renderizadas no build. Uma linha nova (ex.: 6) ainda
 // abre pela URL, renderizada na primeira visita.
 export function generateStaticParams() {
-  return [1, 2, 3, 4, 5, 8, 9, 15, 17].map((id) => ({ id: String(id) }));
+  return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17].map((id) => ({ id: String(id) }));
 }
 
 const HEATMAP_DAYS = 90;
 
 export async function generateMetadata({ params }: PageProps<"/linha/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const line = (await getCurrentLines()).find((l) => String(l.line_id) === id);
-  const title = line ? `Linha ${line.line_id} – ${line.line_name}` : `Linha ${id}`;
+  const line = (await getNetwork()).lines.find((l) => String(l.id) === id);
+  const title = line ? `Linha ${line.id} – ${line.name}` : `Linha ${id}`;
   return {
     title,
     description: `${title}: situação atual, linha do tempo de 7 dias, ocorrências e mapa de calor por dia e horário.`,
@@ -75,7 +79,8 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
 
-  const [lines, health, week, day, sevenDays, month, incidents, heatmap] = await Promise.all([
+  const [network, lines, health, week, day, sevenDays, month, incidents, heatmap] = await Promise.all([
+    getNetwork(),
     getCurrentLines(),
     getCollectorHealth(),
     getRecentPeriods(24 * 7, id),
@@ -86,7 +91,11 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
     getHeatmap(id, HEATMAP_DAYS),
   ]);
   const line = lines.find((l) => l.line_id === id);
-  if (!line) notFound();
+  if (!line) {
+    const unmonitored = network.lines.find((l) => l.id === id);
+    if (!unmonitored) notFound();
+    return <UnmonitoredLine line={unmonitored} />;
+  }
 
   const d1 = ratioOf(day, id);
   const d7 = ratioOf(sevenDays, id);
@@ -190,7 +199,8 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
           </Section>
         </div>
 
-        <aside className="order-first lg:order-none lg:sticky lg:top-20 lg:self-start">
+        <aside className="order-first space-y-8 lg:order-none lg:sticky lg:top-20 lg:self-start">
+          <LineHoursPanel lineId={line.line_id} />
           <Section title="Como está para quem está viajando" text="Avaliações anônimas dos últimos 30 minutos. Não é informação oficial.">
             <LineRatings
               lines={[{ id: line.line_id, name: line.line_name, color: line.color_hex }]}
@@ -211,5 +221,50 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
       <dd className="mt-1 text-2xl font-bold tabular-nums text-white">{value}</dd>
       {hint && <dd className="mt-0.5 text-xs text-ink-2">{hint}</dd>}
     </div>
+  );
+}
+
+/** Linha do cadastro sem fonte pública de situação ao vivo (CPTM e Linha 6). */
+function UnmonitoredLine({ line }: { line: NetworkLine }) {
+  const cptm = line.operator === "CPTM";
+  return (
+    <>
+      <nav aria-label="Voltar">
+        <Link href="/#linhas" className="inline-flex items-center gap-1 text-sm text-ink-2 transition hover:text-white">
+          <ArrowLeft className="size-4" aria-hidden="true" /> Todas as linhas
+        </Link>
+      </nav>
+      <header className="card line-stripe p-5 pt-7 sm:p-7 sm:pt-9" style={{ "--line": line.color } as React.CSSProperties}>
+        <div className="flex items-start gap-4">
+          <LineBadge id={line.id} color={line.color} size="lg" />
+          <div className="min-w-0 space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-2">
+              Linha {line.id}
+              {line.operator && ` · ${line.operator}`}
+            </p>
+            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{line.name}</h1>
+            <StatusPill status={null} size="lg" />
+          </div>
+        </div>
+      </header>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="card space-y-3 p-4" aria-labelledby="sem-fonte">
+          <h2 id="sem-fonte" className="text-sm font-semibold text-white">
+            Por que não há situação ao vivo
+          </h2>
+          <p className="text-sm text-ink">
+            O NextSampa só mostra a situação que lê de uma fonte pública do operador.{" "}
+            {cptm
+              ? "Para as linhas da CPTM ainda não há uma: o quadro do site é montado no navegador e bloqueia leitura automatizada, e não contornamos esse bloqueio. Para saber agora, use o site ou o aplicativo oficial da CPTM."
+              : "Ainda não conectamos uma fonte do operador desta linha. Para saber agora, use os canais oficiais do operador."}
+          </p>
+          <p className="text-sm text-ink">
+            A linha continua no mapa e no planejador de rotas, que a considera em operação normal.
+          </p>
+          {cptm && <SourceLink source={SOURCES.cptm} />}
+        </section>
+        <LineHoursPanel lineId={line.id} />
+      </div>
+    </>
   );
 }
