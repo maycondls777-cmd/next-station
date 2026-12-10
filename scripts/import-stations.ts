@@ -3,6 +3,8 @@
  *
  *   npm run import:stations                      # busca no Overpass
  *   npm run import:stations -- --file osm.json   # usa uma resposta salva
+ *   npm run import:stations -- --url https://overpass.kumi.systems/api/interpreter
+ *                                                # outro servidor Overpass
  *
  * Grava:
  *   supabase/data/osm-network.json                   resposta bruta (para conferência)
@@ -23,15 +25,21 @@ function arg(name: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 
-async function fetchOverpass(): Promise<string> {
-  const res = await fetch(OVERPASS_URL, {
+async function fetchOverpass(url: string): Promise<string> {
+  const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "next-station-importer" },
     body: new URLSearchParams({ data: overpassQuery() }),
     signal: AbortSignal.timeout(240_000),
   });
   if (!res.ok) throw new Error(`Overpass respondeu ${res.status}`);
-  return res.text();
+  const body = await res.text();
+  // Erro do Overpass vem em HTML com status 200 ("runtime error: ...").
+  if (!body.trimStart().startsWith("{")) {
+    const reason = /<strong[^>]*>Error<\/strong>:\s*([^<]+)/i.exec(body)?.[1]?.trim();
+    throw new Error(`Overpass não devolveu JSON${reason ? `: ${reason}` : ""}`);
+  }
+  return body;
 }
 
 function stamp(d: Date): string {
@@ -39,7 +47,7 @@ function stamp(d: Date): string {
 }
 
 const file = arg("--file");
-const raw = file ? readFileSync(file, "utf8") : await fetchOverpass();
+const raw = file ? readFileSync(file, "utf8") : await fetchOverpass(arg("--url") ?? OVERPASS_URL);
 const osm = JSON.parse(raw) as OverpassResponse;
 const network = parseNetwork(osm);
 const now = new Date();
