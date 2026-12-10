@@ -2,7 +2,7 @@
 export function LineLegend({ compact, trains }: { compact?: boolean; trains?: boolean }) {
   return (
     <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)]">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-rule bg-surface-1/90 px-3 py-1.5 text-[11px] text-ink-2 backdrop-blur">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-rule bg-surface-1/70 px-3 py-1.5 text-[11px] text-ink-2 backdrop-blur-md backdrop-saturate-150">
         <span className="inline-flex items-center gap-1.5">
           <svg width="12" height="12" aria-hidden="true">
             <circle cx="6" cy="6" r="3" fill="#060d22" stroke="#fff" strokeWidth="1.25" />

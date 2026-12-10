@@ -35,12 +35,12 @@ export default function Home() {
           <Top />
         </Suspense>
 
-        <Suspense fallback={<div className="card h-64 animate-pulse" />}>
-          <CommunitySection />
-        </Suspense>
-
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <LinesSection />
+        </Suspense>
+
+        <Suspense fallback={<div className="card h-64 animate-pulse" />}>
+          <CommunitySection />
         </Suspense>
 
         <section id="avaliar" className="scroll-mt-20" aria-labelledby="avaliar-titulo">
@@ -129,7 +129,7 @@ async function LinesSection() {
         <h2 id="linhas-titulo" className="text-2xl font-bold tracking-tight text-white">
           Status das linhas
         </h2>
-        <p className="mt-1 text-sm text-ink-2">Situação oficial das operadoras e a barra das últimas 24 horas.</p>
+        <p className="mt-1 text-sm text-ink-2">Situação oficial das operadoras. Toque numa linha para ver horário, histórico e avisos.</p>
       </div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
@@ -148,8 +148,8 @@ async function LinesSection() {
           </ul>
           <div className="space-y-3 border-t border-rule pt-4 text-xs text-ink-2">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span>Barra de cada cartão: situação oficial nas últimas 24 h.</span>
-              <TimelineLegend />
+              <span className="hidden sm:inline">Barra de cada cartão: situação oficial nas últimas 24 h.</span>
+              <span className="hidden sm:contents"><TimelineLegend /></span>
             </div>
             {unmonitored.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">

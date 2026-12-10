@@ -30,7 +30,7 @@ export function LineCard({
   return (
     <Link
       href={`/linha/${line.line_id}`}
-      className={`card line-stripe group flex h-full flex-col gap-4 p-4 pt-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+      className={`card line-stripe group flex h-full flex-col gap-3 p-3.5 pt-4.5 sm:gap-4 sm:p-4 sm:pt-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
         alert ? "border-[color-mix(in_oklab,var(--warning)_45%,transparent)]! bg-[color-mix(in_oklab,var(--warning)_7%,var(--surface-1))]!" : ""
       }`}
       style={{ "--line": line.color_hex } as React.CSSProperties}
@@ -43,9 +43,11 @@ export function LineCard({
             <h3 className="truncate text-[15px] font-semibold text-white">{line.line_name}</h3>
             <ChevronRight className="size-4 shrink-0 text-ink-2 transition group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
           </div>
-          <StatusPill status={status} />
-          <div className="mt-1">
-            <OpenBadge lineId={line.line_id} />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:block">
+            <StatusPill status={status} />
+            <div className="sm:mt-1">
+              <OpenBadge lineId={line.line_id} />
+            </div>
           </div>
         </div>
       </div>
@@ -56,7 +58,8 @@ export function LineCard({
 
       <div className="mt-auto space-y-3">
         <CrowdChip lineId={line.line_id} />
-        <div>
+        {/* No celular a barra de 24 h fica na página da linha: o cartão mostra só o essencial. */}
+        <div className="hidden sm:block">
           <Timeline periods={periods} from={from} to={to} axis="none" />
           <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-ink-2">
             <span>{formatTime(from)}</span>

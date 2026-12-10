@@ -39,7 +39,7 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
         </div>
 
         <div className="space-y-3">
-          <ul className="grid gap-2 sm:grid-cols-2" aria-label="Linhas sem situação oficial ao vivo">
+          <ul className="grid grid-cols-2 gap-2" aria-label="Linhas sem situação oficial ao vivo">
             {lines.map((l) => (
               <li key={l.id}>
                 <button
@@ -47,7 +47,7 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
                   onClick={() => setOpen(open === l.id ? null : l.id)}
                   aria-expanded={open === l.id}
                   aria-controls="comunidade-form"
-                  className={`flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
+                  className={`flex h-full w-full flex-wrap items-start gap-x-3 gap-y-1 rounded-xl border px-3 py-2.5 text-left transition sm:flex-nowrap ${
                     open === l.id ? "border-brand-2 bg-surface-2/60" : "border-rule hover:bg-surface-2/50"
                   }`}
                 >
@@ -58,7 +58,7 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
                     </span>
                     <CrowdChip lineId={l.id} />
                   </span>
-                  <span className="shrink-0 pt-0.5 text-xs font-medium text-brand-2">{open === l.id ? "Fechar" : "Estou nela"}</span>
+                  <span className="w-full shrink-0 pt-0.5 text-xs font-medium text-brand-2 sm:w-auto">{open === l.id ? "Fechar" : "Estou nela"}</span>
                 </button>
               </li>
             ))}

@@ -210,7 +210,7 @@ function ModeToggle({ mode, onChange }: { mode: MapMode; onChange: (m: MapMode) 
     <div
       role="radiogroup"
       aria-label="Tipo de mapa"
-      className="absolute left-3 top-3 z-10 flex rounded-lg border border-rule bg-surface-1/95 p-0.5 text-xs font-medium"
+      className="absolute left-3 top-3 z-10 flex rounded-lg border border-rule bg-surface-1/70 p-0.5 backdrop-blur-md backdrop-saturate-150 text-xs font-medium"
     >
       {opts.map(([m, label]) => (
         <button

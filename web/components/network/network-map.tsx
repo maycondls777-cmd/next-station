@@ -619,7 +619,7 @@ export function NetworkMap({
 
       {/* controles */}
       <div className="absolute right-3 top-3 flex flex-col items-center gap-2">
-        <div className="flex flex-col overflow-hidden rounded-xl border border-rule bg-surface-1/95 shadow-lg backdrop-blur">
+        <div className="flex flex-col overflow-hidden rounded-xl border border-rule bg-surface-1/70 shadow-lg backdrop-blur-md backdrop-saturate-150">
           <MapButton label="Aproximar" onClick={() => zoomCenter(1.5)}>
             <Plus className="size-4" />
           </MapButton>

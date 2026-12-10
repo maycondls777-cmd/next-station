@@ -5,6 +5,7 @@ import { Wordmark } from "@/components/brand";
 import { InstallButton, ServiceWorkerRegister } from "@/components/pwa";
 import { ReportProblemButton, REPORT_EMAIL } from "@/components/report-problem";
 import { SiteNav } from "@/components/site-nav";
+import { BottomNav } from "@/components/bottom-nav";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Nextsampa", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#060d22" };
+export const viewport: Viewport = { themeColor: "#060d22", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-white">
           Pular para o conteúdo
         </a>
-        <header className="sticky top-0 z-40 border-b border-rule bg-surface/90 backdrop-blur-lg">
+        <header className="sticky top-0 z-40 border-b border-rule bg-surface/65 backdrop-blur-xl backdrop-saturate-150">
           <div className="relative mx-auto flex h-14 max-w-[1440px] items-center gap-4 px-4">
             <Link href="/" aria-label="NextSampa, início" className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-focus">
               <Wordmark />
@@ -53,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main id="conteudo" className="w-full flex-1">{children}</main>
-        <footer className="border-t border-rule bg-surface-1/40">
+        <footer className="border-t border-rule bg-surface-1/40 pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-xs leading-relaxed text-ink-2 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
             <div className="space-y-2">
               <Wordmark />
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </footer>
         <ReportProblemButton />
+        <BottomNav />
         <ServiceWorkerRegister />
       </body>
     </html>

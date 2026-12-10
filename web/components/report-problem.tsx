@@ -63,7 +63,7 @@ export function ReportProblemButton() {
           setCopied(false);
           ref.current?.showModal();
         }}
-        className="group fixed bottom-4 right-4 z-40 inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-surface-1/90 px-2.5 text-xs text-ink-2 opacity-70 shadow-sm backdrop-blur transition hover:opacity-100 hover:text-ink focus-visible:opacity-100 print:hidden"
+        className="group fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] right-3 lg:bottom-4 lg:right-4 z-40 inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-surface-1/60 px-2.5 text-xs text-ink-2 opacity-70 shadow-sm backdrop-blur transition hover:opacity-100 hover:text-ink focus-visible:opacity-100 print:hidden"
         aria-label="Reportar um problema"
         title="Reportar um problema"
       >
