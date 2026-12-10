@@ -1,6 +1,7 @@
 import { CollectorHealthNote } from "@/components/collector-health";
 import { StatusIcon } from "@/components/icons";
 import { LiveRefresh } from "@/components/live-refresh";
+import { PeakNotice } from "@/components/peak-notice";
 import { TONE_TEXT } from "@/components/status";
 import type { CollectorHealth } from "@/lib/types";
 import type { networkHeadline } from "./network-headline";
@@ -42,6 +43,8 @@ export function Hero({
         {head.sub && <p className="text-sm text-ink">{head.sub}</p>}
         <CollectorHealthNote health={health} />
       </section>
+
+      <PeakNotice />
     </div>
   );
 }

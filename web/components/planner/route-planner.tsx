@@ -5,6 +5,7 @@ import type { Network } from "@/lib/network";
 import type { RouteSearchOption } from "@/lib/route-search";
 import { ROUTE_PREFERENCES, type RoutePreference } from "@/lib/routing";
 import { Chip } from "@/components/network/network-search";
+import { PeakNotice } from "@/components/peak-notice";
 import { usePlanner } from "./planner-context";
 import { useSavedRoutes } from "./saved-routes";
 import { StationPicker } from "./station-picker";
@@ -71,6 +72,7 @@ export function RoutePlanner({ network }: { network: Network }) {
         {p.status === "error" && <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm text-warning">{p.error}</p>}
         {p.status === "done" && p.result && (
           <div className="space-y-2">
+            <PeakNotice variant="planner" />
             {p.result.options.length === 0 ? (
               <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm">
                 Nenhum caminho disponível agora
