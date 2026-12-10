@@ -101,6 +101,8 @@ export interface Layout {
   segments: Array<{ a: string; b: string; lines: number[] }>;
   /** Unidade = 1 metro (geográfico); null no esquemático, sem escala. */
   metersPerUnit: number | null;
+  /** Projeta qualquer coordenada no mesmo espaço das estações (para o fundo). */
+  project: (lat: number, lon: number) => Point;
 }
 
 /**
@@ -138,6 +140,10 @@ export function buildLayout(network: Network, mode: MapMode = "schematic"): Layo
     height: maxY - minY,
     segments: [...byKey.values()],
     metersPerUnit: mode === "geographic" ? 1 : null,
+    project: (lat, lon) => {
+      const p = project(lat, lon);
+      return { x: p.x - cx, y: p.y - cy };
+    },
   };
 }
 

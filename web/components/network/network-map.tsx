@@ -3,6 +3,7 @@
 import { LocateFixed, Maximize2, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { isInterchange, type Layout, type Network, type Point } from "@/lib/network";
+import { Basemap, BASEMAP_CREDIT, basemapPaths } from "./basemap";
 import { LineLegend } from "./line-legend";
 
 /** Enquadramentos pedidos de fora (busca, lista de linhas, rodapé). */
@@ -433,6 +434,8 @@ export function NetworkMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, view.k, selectedId, hovered, activeLines, termini, size, compact, route, routeStations]);
 
+  const basemap = useMemo(() => basemapPaths(layout.project), [layout]);
+
   const ordered = [...linePaths].sort((a, b) => Number(highlight(a.line.id)) - Number(highlight(b.line.id)));
   const selected = selectedId ? screen[selectedId] : null;
   const small = view.k < 1.6;
@@ -466,6 +469,11 @@ export function NetworkMap({
       >
         {size && (
           <>
+            <Basemap
+              paths={basemap}
+              ink={INK}
+              transform={`translate(${size.w / 2 + view.x} ${size.h / 2 + view.y}) scale(${base * view.k})`}
+            />
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
               {ordered.map(({ line, d }) => (
                 <path
@@ -605,15 +613,18 @@ export function NetworkMap({
         </div>
       </div>
 
-      {layout.metersPerUnit && size && (() => {
-        const bar = scaleBar(layout.metersPerUnit / (base * view.k));
-        return bar ? (
-          <div className="pointer-events-none absolute bottom-3 right-3 text-[10px] font-medium text-ink-2" aria-hidden="true">
-            <div className="h-1.5 border-x border-b border-ink-2" style={{ width: bar.px }} />
-            <span className="mt-0.5 block text-right">{bar.label}</span>
-          </div>
-        ) : null;
-      })()}
+      <div className="pointer-events-none absolute bottom-3 right-3 text-right text-[10px] font-medium text-ink-2" aria-hidden="true">
+        {layout.metersPerUnit && size && (() => {
+          const bar = scaleBar(layout.metersPerUnit / (base * view.k));
+          return bar ? (
+            <div className="mb-1 ml-auto" style={{ width: bar.px }}>
+              <div className="h-1.5 border-x border-b border-ink-2" />
+              <span className="mt-0.5 block">{bar.label}</span>
+            </div>
+          ) : null;
+        })()}
+        <span className="block text-[9px] font-normal opacity-70">{BASEMAP_CREDIT}</span>
+      </div>
 
       <LineLegend compact={compact} />
     </div>

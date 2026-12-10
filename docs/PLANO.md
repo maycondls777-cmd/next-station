@@ -93,6 +93,12 @@ o dado.
 - Cabeçalhos de segurança (`nosniff`, `X-Frame-Options`, `Referrer-Policy`,
   `Permissions-Policy` sem câmera, microfone ou localização).
 
+### A5. Horários, integrações e mapa de fundo
+
+- `web/lib/operating-hours.ts`: horário publicado por linha (Metrô: linhas 1, 2, 3, 15, 17; Motiva: 4, 5, 8, 9), madrugada 24 h experimental das linhas 1–3, avisos datados e janelas de integração gratuita por estação, cada um com a página de origem e a data da conferência. Estado "aberta/fechada agora" calculado no navegador, no fuso de São Paulo. Testes: `tests/web/operating-hours.test.ts`.
+- Exibido na página da linha, no cartão da estação (integração gratuita), nos cartões da home e nas páginas das linhas sem fonte ao vivo.
+- Mapa de fundo: limites dos 60 municípios em volta da rede (IBGE, Malha Municipal), simplificados (~16 KB gzip), desenhados com baixa opacidade sob as linhas nos dois modos.
+
 ## Falta, e o que é preciso para ligar
 
 Cada item abaixo tem o motivo de não estar no ar. Nenhum aparece no site como
@@ -104,7 +110,9 @@ se funcionasse.
 | **Alertas por push** (sino, toggle "Receber alertas") | chaves VAPID | Gerar o par VAPID e salvar a chave privada como segredo (Vercel/Supabase), nunca no código. Depois: tabela `push_subscriptions`, assinatura por linha/rota, e o coletor dispara push quando uma linha muda para falha. O `sw.js` já mostra a notificação. |
 | **Alertas por e-mail** | provedor de e-mail | Conta num provedor (Resend, SES…) com chave em variável de ambiente. |
 | **Mapa geográfico com ruas** | provedor de mapa base | Escolher um provedor de tiles (MapTiler, Stadia, Mapbox) e a chave. Hoje o modo geográfico mostra as posições reais em escala, sem ruas. |
-| **CPTM 7, 10, 11, 12, 13** | fonte bloqueada | Pedido formal à CPTM ou dados abertos do Estado. Sem fonte, essas linhas aparecem como "sem situação oficial" e são roteadas sem penalidade, com aviso. |
+| **CPTM 7, 10, 11, 12, 13 e Linha 6** | sem fonte utilizável | O quadro do site da CPTM é montado no navegador e bloqueia leitura automatizada (não contornamos). Alternativa avaliada: API do Direto dos Trens (`https://www.diretodostrens.com.br/api/status`), que exige token pedido ao autor (api@diretodostrens.com.br) e proíbe uso comercial sem autorização prévia. Com token e autorização: novo adaptador no coletor, token como secret da Edge Function. Até lá, a página `/linha/<id>` explica a falta e aponta o canal oficial; o roteador as trata como operação normal. |
+| **Horário das linhas da CPTM** | não publicado | As páginas da CPTM consultadas em 10/12/2026 não trazem horário por linha; aparecem como "sem horário publicado" (`web/lib/operating-hours.ts`). |
+| **Rios no mapa de fundo** | fonte instável | O Overpass (OSM) não respondeu desta rede; o fundo usa só os limites municipais do IBGE (`scripts/build-basemap.ts`). |
 | **Trivia Trens** | sem verificação | Confirmar a operadora, a linha e uma fonte pública; aí entra no cadastro como as demais. |
 | **Linhas em implantação/projeto** | sem cadastro | A API já tem `category`; hoje todas são `operation`. Cadastrar com fonte oficial (traçado e estações). |
 | **Próximas intervenções** | sem fonte | Metrô e CPTM publicam obras de fim de semana em texto; precisa de fonte estruturada ou cadastro manual pelo painel admin. |
