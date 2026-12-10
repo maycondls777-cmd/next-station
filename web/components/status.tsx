@@ -42,7 +42,7 @@ function inkFor(hex: string): string {
 export function LineBadge({ id, color, size = "md" }: { id: number; color: string; size?: "md" | "lg" }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-md font-semibold tabular-nums ${
+      className={`inline-flex shrink-0 items-center justify-center rounded-md font-semibold tabular-nums ring-1 ring-inset ring-white/15 ${
         size === "lg" ? "size-12 text-xl" : "size-9 text-base"
       }`}
       style={{ backgroundColor: color, color: inkFor(color) }}

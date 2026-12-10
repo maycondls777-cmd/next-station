@@ -87,7 +87,7 @@ export function NetworkExplorer({
 
   if (compact) {
     return (
-      <section className="overflow-hidden rounded-xl border border-rule bg-surface-1" aria-labelledby="rede-titulo">
+      <section className="glass overflow-hidden rounded-2xl" aria-labelledby="rede-titulo">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4">
           <div>
             <h2 id="rede-titulo" className="text-base font-semibold tracking-tight">
@@ -97,7 +97,7 @@ export function NetworkExplorer({
               {stats.lines} linhas · {stats.stations} estações · {stats.interchanges} integrações
             </p>
           </div>
-          <Link href="/rede" className="inline-flex items-center gap-1 text-sm font-medium text-[#2370cd] hover:underline">
+          <Link href="/rede" className="inline-flex items-center gap-1 text-sm font-medium text-brand-2 hover:underline">
             Ver mapa completo <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
@@ -113,7 +113,7 @@ export function NetworkExplorer({
               <span className="font-medium">{selected.name}</span>
               <Link
                 href={`/rede?estacao=${selected.id}`}
-                className="ml-auto inline-flex items-center gap-1 font-medium text-[#2370cd] hover:underline"
+                className="ml-auto inline-flex items-center gap-1 font-medium text-brand-2 hover:underline"
               >
                 Detalhes da estação <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
@@ -177,7 +177,7 @@ export function NetworkExplorer({
           <button
             type="button"
             onClick={showAll}
-            className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-[#191919] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#333]"
+            className="ml-auto inline-flex h-9 items-center gap-2 rounded-xl bg-brand px-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_var(--brand-glow)] transition-colors hover:bg-brand-2"
           >
             <Expand className="size-4" aria-hidden="true" />
             Ver mapa completo

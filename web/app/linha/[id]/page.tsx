@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Heatmap } from "@/components/heatmap";
+import { LiveRefresh } from "@/components/live-refresh";
+import { LineRatings } from "@/components/ratings/line-ratings";
 import { StatusIcon } from "@/components/icons";
 import { Stat } from "@/components/stat";
 import { LineBadge, StatusPill, TONE_TEXT } from "@/components/status";
@@ -15,6 +17,7 @@ import {
   getIncidents,
   getRecentPeriods,
 } from "@/lib/data";
+import { publicSupabase } from "@/lib/supabase";
 import { formatDateTime, formatDay, formatDuration, formatPercent } from "@/lib/format";
 import { STATUS } from "@/lib/status";
 import type { Availability } from "@/lib/types";
@@ -83,7 +86,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
       <section className="flex items-start gap-4">
         <LineBadge id={line.line_id} color={line.color_hex} size="lg" />
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
             Linha {line.line_id}-{line.line_name}
           </h1>
           <div className="mt-1">
@@ -93,7 +96,20 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
           {line.status_since && !line.is_stale && (
             <p className="mt-1 text-xs text-ink-2">Desde {formatDateTime(line.status_since)}</p>
           )}
+          <div className="mt-3">
+            <LiveRefresh every={60} />
+          </div>
         </div>
+      </section>
+
+      <section>
+        <h2 className="mb-1 text-sm font-medium text-ink-2">Como está a linha agora, para quem está viajando</h2>
+        <p className="mb-3 text-xs text-ink-2">Avaliações anônimas dos últimos 30 minutos. Não é informação oficial.</p>
+        <LineRatings
+          supabase={publicSupabase()}
+          lines={[{ id: line.line_id, name: line.line_name, color: line.color_hex }]}
+          lineId={line.line_id}
+        />
       </section>
 
       <section>
@@ -125,11 +141,11 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
       <section>
         <h2 className="mb-3 text-sm font-medium text-ink-2">Ocorrências</h2>
         {incidents.length === 0 ? (
-          <p className="rounded-lg border border-rule bg-surface-1 px-4 py-6 text-sm text-ink-2">
+          <p className="glass rounded-2xl px-4 py-6 text-sm text-ink-2">
             Nenhuma falha registrada{since ? ` desde ${formatDay(since)}` : ""}.
           </p>
         ) : (
-          <ol className="divide-y divide-rule overflow-hidden rounded-lg border border-rule bg-surface-1">
+          <ol className="glass divide-y divide-rule overflow-hidden rounded-2xl">
             {incidents.map((incident) => {
               const meta = STATUS[incident.worst_status];
               return (

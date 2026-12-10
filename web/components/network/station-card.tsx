@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, LocateFixed, MapPinned, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, LocateFixed, X } from "lucide-react";
 import Link from "next/link";
 import { StatusPill } from "@/components/status";
 import { isInterchange, neighbors, type LiveLine, type Network, type NetworkStation } from "@/lib/network";
+import { NearbyButton } from "./nearby-dialog";
 import { Chip } from "./network-search";
 
 export function StationCard({
@@ -23,10 +24,9 @@ export function StationCard({
   onClose: () => void;
 }) {
   const interchange = isInterchange(station);
-  const osm = `https://www.openstreetmap.org/?mlat=${station.lat}&mlon=${station.lon}#map=17/${station.lat}/${station.lon}`;
 
   return (
-    <article className="rounded-xl border border-rule bg-surface-1" aria-labelledby={`st-${station.id}`}>
+    <article className="glass rounded-2xl" aria-labelledby={`st-${station.id}`}>
       <header className="flex items-start gap-3 border-b border-rule px-4 py-3">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-medium uppercase tracking-wider text-ink-2">
@@ -95,27 +95,8 @@ export function StationCard({
           <LocateFixed className="size-4" aria-hidden="true" />
           Centralizar
         </button>
-        <a
-          href={osm}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-rule px-2.5 text-sm font-medium hover:bg-surface-2"
-        >
-          <MapPinned className="size-4" aria-hidden="true" />
-          Entorno
-          <span className="sr-only">(abre o OpenStreetMap em nova aba)</span>
-        </a>
-        {station.wikidataId && (
-          <a
-            href={`https://www.wikidata.org/wiki/${station.wikidataId}`}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-auto inline-flex h-8 items-center gap-1 px-1 text-xs text-ink-2 hover:text-ink hover:underline"
-          >
-            Fonte: Wikidata
-            <ExternalLink className="size-3" aria-hidden="true" />
-          </a>
-        )}
+        <NearbyButton station={station} />
+        {station.wikidataId && <span className="ml-auto px-1 text-xs text-ink-2">Fonte: Wikidata</span>}
       </footer>
     </article>
   );

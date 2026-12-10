@@ -70,7 +70,7 @@ export function NetworkSearch({
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="h-10 w-full rounded-lg border border-rule bg-surface-1 pl-9 pr-9 text-sm outline-none transition-colors placeholder:text-ink-2 focus:border-[#2370cd] focus:ring-2 focus:ring-[#2370cd]/20"
+        className="h-10 w-full rounded-lg border border-rule bg-surface-1 pl-9 pr-9 text-sm outline-none transition-colors placeholder:text-ink-2 focus:border-brand-2 focus:ring-2 focus:ring-brand/30"
       />
       {query && (
         <button

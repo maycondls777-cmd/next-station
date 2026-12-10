@@ -21,7 +21,15 @@ inicial tem uma prévia do mapa da rede, e `/rede` traz o mapa esquemático
 completo (Metrô + CPTM, linhas 1 a 13, 15 e 17): busca de estações e linhas,
 filtros por linha, painel da estação com integrações e situação ao vivo,
 zoom e navegação por teclado. Estações e traçados vêm do Wikidata; o mapa é
-um diagrama, sem precisão geográfica. Mockup em `docs/rede-desktop-16x9.png`. O schema já foi desenhado
+um diagrama, sem precisão geográfica. Mockup em `docs/rede-desktop-16x9.png`.
+
+Também tem o **módulo de avaliação dos passageiros**: qualquer pessoa diz como
+está a linha agora (lotação e circulação), e o site mostra o resumo dos últimos
+30 minutos, separado da situação oficial e rotulado como não oficial. A escrita
+passa só pela função `rate_line` (uma avaliação por aparelho e linha a cada 10
+minutos, no máximo 6 por conexão); aparelho e IP ficam só como hash e são
+apagados em 1 dia. O entorno das estações abre num mapa do OpenStreetMap
+embutido no próprio site. O schema já foi desenhado
 para a vertente Route.
 
 | Peça | Onde |

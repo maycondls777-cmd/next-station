@@ -27,7 +27,7 @@ export function LineList({
           Linhas
         </h2>
         {activeLines.size > 0 && (
-          <button type="button" onClick={onClear} className="text-xs font-medium text-[#2370cd] hover:underline">
+          <button type="button" onClick={onClear} className="text-xs font-medium text-brand-2 hover:underline">
             Mostrar todas
           </button>
         )}
@@ -46,7 +46,7 @@ export function LineList({
                 aria-pressed={on}
                 onClick={() => onToggle(line.id)}
                 className={`flex w-full items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors ${
-                  on ? "border-[#2370cd]/50 bg-[#2370cd]/[0.06]" : "border-transparent hover:bg-surface-2"
+                  on ? "border-brand/60 bg-brand/15" : "border-transparent hover:bg-surface-2"
                 }`}
               >
                 <Chip id={line.id} color={line.color} />
