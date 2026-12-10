@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -25,6 +26,17 @@ export function generateStaticParams() {
 }
 
 const HEATMAP_DAYS = 90;
+
+export async function generateMetadata({ params }: PageProps<"/linha/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const line = (await getCurrentLines()).find((l) => String(l.line_id) === id);
+  const title = line ? `Linha ${line.line_id} – ${line.line_name}` : `Linha ${id}`;
+  return {
+    title,
+    description: `${title}: situação atual, linha do tempo de 7 dias, ocorrências e mapa de calor por dia e horário.`,
+    alternates: { canonical: `/linha/${id}` },
+  };
+}
 
 export default function LinePage({ params }: PageProps<"/linha/[id]">) {
   return (

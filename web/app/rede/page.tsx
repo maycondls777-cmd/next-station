@@ -7,6 +7,7 @@ import { liveByLine } from "@/lib/network-live";
 export const metadata: Metadata = {
   title: "Mapa da rede",
   description: "Diagrama da rede metropolitana de São Paulo: Metrô, CPTM e linhas concedidas, com busca, filtros e integrações.",
+  alternates: { canonical: "/rede" },
 };
 
 export default function NetworkPage({ searchParams }: PageProps<"/rede">) {

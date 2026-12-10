@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CollectorHealthNote } from "@/components/collector-health";
@@ -7,6 +8,10 @@ import { Timeline, TimelineLegend } from "@/components/timeline";
 import { getCollectorHealth, getCurrentLines, getNetwork, getRecentPeriods } from "@/lib/data";
 import { formatAgo, formatTime } from "@/lib/format";
 import { liveByLine } from "@/lib/network-live";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (

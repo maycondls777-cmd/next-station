@@ -1,5 +1,7 @@
 # NextSampa
 
+No ar em **https://www.nextsampa.online** (Vercel; o domínio sem `www` redireciona).
+
 Produto da **NEXT MOOD BYTE**. Duas vertentes sobre o Metrô de São Paulo:
 
 - **NextSampa Live**: situação das linhas em tempo real e o **histórico** de
