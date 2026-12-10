@@ -49,9 +49,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="space-y-2">
               <Wordmark />
               <p>Metrô e CPTM em tempo real. Um projeto Next Mood Byte.</p>
-              <p>
-                <a href="/api/v1/openapi.json" className="underline hover:text-white">API pública (OpenAPI)</a>
-              </p>
               <InstallButton />
             </div>
             <div className="space-y-2">

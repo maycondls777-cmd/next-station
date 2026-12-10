@@ -1,11 +1,14 @@
 import type { NextRequest } from "next/server";
 import { getNetwork } from "@/lib/data";
-import { fail, ok, upstreamFailure } from "@/lib/http";
+import { fail, ok, rateLimited, upstreamFailure } from "@/lib/http";
+import { LIMITS } from "@/lib/rate-limit";
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** GET /api/v1/stations?q=paulista&line=4 */
 export async function GET(req: NextRequest) {
+  const limited = rateLimited(req, "stations.search", LIMITS.stationSearch);
+  if (limited) return limited;
   const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
   const lineRaw = req.nextUrl.searchParams.get("line");
   if (q.length > 60) return fail(400, "invalid_request", "Busca longa demais (máx. 60 caracteres).");

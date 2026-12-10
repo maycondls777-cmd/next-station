@@ -24,6 +24,10 @@ begin
   if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
 end $$;
 grant usage on schema public to anon, authenticated, service_role;
+-- Como no Supabase: objetos novos do public nascem com ALL para os papéis da API.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 SQL
 
 for migration in "$ROOT"/supabase/migrations/*.sql; do

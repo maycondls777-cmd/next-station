@@ -3,10 +3,18 @@ import { getNetwork } from "@/lib/data";
 import { getRouteConditions, getStationConnections } from "@/lib/route-data";
 import { describePlan, parseRouteSearch } from "@/lib/route-search";
 import { planRoutes } from "@/lib/routing";
-import { fail, ok, upstreamFailure } from "@/lib/http";
+import { fail, ok, rateLimited, upstreamFailure } from "@/lib/http";
+import { LIMITS } from "@/lib/rate-limit";
 
 /** POST { origin, destination, preference? } → até 3 opções de trajeto. */
 export async function POST(req: NextRequest) {
+  const limited = rateLimited(req, "routes.search", LIMITS.routeSearch);
+  if (limited) return limited;
+  if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return fail(415, "unsupported_media_type", "Envie o corpo como application/json.");
+  }
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > 2_000) return fail(413, "payload_too_large", "Corpo grande demais.");
   const raw = await req.text();
   if (raw.length > 2_000) return fail(413, "payload_too_large", "Corpo grande demais.");
   let body: unknown;
@@ -24,7 +32,7 @@ export async function POST(req: NextRequest) {
       conditions,
       walks,
     });
-    return ok(describePlan(plan, parsed.value, network, conditions));
+    return ok(describePlan(plan, parsed.value, network, conditions), { cors: false });
   } catch (e) {
     return upstreamFailure(e);
   }

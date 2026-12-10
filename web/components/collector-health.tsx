@@ -4,6 +4,13 @@ import { StatusIcon } from "./icons";
 
 const STALE_MS = 10 * 60_000;
 
+/** Nome da fonte que falhou, sem o detalhe técnico do erro. */
+function sourceName(error: string): string {
+  if (error.startsWith("metro-sp")) return "o quadro do Metrô";
+  if (error.startsWith("motiva")) return "a fonte da Motiva (linhas 8 e 9)";
+  return "uma das fontes";
+}
+
 /** Quando foi a última leitura boa, e alerta se o dado estiver velho. */
 export function CollectorHealthNote({ health }: { health: CollectorHealth }) {
   if (!health.lastOkAt) {
@@ -26,7 +33,7 @@ export function CollectorHealthNote({ health }: { health: CollectorHealth }) {
         // Leitura parcial: uma das fontes não respondeu; as linhas dela ficam sem leitura.
         <p className="inline-flex items-center gap-1.5">
           <StatusIcon icon="question" className="size-4 text-warning" />
-          Leitura parcial: uma das fontes não respondeu ({health.lastError}).
+          Leitura parcial: {sourceName(health.lastError)} não respondeu; as linhas dela ficam sem leitura até voltar.
         </p>
       ) : null}
     </div>
