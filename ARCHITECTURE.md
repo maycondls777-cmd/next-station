@@ -66,20 +66,23 @@ tests/
   db/                             cenários SQL do histórico
 ```
 
-### Onde a vertente Route vai entrar
+### Vertente Route (no ar)
 
 ```
-supabase/
-  migrations/*_stations*.sql          stations, line_stations (connections depois)
-  functions/
-    _shared/route/                    grafo + caminho mínimo + Desvio (TS puro)
-    route/                            Edge Function: origem/destino → trajeto
-web/ (Next.js)                        telas Live (quadro, linha, /rede) e Route
+web/
+  lib/routing.ts          grafo estação@linha + Dijkstra + alternativas (TS puro)
+  lib/route-search.ts     validação e resposta de POST /api/v1/routes/search
+  lib/route-data.ts       conexões a pé e condição das linhas (banco)
+  app/api/v1/             API pública (ver docs/PLANO.md e /api/v1/openapi.json)
+  components/planner/     planejador, rotas salvas (localStorage), seletor de estação
+supabase/migrations/*_station_connections.sql   caminhadas entre estações
 ```
 
-O motor de rotas lê `line_status_current` (contrato em
-[DATABASE.md](DATABASE.md#contrato-com-a-vertente-route)) e, para simular o
-passado, `line_status_at(t)`.
+O motor roda na função da Vercel que atende `/api/v1/routes/search`; a rede
+cabe em memória e o cálculo leva milissegundos. Lê `line_status_current`
+(contrato em [DATABASE.md](DATABASE.md#contrato-com-a-vertente-route)). A
+decisão de não separar um backend (NestJS/Redis) está em
+[docs/PLANO.md](docs/PLANO.md#decisão-de-arquitetura).
 
 ### Novas fontes
 

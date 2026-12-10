@@ -153,22 +153,20 @@ trecho em operação desde 31/03/2026 (Congonhas–Morumbi, 7 estações).
 Linhas sem fonte de status (CPTM) entram em `lines` para o Route; o quadro
 do front mostra só as linhas que já tiveram alguma leitura.
 
-### Planejado: `connections`
+### `station_connections` (caminhadas entre estações)
 
-O OSM não tem tempo entre estações; esta tabela vem depois:
+Ligações a pé entre estações **diferentes** (baldeação na mesma estação não
+precisa de linha aqui: vem de `line_stations`). Um par por linha, com
+`from_station < to_station`; `walking_seconds` entre 30 e 1800;
+`connection_type` em `pedestrian_tunnel`, `walkway` ou `street`;
+`is_estimate` marca tempos não oficiais. Leitura pública, escrita só por
+migration. Hoje: Consolação ↔ Paulista (túnel, 300 s, estimado).
 
-```sql
-create table connections (
-  id             bigint generated always as identity primary key,
-  from_station   text not null references stations (id),
-  to_station     text not null references stations (id),
-  line_id        smallint references lines (id),   -- null para baldeação/caminhada
-  kind           text not null check (kind in ('ride', 'transfer', 'walk')),
-  travel_seconds integer not null check (travel_seconds > 0)
-);
-```
+Os tempos de viagem **não** estão no banco: o motor estima pela distância
+entre as estações (ver `web/lib/routing.ts`). Quando houver tabela oficial,
+ela entra como `connections` com `travel_seconds` por trecho.
 
-Peso de uma aresta `ride` = `travel_seconds × route_time_factor` da linha;
+Peso de uma aresta `ride` = tempo do trecho × `route_time_factor` da linha;
 arestas de linha com `route_usable = false` saem do grafo. O Desvio é o
 caminho mínimo recalculado sem elas.
 

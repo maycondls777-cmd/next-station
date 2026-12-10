@@ -59,8 +59,16 @@ Estações e traçados (208 posições em 14 linhas, 180 estações) vêm do
 OpenStreetMap (`npm run import:stations`; © colaboradores do
 [OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL).
 
+**Rotas e API (fase A):** planejador com até 3 opções considerando a situação
+ao vivo (linha paralisada sai do cálculo, ocorrência é sinalizada), rotas
+salvas no aparelho, mapa esquemático ou geográfico com o trajeto em destaque,
+páginas `/rotas`, `/ocorrencias` e `/estacoes`, API pública em `/api/v1`
+(especificação em `/api/v1/openapi.json`) e app instalável (PWA). Tempos de
+trajeto são estimativas. O plano completo e o que falta ligar estão em
+[docs/PLANO.md](docs/PLANO.md).
+
 Leia também: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) ·
-[ROADMAP.md](ROADMAP.md).
+[ROADMAP.md](ROADMAP.md) · [docs/PLANO.md](docs/PLANO.md).
 
 ## Rodar localmente
 

@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { InstallButton, ServiceWorkerRegister } from "@/components/pwa";
 import { SiteNav } from "@/components/site-nav";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -16,7 +17,11 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   openGraph: { type: "website", siteName: SITE_NAME, locale: "pt_BR" },
   twitter: { card: "summary_large_image" },
+  icons: { apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Nextsampa", statusBarStyle: "black-translucent" },
 };
+
+export const viewport: Viewport = { themeColor: "#060d22" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -47,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <p>
                 <a href="/api/v1/openapi.json" className="underline hover:text-white">API pública (OpenAPI)</a>
               </p>
+              <InstallButton />
             </div>
             <div className="space-y-2">
               <p>
@@ -61,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </div>
         </footer>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

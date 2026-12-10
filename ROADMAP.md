@@ -16,24 +16,29 @@
 - [x] Indicador de saúde do coletor (última rodada ok, falhas recentes)
 - [x] Aviso na tela quando o coletor fica mais de 10 min sem rodada ok
 - [x] Mapa interativo das linhas 1 a 5 com a situação atual em cada estação
-- [ ] Publicar o front (Vercel)
+- [x] Publicar o front (Vercel) — www.nextsampa.online
 
 ## Fase 3: rede (base do Route)
 
 - [x] `stations` e `line_stations`, com importador do OpenStreetMap (`npm run import:stations`)
 - [x] Carga: 180 estações, 14 linhas, incluindo a 17-Ouro (Wikidata, 10/12/2026; o OpenStreetMap não respondeu do ambiente de desenvolvimento)
 - [ ] Confirmar com fonte oficial se a Linha 7 vai até o Brás (hoje termina na Luz)
-- [ ] `connections` e tempos entre estações
-- [ ] Baldeações e caminhadas entre estações
+- [x] Tempos entre estações (estimados pela distância; sem tabela oficial)
+- [x] Baldeações na mesma estação e caminhadas entre estações (`station_connections`)
 
 ## Fase 4: Route + Desvio
 
-- [ ] Motor de caminho mínimo (`_shared/route`) com pesos de `status_catalog`
-- [ ] Desvio: recalcular sem as linhas `route_usable = false`
+- [x] Motor de caminho mínimo (`web/lib/routing.ts`) com pesos de `status_catalog`
+- [x] Desvio: recalcular sem as linhas `route_usable = false`
+- [x] API `/api/v1` (OpenAPI) e planejador no site, com rotas salvas no aparelho
+- [x] App instalável (PWA)
 - [ ] Operação parcial por trecho, interpretando o `detail_text`
 - [ ] Simulação do passado com `line_status_at(t)`
 
 ## Depois
+
+O que depende de credenciais ou de fontes está em [docs/PLANO.md](docs/PLANO.md#falta-e-o-que-é-preciso-para-ligar).
+
 
 - [x] ViaMobilidade 8 e 9 (API da Motiva) como segunda fonte
 - [ ] CPTM (7, 10, 11, 12, 13) como nova fonte. Verificado em 10/12/2026: o
