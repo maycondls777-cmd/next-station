@@ -91,13 +91,15 @@ export interface NetStation {
   name: string;
   lat: number;
   lon: number;
-  osmRef: string;
+  /** De onde veio o ponto: 'node/123' no OSM ou 'Q123' no Wikidata. */
+  osmRef: string | null;
+  wikidataId?: string | null;
 }
 
 export interface NetLine extends KnownLine {
   colorHex: string | null;
   /** Relação escolhida (a com mais paradas), para conferência. */
-  osmRelation: number;
+  osmRelation?: number;
   /** Ids das estações, em ordem. */
   stations: string[];
 }
@@ -114,11 +116,19 @@ export const MERGE_WARN_METERS = 800;
 const STOP_ROLES = new Set(["stop", "stop_entry_only", "stop_exit_only"]);
 const PLATFORM_ROLES = new Set(["platform", "platform_entry_only", "platform_exit_only"]);
 
-/** "Estação Sé" → "Sé"; "Palmeiras–Barra Funda" → "Palmeiras-Barra Funda". */
+/**
+ * Nome limpo, igual entre fontes e linhas:
+ * "Estação Sé" → "Sé"; "Estação da Luz" → "Luz";
+ * "Terminal Intermodal Pinheiros" → "Pinheiros"; "Lapa (Linha 7)" → "Lapa";
+ * "Palmeiras–Barra Funda" → "Palmeiras-Barra Funda".
+ */
 export function cleanStationName(raw: string): string {
   return raw
-    .replace(/[‐-―]/g, "-")
+    .replace(/[\u2010-\u2015]/g, "-")
     .replace(/^\s*esta[cç][aã]o\s+/i, "")
+    .replace(/^\s*terminal intermodal\s+/i, "")
+    .replace(/^\s*d[ao]\s+(?=\p{Lu})/u, "")
+    .replace(/\s*\([^)]*\)\s*$/, "")
     .replace(/\s*-\s*/g, "-")
     .replace(/\s+/g, " ")
     .trim();
@@ -263,6 +273,10 @@ function sqlText(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
 }
 
+function sqlNullable(value: string | null | undefined): string {
+  return value ? sqlText(value) : "null";
+}
+
 function sqlNumber(value: number): string {
   return Number(value.toFixed(7)).toString();
 }
@@ -272,10 +286,12 @@ function sqlNumber(value: number): string {
  * cor oficiais vêm da fonte de status); linhas novas entram com a cor do OSM.
  * O traçado de cada linha importada é substituído por inteiro.
  */
-export function buildSeedSql(network: Network, generatedAt: string): string {
+export const OSM_CREDIT = "OpenStreetMap (© colaboradores do OpenStreetMap, ODbL)";
+
+export function buildSeedSql(network: Network, generatedAt: string, source: string = OSM_CREDIT): string {
   const out: string[] = [
     "-- Gerado por scripts/import-stations.ts. Não edite à mão: rode o script de novo.",
-    `-- Fonte: OpenStreetMap (© colaboradores do OpenStreetMap, ODbL), lido em ${generatedAt}.`,
+    `-- Fonte: ${source}, lido em ${generatedAt}.`,
     "",
   ];
 
@@ -290,17 +306,19 @@ export function buildSeedSql(network: Network, generatedAt: string): string {
   }
 
   if (network.stations.length) {
-    out.push("insert into stations (id, name, lat, lon, osm_ref) values");
+    out.push("insert into stations (id, name, lat, lon, osm_ref, wikidata_id) values");
     out.push(
       network.stations
-        .map((s) => `  (${sqlText(s.id)}, ${sqlText(s.name)}, ${sqlNumber(s.lat)}, ${sqlNumber(s.lon)}, ${sqlText(s.osmRef)})`)
+        .map((s) => `  (${sqlText(s.id)}, ${sqlText(s.name)}, ${sqlNumber(s.lat)}, ${sqlNumber(s.lon)}, ${sqlNullable(s.osmRef)}, ${sqlNullable(s.wikidataId)})`)
         .join(",\n"),
     );
     out.push(
       "on conflict (id) do update set",
-      "  name = excluded.name, lat = excluded.lat, lon = excluded.lon, osm_ref = excluded.osm_ref",
-      "where (stations.name, stations.lat, stations.lon, stations.osm_ref)",
-      "  is distinct from (excluded.name, excluded.lat, excluded.lon, excluded.osm_ref);",
+      "  name = excluded.name, lat = excluded.lat, lon = excluded.lon,",
+      "  osm_ref = coalesce(excluded.osm_ref, stations.osm_ref),",
+      "  wikidata_id = coalesce(excluded.wikidata_id, stations.wikidata_id)",
+      "where (stations.name, stations.lat, stations.lon, stations.osm_ref, stations.wikidata_id)",
+      "  is distinct from (excluded.name, excluded.lat, excluded.lon, excluded.osm_ref, excluded.wikidata_id);",
       "",
     );
   }

@@ -40,9 +40,11 @@ para a vertente Route.
   [metro-sp-api](https://github.com/ale-jr/metro-sp-api) (MIT).
 Respostas reais das duas estão em `tests/fixtures/`.
 
-Estações e traçados vêm do OpenStreetMap (`npm run import:stations`):
-© colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright),
-licença ODbL.
+Estações e traçados (201 posições em 13 linhas, 175 estações) vêm do
+[Wikidata](https://www.wikidata.org/) (CC0), por
+`npm run import:stations -- --source wikidata`. O importador também lê o
+OpenStreetMap (`npm run import:stations`; © colaboradores do
+[OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL).
 
 Leia também: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) ·
 [ROADMAP.md](ROADMAP.md).

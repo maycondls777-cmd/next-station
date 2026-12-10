@@ -161,7 +161,7 @@ describe("buildSeedSql", () => {
   });
 
   it("insere estações com upsert e escapa aspas", () => {
-    expect(sql).toContain("('sao-bento', 'São Bento', -23.544, -46.634, 'node/2')");
+    expect(sql).toContain("('sao-bento', 'São Bento', -23.544, -46.634, 'node/2', null)");
     const quoted = buildSeedSql(
       { lines: [], warnings: [], stations: [{ id: "d-pedro", name: "D'Pedro", lat: -23.5, lon: -46.6, osmRef: "node/1" }] },
       "x",
@@ -188,5 +188,15 @@ describe("SQL de carga sintético", () => {
     const sql = buildSeedSql(parseNetwork({ elements }, KNOWN), "2026-12-10T00:00:00.000Z");
     if (process.env.UPDATE_FIXTURES) writeFileSync(path, sql);
     expect(readFileSync(path, "utf8")).toBe(sql);
+  });
+});
+
+describe("cleanStationName entre fontes", () => {
+  it("tira Terminal Intermodal, 'da' do início e o parêntese do fim", () => {
+    expect(cleanStationName("Terminal Intermodal Pinheiros")).toBe("Pinheiros");
+    expect(cleanStationName("Estação da Luz")).toBe("Luz");
+    expect(cleanStationName("Estação Lapa (Linha 7)")).toBe("Lapa");
+    expect(cleanStationName("Palmeiras-Barra Funda (Metrô)")).toBe("Palmeiras-Barra Funda");
+    expect(cleanStationName("Fazenda da Juta")).toBe("Fazenda da Juta");
   });
 });

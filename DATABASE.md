@@ -124,18 +124,27 @@ Migration `20261210120800_stations.sql`:
 
 | Tabela | Conteúdo |
 | --- | --- |
-| `stations` | `id` (slug do nome: `se`, `palmeiras-barra-funda`), `name`, `lat`, `lon`, `osm_ref` |
+| `stations` | `id` (slug do nome: `se`, `palmeiras-barra-funda`), `name`, `lat`, `lon`, `osm_ref` ou `wikidata_id` (origem) |
 | `line_stations` | `line_id`, `station_id`, `seq` (1..n de uma ponta à outra); PK `(line_id, seq)`, único `(line_id, station_id)` |
 
 Baldeação = a mesma estação em mais de uma linha (`luz` nas linhas 1, 4, 7,
 11). Leitura pública, escrita só por migration.
 
-A carga vem do OpenStreetMap (ODbL) por `npm run import:stations`, que gera
-uma migration `*_stations_data.sql` idempotente: cria as linhas que faltam
+A carga atual veio do Wikidata (CC0, `npm run import:stations -- --source
+wikidata`); o mesmo script lê o OpenStreetMap (ODbL, padrão). Ele gera uma
+migration `*_stations_data.sql` idempotente: cria as linhas que faltam
 (CPTM) sem mexer nas existentes, faz upsert das estações e troca o traçado
 inteiro de cada linha importada. Para cada linha usa a relação do OSM com
 mais paradas (o serviço parador); estações de mesmo nome em linhas
 diferentes viram uma só, com aviso se os pontos estiverem a mais de 800 m.
+
+No Wikidata, o traçado sai das "estações adjacentes" (P197) qualificadas
+pela linha, só entre estações em uso (P5817); se não formar um caminho
+simples, a linha é pulada com aviso. Nomes são limpos entre fontes
+("Terminal Intermodal Pinheiros" → Pinheiros, "Estação da Luz" → Luz).
+Limites conhecidos da carga de 10/12/2026: a Linha 7 termina na Luz (a
+extensão ao Brás não está nas vizinhanças do Wikidata) e a 17-Ouro ficou de
+fora.
 
 Linhas sem fonte de status (CPTM) entram em `lines` para o Route; o quadro
 do front mostra só as linhas que já tiveram alguma leitura.

@@ -42,10 +42,11 @@ returns jsonb language sql as $$
       select jsonb_agg(coalesce(o.value, pg_temp.line(l.id, 'normal', 'Operação Normal')) order by l.id)
       from lines l
       left join jsonb_array_elements(overrides) o on (o.value ->> 'line_id')::int = l.id
-      where not l.auto_discovered
+      -- linhas que as fontes publicam (a CPTM está cadastrada, mas sem fonte)
+      where l.id in (1, 2, 3, 4, 5, 8, 9, 15, 17)
     ) || coalesce((
       select jsonb_agg(o.value) from jsonb_array_elements(overrides) o
-      where (o.value ->> 'line_id')::int not in (select id from lines where not auto_discovered)
+      where (o.value ->> 'line_id')::int not in (1, 2, 3, 4, 5, 8, 9, 15, 17)
     ), '[]'))
 $$;
 
