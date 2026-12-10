@@ -265,6 +265,17 @@ function UnmonitoredLine({ line }: { line: NetworkLine }) {
         </section>
         <LineHoursPanel lineId={line.id} />
       </div>
+      <section className="space-y-4" aria-labelledby="relatos-titulo">
+        <div>
+          <h2 id="relatos-titulo" className="text-lg font-semibold tracking-tight text-white">
+            Está na Linha {line.id} agora? Conte como está.
+          </h2>
+          <p className="mt-0.5 text-sm text-ink-2">
+            Sem a situação oficial ao vivo, o relato de quem está no trem ajuda quem vai embarcar. Anônimo, vale por 30 minutos.
+          </p>
+        </div>
+        <LineRatings lines={[{ id: line.id, name: line.name, color: line.color }]} lineId={line.id} withSummary />
+      </section>
     </>
   );
 }

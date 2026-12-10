@@ -1,30 +1,75 @@
 // Service worker da Nextsampa.
 // - Navegação: sempre pela rede (a situação das linhas precisa ser atual).
-//   Sem conexão, mostra /offline em vez da página de erro do navegador.
-// - Nada de dados da API em cache aqui: situação velha não pode parecer atual.
+//   Sem conexão, mostra /offline, que lista as rotas salvas no aparelho.
+// - Arquivos estáticos do Next (/_next/static, com hash no nome): cache
+//   primeiro, para a página offline funcionar sem rede.
+// - Nada de dados da API em cache: situação velha não pode parecer atual.
 // - Push: pronto para receber, mas o envio ainda não está ligado (faltam as
 //   chaves VAPID; ver docs/PLANO.md).
 
-const CACHE = "nextsampa-shell-v1";
+const CACHE = "nextsampa-shell-v2";
+const STATIC = "nextsampa-static-v1";
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/icon-192.png"];
+const REFRESH_MS = 60 * 60 * 1000;
+let lastRefresh = 0;
+
+/** Guarda /offline e os arquivos que ela usa (JS, CSS, fontes). */
+async function cacheOfflineShell() {
+  const res = await fetch(OFFLINE_URL, { cache: "no-store" });
+  if (!res.ok) return;
+  const html = await res.clone().text();
+  const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s)]+/g) || [])];
+  const [shell, statics] = await Promise.all([caches.open(CACHE), caches.open(STATIC)]);
+  await shell.put(OFFLINE_URL, res);
+  await shell.addAll(["/icon-192.png"]);
+  await Promise.all(assets.map((a) => statics.match(a).then((hit) => hit || statics.add(a).catch(() => {}))));
+  lastRefresh = Date.now();
+}
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(cacheOfflineShell().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== STATIC).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.mode !== "navigate") return;
-  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)));
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          // Depois de um deploy os arquivos mudam: renova a cópia offline de tempos em tempos.
+          if (Date.now() - lastRefresh > REFRESH_MS) event.waitUntil(cacheOfflineShell().catch(() => {}));
+          return res;
+        })
+        .catch(() => caches.match(OFFLINE_URL)),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(
+      caches.open(STATIC).then((c) =>
+        c.match(event.request).then(
+          (hit) =>
+            hit ||
+            fetch(event.request).then((res) => {
+              if (res.ok) c.put(event.request, res.clone());
+              return res;
+            }),
+        ),
+      ),
+    );
+  }
 });
 
 self.addEventListener("push", (event) => {

@@ -1,16 +1,16 @@
 "use client";
 
-import { ArrowDownUp, Bookmark, BookmarkCheck, Footprints, Loader2, Repeat2, Search, TriangleAlert } from "lucide-react";
+import { ArrowDownUp, Bookmark, BookmarkCheck, Footprints, Loader2, Search, TriangleAlert } from "lucide-react";
 import type { Network } from "@/lib/network";
 import type { RouteSearchOption } from "@/lib/route-search";
 import { ROUTE_PREFERENCES, type RoutePreference } from "@/lib/routing";
 import { Chip } from "@/components/network/network-search";
-import { PeakNotice } from "@/components/peak-notice";
+import { TravelAdvice } from "@/components/travel-advice";
 import { usePlanner } from "./planner-context";
 import { useSavedRoutes } from "./saved-routes";
+import { RouteSteps } from "./route-steps";
 import { StationPicker } from "./station-picker";
 
-const fmtMin = (s: number) => `${Math.max(1, Math.round(s / 60))} min`;
 
 export function RoutePlanner({ network }: { network: Network }) {
   const p = usePlanner()!;
@@ -72,7 +72,10 @@ export function RoutePlanner({ network }: { network: Network }) {
         {p.status === "error" && <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm text-warning">{p.error}</p>}
         {p.status === "done" && p.result && (
           <div className="space-y-2">
-            <PeakNotice variant="planner" />
+            <TravelAdvice
+              variant="planner"
+              lineIds={p.result.options[p.selected]?.lines.map((l) => l.id) ?? []}
+            />
             {p.result.options.length === 0 ? (
               <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm">
                 Nenhum caminho disponível agora
@@ -102,7 +105,25 @@ export function RoutePlanner({ network }: { network: Network }) {
                     return (
                       <button
                         type="button"
-                        onClick={() => (isSaved ? saved.remove(r) : saved.save({ ...r, preference: p.result!.preference }))}
+                        onClick={() => {
+                          if (isSaved) return saved.remove(r);
+                          const res = p.result!;
+                          const o = res.options[p.selected] ?? res.options[0];
+                          saved.save({
+                            ...r,
+                            preference: res.preference,
+                            snapshot: {
+                              computedAt: new Date().toISOString(),
+                              originName: res.origin.name,
+                              destinationName: res.destination.name,
+                              minutes: o.minutes,
+                              transfers: o.transfers,
+                              lines: o.lines.map((l) => ({ id: l.id, name: l.name, color: l.color })),
+                              steps: o.steps,
+                            },
+                          });
+                        }}
+                        title={isSaved ? "Remover das rotas salvas" : "Salvar neste aparelho, também para ver sem internet"}
                         className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-rule px-2.5 text-xs font-medium hover:bg-surface-2"
                         aria-pressed={isSaved}
                       >
@@ -153,36 +174,7 @@ function OptionCard({
       </button>
       {selected && (
         <div className="space-y-2 border-t border-rule px-3 py-2.5">
-          <ol className="space-y-1.5 text-sm">
-            {option.steps.map((s, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="mt-0.5 shrink-0">
-                  {s.kind === "ride" && s.line !== null ? (
-                    <Chip id={s.line} color={network.lines.find((l) => l.id === s.line)?.color ?? "#888"} small />
-                  ) : s.kind === "walk" ? (
-                    <Footprints className="size-4 text-ink-2" aria-hidden="true" />
-                  ) : (
-                    <Repeat2 className="size-4 text-ink-2" aria-hidden="true" />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1 leading-snug">
-                  {s.kind === "ride" && (
-                    <>
-                      {s.from.name} → {s.to.name}
-                      <span className="text-ink-2"> · {s.stops} {s.stops === 1 ? "parada" : "paradas"}</span>
-                    </>
-                  )}
-                  {s.kind === "transfer" && <>Baldeação em {s.from.name}</>}
-                  {s.kind === "walk" && (
-                    <>
-                      A pé: {s.from.name} → {s.to.name}
-                    </>
-                  )}
-                </span>
-                <span className="shrink-0 tabular-nums text-ink-2">{fmtMin(s.seconds)}</span>
-              </li>
-            ))}
-          </ol>
+          <RouteSteps steps={option.steps} colorOf={(id) => network.lines.find((l) => l.id === id)?.color ?? "#888"} />
           {option.warnings.length > 0 && (
             <ul className="space-y-1 text-xs text-warning">
               {option.warnings.map((w) => (

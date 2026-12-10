@@ -99,6 +99,12 @@ o dado.
 - Exibido na página da linha, no cartão da estação (integração gratuita), nos cartões da home e nas páginas das linhas sem fonte ao vivo.
 - Mapa de fundo: limites dos 60 municípios em volta da rede (IBGE, Malha Municipal), simplificados (~16 KB gzip), desenhados com baixa opacidade sob as linhas nos dois modos.
 
+### A6. Relatos, "quando ir" e rotas offline
+
+- Chamada na home ("Precisamos de você") e na página de cada linha sem fonte oficial (6, 7, 10, 11, 12, 13): o passageiro toca na linha e responde lotação e circulação, usando as avaliações anônimas já existentes (`rate_line`). Sempre marcado como relato, não informação oficial.
+- "Quando ir" (`web/lib/travel-advice.ts`): barra do dia com fechado / tranquilo / moderado / pico / auge, a partir do horário publicado e do padrão típico de pico; recomendação para agora. Na home e no resultado do planejador (com as linhas do trajeto escolhido). Testes: `tests/web/travel-advice.test.ts`.
+- Rotas salvas guardam uma cópia do trajeto (nomes, linhas, passos) no aparelho. O service worker guarda `/offline` e os arquivos estáticos do Next; sem internet, qualquer página cai em `/offline`, que lista essas rotas.
+
 ## Falta, e o que é preciso para ligar
 
 Cada item abaixo tem o motivo de não estar no ar. Nenhum aparece no site como

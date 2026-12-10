@@ -15,7 +15,7 @@ export interface PeakInfo {
   next: { label: string; window: string; day: "hoje" | "amanhã" | "segunda" } | null;
 }
 
-interface Window {
+export interface Window {
   from: number; // minutos desde 0h
   to: number;
   level: Exclude<PeakLevel, "off">;
@@ -26,7 +26,7 @@ interface Window {
 const h = (hour: number, min = 0) => hour * 60 + min;
 
 // Ordem importa: a faixa mais intensa vem antes da que a contém.
-const WINDOWS: Window[] = [
+export const WINDOWS: Window[] = [
   { from: h(7), to: h(8, 30), level: "intense", label: "Auge do pico da manhã (7h–8h30)", window: "6h–9h" },
   { from: h(6), to: h(9), level: "peak", label: "Pico da manhã", window: "6h–9h" },
   { from: h(12), to: h(14), level: "moderate", label: "Pico moderado do almoço", window: "12h–14h" },

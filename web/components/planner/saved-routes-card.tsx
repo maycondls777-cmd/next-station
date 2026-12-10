@@ -18,7 +18,7 @@ export function SavedRoutesCard({ network }: { network: Network }) {
         Rotas salvas
       </h2>
       {valid.length === 0 ? (
-        <p className="mt-2 text-sm text-ink-2">Busque uma rota e toque em “Salvar”. Fica guardada só neste aparelho.</p>
+        <p className="mt-2 text-sm text-ink-2">Busque uma rota e toque em “Salvar”. Fica guardada só neste aparelho e dá para consultar o trajeto mesmo sem internet.</p>
       ) : (
         <ul className="mt-2 divide-y divide-rule">
           {valid.map((r) => (
@@ -33,7 +33,10 @@ export function SavedRoutesCard({ network }: { network: Network }) {
                   <ArrowRight className="size-3.5 shrink-0 text-ink-2" aria-hidden="true" />
                   <span className="truncate">{name(r.destination)}</span>
                 </span>
-                <span className="text-xs text-ink-2">{ROUTE_PREFERENCES[r.preference] ?? ""}</span>
+                <span className="text-xs text-ink-2">
+                  {ROUTE_PREFERENCES[r.preference] ?? ""}
+                  {r.snapshot && " · disponível offline"}
+                </span>
               </button>
               <button
                 type="button"

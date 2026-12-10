@@ -11,6 +11,7 @@ import { NetworkExplorer } from "@/components/network/network-explorer";
 import { PlannerProvider } from "@/components/planner/planner-context";
 import { RoutePlanner } from "@/components/planner/route-planner";
 import { SavedRoutesCard } from "@/components/planner/saved-routes-card";
+import { CommunityCallout } from "@/components/ratings/community-callout";
 import { LineRatings } from "@/components/ratings/line-ratings";
 import { RatingsProvider } from "@/components/ratings/ratings-provider";
 import { LineBadge } from "@/components/status";
@@ -32,6 +33,10 @@ export default function Home() {
       <div className="mx-auto max-w-[1440px] space-y-14 px-4 pb-20 pt-6 sm:pt-8">
         <Suspense fallback={<TopSkeleton />}>
           <Top />
+        </Suspense>
+
+        <Suspense fallback={<div className="card h-64 animate-pulse" />}>
+          <CommunitySection />
         </Suspense>
 
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
@@ -89,6 +94,16 @@ async function Top() {
       </div>
     </PlannerProvider>
   );
+}
+
+/** Linhas sem fonte oficial ao vivo: pede relatos dos passageiros. */
+async function CommunitySection() {
+  const [network, lines] = await Promise.all([getNetwork(), getCurrentLines()]);
+  const monitored = new Set(lines.map((l) => l.line_id));
+  const unmonitored = network.lines
+    .filter((l) => !monitored.has(l.id))
+    .map((l) => ({ id: l.id, name: l.name, color: l.color }));
+  return <CommunityCallout lines={unmonitored} />;
 }
 
 async function LinesSection() {

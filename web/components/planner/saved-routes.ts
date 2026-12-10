@@ -1,16 +1,44 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { RouteSearchStep } from "@/lib/route-search";
 import type { RoutePreference } from "@/lib/routing";
 
 // Rotas salvas de quem não tem conta: ficam só neste aparelho (localStorage).
-// Guardam apenas ids de estação e a preferência, nada de localização.
+// Guardam ids de estação, a preferência e uma cópia do trajeto calculado
+// (nomes, linhas e passos) para consulta sem internet. Nada de localização.
+
+/** Cópia do trajeto no momento em que foi salvo (para uso offline). */
+export interface RouteSnapshot {
+  computedAt: string;
+  originName: string;
+  destinationName: string;
+  minutes: number;
+  transfers: number;
+  lines: { id: number; name: string; color: string }[];
+  steps: RouteSearchStep[];
+}
 
 export interface SavedRoute {
   origin: string;
   destination: string;
   preference: RoutePreference;
   savedAt: string;
+  snapshot?: RouteSnapshot;
+}
+
+function validSnapshot(x: unknown): x is RouteSnapshot {
+  const s = x as RouteSnapshot | undefined;
+  return (
+    !!s &&
+    typeof s.computedAt === "string" &&
+    typeof s.originName === "string" &&
+    typeof s.destinationName === "string" &&
+    typeof s.minutes === "number" &&
+    Array.isArray(s.lines) &&
+    Array.isArray(s.steps) &&
+    s.steps.every((st) => typeof st?.kind === "string" && typeof st?.from?.name === "string" && typeof st?.to?.name === "string")
+  );
 }
 
 const KEY = "nextsampa:saved-routes:v1";
@@ -31,9 +59,11 @@ function read(): SavedRoute[] {
   try {
     const parsed = raw ? JSON.parse(raw) : [];
     if (Array.isArray(parsed)) {
-      value = parsed.filter(
-        (r): r is SavedRoute => typeof r?.origin === "string" && typeof r?.destination === "string" && typeof r?.preference === "string",
-      );
+      value = parsed
+        .filter(
+          (r): r is SavedRoute => typeof r?.origin === "string" && typeof r?.destination === "string" && typeof r?.preference === "string",
+        )
+        .map((r) => (r.snapshot === undefined || validSnapshot(r.snapshot) ? r : { ...r, snapshot: undefined }));
     }
   } catch {
     value = [];
