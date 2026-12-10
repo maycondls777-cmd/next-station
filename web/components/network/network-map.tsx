@@ -22,8 +22,12 @@ const PAD = 36;
 const MIN_K = 0.8;
 const MAX_K = 14;
 const HIT_RADIUS = 14;
-const INK = "#191919";
-const FOCUS = "#2370cd";
+// Tema escuro. O contorno claro sob cada linha garante que as cores oficiais
+// mais escuras (1-Azul, 12-Safira) continuem visíveis sobre o fundo.
+const INK = "#eaf1ff";
+const BG = "#060d22";
+const CASING = "rgb(214 226 255 / 0.32)";
+const FOCUS = "#4d8dff";
 
 const clampK = (k: number) => Math.min(MAX_K, Math.max(MIN_K, k));
 
@@ -308,7 +312,6 @@ export function NetworkMap({
   const lineWidth = compact ? 3.5 : 4.5;
   const gap = lineWidth + 1;
   const segByKey = useMemo(() => new Map(layout.segments.map((s) => [`${s.a}|${s.b}`, s])), [layout.segments]);
-  const colorOf = useMemo(() => new Map(network.lines.map((l) => [l.id, l.color])), [network.lines]);
   const highlight = (lineId: number) => activeLines.size === 0 || activeLines.has(lineId);
 
   const linePaths = useMemo(() => {
@@ -388,7 +391,7 @@ export function NetworkMap({
   return (
     <div
       ref={wrapRef}
-      className="relative h-full w-full overflow-hidden bg-white outline-none focus-visible:ring-2 focus-visible:ring-[#2370cd] focus-visible:ring-inset"
+      className="map-canvas relative h-full w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-brand-2 focus-visible:ring-inset"
       tabIndex={0}
       onKeyDown={onKeyDown}
       role="application"
@@ -396,7 +399,7 @@ export function NetworkMap({
       aria-label="Diagrama da rede metropolitana. Arraste ou use as setas para mover, role ou use + e − para aproximar, Esc limpa a seleção."
     >
       {!size && (
-        <div className="absolute inset-0 grid place-items-center text-sm text-[#5f5f5c]" aria-busy="true">
+        <div className="absolute inset-0 grid place-items-center text-sm text-ink-2" aria-busy="true">
           Carregando mapa…
         </div>
       )}
@@ -416,7 +419,13 @@ export function NetworkMap({
           <>
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
               {ordered.map(({ line, d }) => (
-                <path key={`c${line.id}`} d={d} stroke="#ffffff" strokeWidth={lineWidth + 2.5} />
+                <path
+                  key={`c${line.id}`}
+                  d={d}
+                  stroke={CASING}
+                  strokeWidth={lineWidth + 2.5}
+                  opacity={highlight(line.id) ? 1 : 0.2}
+                />
               ))}
               {ordered.map(({ line, d }) => (
                 <path
@@ -424,7 +433,7 @@ export function NetworkMap({
                   d={d}
                   stroke={line.color}
                   strokeWidth={lineWidth}
-                  opacity={highlight(line.id) ? 1 : 0.12}
+                  opacity={highlight(line.id) ? 1 : 0.18}
                   className="transition-opacity duration-200"
                 />
               ))}
@@ -436,7 +445,7 @@ export function NetworkMap({
                 cy={selected.y}
                 r={14}
                 fill={FOCUS}
-                fillOpacity={0.12}
+                fillOpacity={0.18}
                 stroke={FOCUS}
                 strokeWidth={2}
               />
@@ -457,9 +466,9 @@ export function NetworkMap({
                     cx={p.x}
                     cy={p.y}
                     r={isSel || isHover ? r + 1.5 : r}
-                    fill="#ffffff"
-                    stroke={interchange || isSel ? INK : colorOf.get(s.lines[0])}
-                    strokeWidth={interchange ? 1.75 : 1.5}
+                    fill={interchange || isSel ? "#ffffff" : BG}
+                    stroke={interchange || isSel ? BG : "#ffffff"}
+                    strokeWidth={interchange ? 2 : 1.25}
                     opacity={dim ? 0.15 : 1}
                   />
                 );
@@ -475,8 +484,8 @@ export function NetworkMap({
                   textAnchor={l.anchor}
                   fontWeight={l.strong ? 600 : 450}
                   fontSize={l.strong ? 12 : 11}
-                  stroke="#ffffff"
-                  strokeWidth={3.5}
+                  stroke={BG}
+                  strokeWidth={4}
                   strokeLinejoin="round"
                   paintOrder="stroke"
                 >
@@ -490,7 +499,7 @@ export function NetworkMap({
 
       {/* controles */}
       <div className="absolute right-3 top-3 flex flex-col items-center gap-2">
-        <div className="flex flex-col overflow-hidden rounded-lg border border-[#e2e2de] bg-white">
+        <div className="flex flex-col overflow-hidden rounded-xl border border-rule bg-surface-1/95 shadow-lg backdrop-blur">
           <MapButton label="Aproximar" onClick={() => zoomCenter(1.5)}>
             <Plus className="size-4" />
           </MapButton>
@@ -510,7 +519,7 @@ export function NetworkMap({
           </MapButton>
         </div>
         <div
-          className="grid size-9 place-items-center rounded-full border border-[#e2e2de] bg-white text-[10px] font-semibold text-[#191919]"
+          className="grid size-9 place-items-center rounded-full border border-rule bg-surface-1/95 text-[10px] font-semibold text-ink-2"
           title="Norte para cima"
           aria-label="Norte para cima"
         >
@@ -520,7 +529,7 @@ export function NetworkMap({
         </div>
       </div>
 
-      <LineLegend lines={network.lines} compact={compact} />
+      <LineLegend compact={compact} />
     </div>
   );
 }
@@ -545,8 +554,8 @@ function MapButton({
       disabled={disabled}
       title={label}
       aria-label={label}
-      className={`grid size-9 place-items-center text-[#191919] transition-colors hover:bg-[#efefec] focus-visible:bg-[#efefec] focus-visible:outline-none disabled:cursor-not-allowed disabled:text-[#c4c4bf] disabled:hover:bg-transparent ${
-        divider ? "border-t border-[#e2e2de]" : ""
+      className={`grid size-10 place-items-center text-ink transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent ${
+        divider ? "border-t border-rule" : ""
       }`}
     >
       {children}

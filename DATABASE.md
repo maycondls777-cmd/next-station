@@ -52,7 +52,9 @@ Os pesos ficam em `status_catalog` e podem ser ajustados sem deploy.
 - **Buraco de coleta** (mais de 10 min sem leitura): o período é fechado na
   última leitura (`end_reason = 'gap'`) e outro abre quando a coleta volta. O
   intervalo sem leitura não pertence a nenhum período.
-- **Linha some da fonte**: fecha na última leitura (`'line_missing'`).
+- **Linha some da fonte**: numa leitura completa (sem `error`), fecha na
+  última leitura (`'line_missing'`). Numa leitura parcial a linha segue
+  aberta: só não foi lida nesta rodada (ver Limitações).
 - **Leitura fora de ordem ou repetida**: registrada como falha, ignorada.
 - **Ocorrência**: abre no primeiro período com `is_disruption`, acumula
   períodos seguidos com falha (guardando a pior situação) e fecha no primeiro
@@ -186,7 +188,9 @@ arestas daquele trecho.
 
 - As fontes são lidas juntas e gravadas como uma leitura só (`source` =
   `metro-sp:direto-metro+motiva:ccrvm8e9`). Se uma delas falhar, a rodada é
-  `ok` com `error` preenchido, e as linhas dela fecham como `line_missing`.
+  `ok` com `error` preenchido, e as linhas dela seguem abertas com a última
+  situação lida; se a fonte ficar fora mais de 10 min, a regra do buraco
+  fecha o período na volta e `line_status_current` já as marca `is_stale`.
   Uma fonte com horário próprio de rodada exigiria levar `source` às regras
   de "linha sumiu" e "leitura fora de ordem".
 - Precisão das fronteiras: até 2 minutos (intervalo do cron), exceto quando a

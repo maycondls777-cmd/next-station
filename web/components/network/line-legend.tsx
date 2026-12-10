@@ -1,39 +1,21 @@
-import { inkFor, type NetworkLine } from "@/lib/network";
-
-/** Legenda sobre o mapa: símbolos e linhas. */
-export function LineLegend({ lines, compact }: { lines: NetworkLine[]; compact?: boolean }) {
+/** Legenda sobre o mapa: só os símbolos (as linhas estão listadas ao lado). */
+export function LineLegend({ compact }: { compact?: boolean }) {
   return (
-    <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-start">
-      <div className="pointer-events-auto max-w-full rounded-lg border border-[#e2e2de] bg-white/95 px-3 py-2 text-[#191919] backdrop-blur-sm">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#5f5f5c]">
-          <span className="inline-flex items-center gap-1.5">
-            <svg width="12" height="12" aria-hidden="true">
-              <circle cx="6" cy="6" r="3.2" fill="#fff" stroke="#5f5f5c" strokeWidth="1.5" />
-            </svg>
-            Estação
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <svg width="14" height="14" aria-hidden="true">
-              <circle cx="7" cy="7" r="5.2" fill="#fff" stroke="#191919" strokeWidth="1.75" />
-            </svg>
-            Integração
-          </span>
-          {!compact && <span className="hidden md:inline">Diagrama esquemático: posições aproximadas, sem escala</span>}
-        </div>
-        {!compact && (
-          <ul className="mt-2 hidden flex-wrap gap-1 sm:flex" aria-label="Linhas no mapa">
-            {lines.map((l) => (
-              <li
-                key={l.id}
-                className="grid h-5 min-w-5 place-items-center rounded px-1 text-[10px] font-semibold tabular-nums"
-                style={{ backgroundColor: l.color, color: inkFor(l.color) }}
-                title={`Linha ${l.id} – ${l.name}`}
-              >
-                {l.id}
-              </li>
-            ))}
-          </ul>
-        )}
+    <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-rule bg-surface-1/90 px-3 py-1.5 text-[11px] text-ink-2 backdrop-blur">
+        <span className="inline-flex items-center gap-1.5">
+          <svg width="12" height="12" aria-hidden="true">
+            <circle cx="6" cy="6" r="3" fill="#060d22" stroke="#fff" strokeWidth="1.25" />
+          </svg>
+          Estação
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <svg width="14" height="14" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" fill="#fff" stroke="#060d22" strokeWidth="2" />
+          </svg>
+          Integração
+        </span>
+        {!compact && <span className="hidden md:inline">Diagrama esquemático, sem escala</span>}
       </div>
     </div>
   );

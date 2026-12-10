@@ -128,15 +128,20 @@ select pg_temp.eq((select end_reason from line_status_periods where line_id = 16
 select pg_temp.eq((select ended_at from line_status_periods where line_id = 16), pg_temp.at(32), 'sumiço fecha na última leitura');
 
 -- 10b. Leitura parcial (a API da Motiva caiu, o Metrô respondeu): a rodada é
---      ok, o erro fica registrado e as linhas 8 e 9 fecham na última leitura.
+--      ok, o erro fica registrado e as linhas 8 e 9 seguem abertas, com a
+--      última situação lida; na volta da fonte o período só se estende.
 select pg_temp.eq((pg_temp.ingest(
   (select s || jsonb_build_object(
      'error', 'motiva:ccrvm8e9: HTTP 502',
      'lines', (select jsonb_agg(l) from jsonb_array_elements(s -> 'lines') l where (l ->> 'line_id')::int not in (8, 9)))
    from pg_temp.snap(36) s)) ->> 'ok')::boolean, true, 'leitura parcial é ok');
 select pg_temp.eq((select error from collector_runs order by id desc limit 1), 'motiva:ccrvm8e9: HTTP 502', 'erro da fonte que caiu fica registrado');
-select pg_temp.eq((select end_reason from line_status_periods where line_id = 8 and ended_at = pg_temp.at(34)), 'line_missing', 'linha 8 fecha em +34');
+select pg_temp.eq((select count(*) from line_status_periods where line_id = 8 and ended_at is null)::int, 1, 'linha 8 segue aberta na leitura parcial');
+select pg_temp.eq((select last_seen_at from line_status_periods where line_id = 8 and ended_at is null), pg_temp.at(34), 'linha 8 mantém a última leitura');
 select pg_temp.eq((select count(*) from line_status_periods where line_id = 1 and ended_at is null)::int, 1, 'linha 1 segue aberta');
+select pg_temp.ingest(pg_temp.snap(38));
+select pg_temp.eq((select started_at from line_status_periods where line_id = 8 and ended_at is null), pg_temp.at(30), 'fonte volta: linha 8 segue no mesmo período, sem buraco');
+select pg_temp.eq((select last_seen_at from line_status_periods where line_id = 8 and ended_at is null), pg_temp.at(38), 'linha 8 estendida até +38');
 
 -- 11. Ocorrência em andamento para as consultas: linha 4 paralisada a partir de +56.
 select pg_temp.ingest(pg_temp.snap(54));
@@ -170,8 +175,8 @@ select pg_temp.eq((select normal_ratio from line_availability(pg_temp.at(0), pg_
 select pg_temp.eq((select normal_ratio from line_availability(pg_temp.at(0), pg_temp.at(8)) where line_id = 1), 1.0000, 'linha 1 100% normal');
 select pg_temp.eq((select incidents from line_availability(pg_temp.at(0), pg_temp.at(8)) where line_id = 3), 1, 'uma ocorrência');
 -- Buracos fora da conta: em [0, 40) a linha 1 foi observada em [0, 8] e
--- [30, 36] (de 36 a 54 houve outro buraco) = 14 min, não 40.
-select pg_temp.eq((select observed_seconds from line_availability(pg_temp.at(0), pg_temp.at(40)) where line_id = 1), 840, 'buraco não conta como observado');
+-- [30, 38] (de 38 a 54 houve outro buraco) = 16 min, não 40.
+select pg_temp.eq((select observed_seconds from line_availability(pg_temp.at(0), pg_temp.at(40)) where line_id = 1), 960, 'buraco não conta como observado');
 
 -- Heatmap: soma de todas as células = tempo observado.
 select pg_temp.eq(

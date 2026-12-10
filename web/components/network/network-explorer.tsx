@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Expand } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { buildLayout, networkStats, type LiveLine, type Network } from "@/lib/network";
@@ -87,21 +87,8 @@ export function NetworkExplorer({
 
   if (compact) {
     return (
-      <section className="glass overflow-hidden rounded-2xl" aria-labelledby="rede-titulo">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4">
-          <div>
-            <h2 id="rede-titulo" className="text-base font-semibold tracking-tight">
-              Rede metropolitana
-            </h2>
-            <p className="text-sm text-ink-2">
-              {stats.lines} linhas · {stats.stations} estações · {stats.interchanges} integrações
-            </p>
-          </div>
-          <Link href="/rede" className="inline-flex items-center gap-1 text-sm font-medium text-brand-2 hover:underline">
-            Ver mapa completo <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="mt-3 h-[420px] border-y border-rule">{map}</div>
+      <section className="card overflow-hidden" aria-label="Mapa da rede metropolitana">
+        <div className="h-[440px] border-b border-rule">{map}</div>
         <div className="min-h-14 px-4 py-3 text-sm" aria-live="polite">
           {selected ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -119,7 +106,14 @@ export function NetworkExplorer({
               </Link>
             </div>
           ) : (
-            <p className="text-ink-2">Toque numa estação para ver as linhas que passam por ela.</p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-ink-2">
+                {stats.lines} linhas · {stats.stations} estações · {stats.interchanges} integrações
+              </p>
+              <Link href="/rede" className="inline-flex items-center gap-1 font-medium text-brand-2 hover:underline">
+                Abrir mapa completo <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
           )}
         </div>
       </section>
@@ -127,7 +121,7 @@ export function NetworkExplorer({
   }
 
   return (
-    <div className="flex flex-col lg:grid lg:h-[calc(100dvh-57px)] lg:min-h-[640px] lg:grid-cols-[380px_minmax(0,1fr)]">
+    <div className="flex flex-col lg:grid lg:h-[calc(100dvh-56px)] lg:min-h-[640px] lg:grid-cols-[380px_minmax(0,1fr)]">
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
@@ -136,8 +130,10 @@ export function NetworkExplorer({
       <aside className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:border-r lg:border-rule lg:bg-surface-1 lg:p-5">
         <div className="order-1 space-y-4 px-4 pt-6 lg:order-none lg:p-0">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight">Rede Metropolitana de São Paulo</h1>
-            <p className="mt-0.5 text-sm text-ink-2">Metrô • CPTM • Linhas Metropolitanas</p>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Mapa da rede</h1>
+            <p className="mt-1 text-sm text-ink-2">
+              Metrô e CPTM · {stats.lines} linhas · {stats.stations} estações · {stats.interchanges} integrações
+            </p>
           </div>
           <NetworkSearch network={network} onPickStation={(id) => select(id, true)} onPickLine={showLine} />
         </div>
@@ -155,7 +151,8 @@ export function NetworkExplorer({
             />
           ) : (
             <div className="rounded-xl border border-dashed border-rule px-4 py-5 text-sm text-ink-2">
-              Selecione uma estação no mapa ou pela busca para ver as linhas, a situação ao vivo e as estações vizinhas.
+              Toque numa estação no mapa, ou busque pelo nome, para ver as linhas, a situação ao vivo, as estações vizinhas e
+              o entorno.
             </div>
           )}
         </div>
@@ -169,30 +166,7 @@ export function NetworkExplorer({
         <div className="mx-4 mt-4 h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-rule lg:m-0 lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-none lg:border-0">
           {map}
         </div>
-        <footer className="mx-4 mt-3 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border border-rule bg-surface-1 px-4 py-3 lg:m-0 lg:rounded-none lg:border-0 lg:border-t">
-          <Stat value={stats.lines} label="linhas" />
-          <Stat value={stats.interchanges} label="estações de integração" />
-          <Stat value={stats.stations} label="estações" />
-          <p className="hidden text-xs text-ink-2 xl:block">Estações em operação segundo o Wikidata, consultado em dez/2026.</p>
-          <button
-            type="button"
-            onClick={showAll}
-            className="ml-auto inline-flex h-9 items-center gap-2 rounded-xl bg-brand px-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_var(--brand-glow)] transition-colors hover:bg-brand-2"
-          >
-            <Expand className="size-4" aria-hidden="true" />
-            Ver mapa completo
-          </button>
-        </footer>
       </section>
     </div>
-  );
-}
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <p className="flex items-baseline gap-1.5">
-      <span className="text-xl font-semibold tabular-nums tracking-tight">{value}</span>
-      <span className="text-sm text-ink-2">{label}</span>
-    </p>
   );
 }
