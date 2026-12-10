@@ -5,7 +5,7 @@
 // distâncias a partir do centro (Sé) para o miolo, denso, caber junto com as
 // pontas da CPTM. Direções são preservadas; escala e distâncias não.
 
-import type { LineStatus } from "./types";
+import type { LineStatus } from "./types.ts";
 
 export interface NetworkLine {
   id: number;

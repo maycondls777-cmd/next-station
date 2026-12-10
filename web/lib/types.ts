@@ -28,6 +28,9 @@ export interface CurrentLine {
   is_stale: boolean;
   incident_id: number | null;
   incident_started_at: string | null;
+  /** Contrato com o motor de rotas (leitura velha = utilizável, fator 1). */
+  route_usable?: boolean | null;
+  route_time_factor?: number | string | null;
 }
 
 export interface Period {
