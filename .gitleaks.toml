@@ -11,6 +11,7 @@ keywords = ["sb_secret_"]
 [allowlist]
 description = "Exceções verificadas na auditoria de 10/12/2026"
 # Chave publicável do Supabase: pública por desenho (só lê, com RLS).
-regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
+# Chave Pix de doação (aleatória): feita para ser divulgada, aparece no site.
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''', '''bef7de5d-bc94-4d59-a771-263e82f2d568''']
 # HTML público do site do Metrô salvo como fixture (chave de telemetria deles).
 paths = ['''tests/fixtures/.*\.html''']
