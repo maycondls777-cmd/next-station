@@ -60,6 +60,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="space-y-2">
               <Wordmark />
               <p>Metrô e CPTM em tempo real. Um projeto Next Mood Byte.</p>
+              <p>
+                Nextsampa é um produto da Next Mood Byte Marketing Direto LTDA
+                <br />
+                CNPJ 67.638.459/0001-96
+              </p>
               <InstallButton />
             </div>
             <div className="space-y-2">
