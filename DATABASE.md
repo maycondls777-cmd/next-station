@@ -118,28 +118,33 @@ informação": `route_usable = true`, fator 1,0. O front deve avisar.
 Para reproduzir um cenário passado (testes do Desvio, "e se eu tivesse saído
 ontem às 18h?"), `line_status_at(t)` devolve as mesmas duas colunas.
 
-### Tabelas planejadas (fase Route)
+### Rede: estações e traçados
 
-Ainda não existem; o desenho já conta com elas:
+Migration `20261210120800_stations.sql`:
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `stations` | `id` (slug do nome: `se`, `palmeiras-barra-funda`), `name`, `lat`, `lon`, `osm_ref` |
+| `line_stations` | `line_id`, `station_id`, `seq` (1..n de uma ponta à outra); PK `(line_id, seq)`, único `(line_id, station_id)` |
+
+Baldeação = a mesma estação em mais de uma linha (`luz` nas linhas 1, 4, 7,
+11). Leitura pública, escrita só por migration.
+
+A carga vem do OpenStreetMap (ODbL) por `npm run import:stations`, que gera
+uma migration `*_stations_data.sql` idempotente: cria as linhas que faltam
+(CPTM) sem mexer nas existentes, faz upsert das estações e troca o traçado
+inteiro de cada linha importada. Para cada linha usa a relação do OSM com
+mais paradas (o serviço parador); estações de mesmo nome em linhas
+diferentes viram uma só, com aviso se os pontos estiverem a mais de 800 m.
+
+Linhas sem fonte de status (CPTM) entram em `lines` para o Route; o quadro
+do front mostra só as linhas que já tiveram alguma leitura.
+
+### Planejado: `connections`
+
+O OSM não tem tempo entre estações; esta tabela vem depois:
 
 ```sql
-create table stations (
-  id    text primary key,          -- slug estável: 'se', 'paulista', 'luz'
-  name  text not null,
-  lat   double precision,
-  lon   double precision
-);
-
--- Ordem das estações em cada linha (o "traçado").
-create table line_stations (
-  line_id    smallint not null references lines (id),
-  station_id text not null references stations (id),
-  seq        smallint not null,
-  primary key (line_id, seq),
-  unique (line_id, station_id)
-);
-
--- Arestas do grafo.
 create table connections (
   id             bigint generated always as identity primary key,
   from_station   text not null references stations (id),

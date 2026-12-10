@@ -20,8 +20,9 @@
 
 ## Fase 3: rede (base do Route)
 
-- [ ] `stations`, `line_stations`, `connections` (desenho em DATABASE.md)
-- [ ] Carga das estações e tempos entre estações
+- [x] `stations` e `line_stations`, com importador do OpenStreetMap (`npm run import:stations`)
+- [ ] Rodar a carga do OSM e conferir (o Overpass não respondeu de dentro do ambiente de desenvolvimento em 10/12/2026)
+- [ ] `connections` e tempos entre estações
 - [ ] Baldeações e caminhadas entre estações
 
 ## Fase 4: Route + Desvio

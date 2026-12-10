@@ -10,6 +10,7 @@
   "scripts": {
     "collect": "node --env-file-if-exists=.env.local scripts/collect.ts",
     "collect:dry": "node scripts/collect.ts --dry-run",
+    "import:stations": "node scripts/import-stations.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:db": "bash scripts/test-db.sh",

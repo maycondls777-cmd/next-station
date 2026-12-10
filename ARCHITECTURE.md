@@ -70,7 +70,7 @@ tests/
 
 ```
 supabase/
-  migrations/*_network_stations.sql   stations, line_stations, connections
+  migrations/*_stations*.sql          stations, line_stations (connections depois)
   functions/
     _shared/route/                    grafo + caminho mínimo + Desvio (TS puro)
     route/                            Edge Function: origem/destino → trajeto

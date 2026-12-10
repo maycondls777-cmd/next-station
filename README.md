@@ -38,8 +38,11 @@ para a vertente Route.
   `trilhos.motiva.com.br` usa, para a 8-Diamante e a 9-Esmeralda
   (ViaMobilidade 8 e 9). A ideia de usar o site da concessionária veio do
   [metro-sp-api](https://github.com/ale-jr/metro-sp-api) (MIT).
-
 Respostas reais das duas estão em `tests/fixtures/`.
+
+Estações e traçados vêm do OpenStreetMap (`npm run import:stations`):
+© colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright),
+licença ODbL.
 
 Leia também: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) ·
 [ROADMAP.md](ROADMAP.md).

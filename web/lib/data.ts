@@ -11,7 +11,17 @@ const HOUR = 3_600_000;
 export async function getCurrentLines(): Promise<CurrentLine[]> {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
-  return select<CurrentLine[]>("line_status_current?select=*&order=line_id");
+  // Só linhas que alguma fonte já leu. O cadastro da rede (stations) traz
+  // linhas sem fonte de status ainda (CPTM); elas existem para o Route, mas
+  // no quadro seriam um "Sem leitura" permanente.
+  const [lines, observed] = await Promise.all([
+    select<CurrentLine[]>("line_status_current?select=*&order=line_id"),
+    select<{ id: number; line_status_periods: unknown[] }[]>(
+      "lines?select=id,line_status_periods(line_id)&line_status_periods.limit=1",
+    ),
+  ]);
+  const seen = new Set(observed.filter((l) => l.line_status_periods.length > 0).map((l) => l.id));
+  return lines.filter((l) => seen.has(l.line_id));
 }
 
 export async function getCollectorHealth(): Promise<CollectorHealth> {
