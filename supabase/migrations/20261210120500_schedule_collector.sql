@@ -5,7 +5,7 @@
 -- migration). Antes do primeiro disparo, rode UMA vez no SQL Editor:
 --
 --   select vault.create_secret('https://<ref>.supabase.co', 'next_station_project_url');
---   select vault.create_secret('<mesmo valor de COLLECTOR_SECRET>', 'next_station_collector_secret');
+--   select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'next_station_collector_secret');
 --
 -- Sem pg_cron/pg_net (Postgres puro dos testes), esta migration não faz nada.
 -- =============================================================================

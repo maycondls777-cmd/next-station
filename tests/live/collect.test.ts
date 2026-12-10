@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { buildPayload, collectOnce } from "../../supabase/functions/_shared/live/collect.ts";
-import { supabaseStore } from "../../supabase/functions/_shared/live/store.ts";
+import { supabaseRpc, supabaseStore } from "../../supabase/functions/_shared/live/store.ts";
 
 const html = readFileSync(new URL("../fixtures/direto-metro-2026-12-10-normal.html", import.meta.url), "utf8");
 const now = () => new Date("2026-12-10T13:22:00Z");
@@ -68,7 +68,18 @@ describe("collectOnce + supabaseStore", () => {
     const fetchMock = vi.fn(async () => new Response('{"message":"permission denied"}', { status: 401 }));
     const store = supabaseStore({ url: "http://x", serviceKey: "k" }, fetchMock as unknown as typeof fetch);
     await expect(collectOnce({ fetchSource: async () => ({ httpStatus: 200, body: html }), store, now })).rejects.toThrow(
-      /HTTP 401: .*permission denied/,
+      /ingest_snapshot respondeu HTTP 401: .*permission denied/,
     );
+  });
+});
+
+describe("supabaseRpc", () => {
+  it("chama a função pelo nome e devolve o JSON", async () => {
+    const fetchMock = vi.fn(async () => new Response("true", { status: 200 }));
+    const rpc = supabaseRpc({ url: "https://abc.supabase.co", serviceKey: "sb_secret_x" }, fetchMock as unknown as typeof fetch);
+    await expect(rpc<boolean>("collector_secret_matches", { p_secret: "s" })).resolves.toBe(true);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://abc.supabase.co/rest/v1/rpc/collector_secret_matches");
+    expect(JSON.parse(init.body as string)).toEqual({ p_secret: "s" });
   });
 });

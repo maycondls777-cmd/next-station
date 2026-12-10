@@ -76,23 +76,23 @@ criadas pelo script e o agendamento (pg_cron) é pulado.
    npx supabase db push
    ```
 
-3. Gere um segredo para o coletor e publique a função:
-
-   ```bash
-   npx supabase secrets set COLLECTOR_SECRET=$(openssl rand -hex 32)
-   ```
+3. Publique a função:
 
    ```bash
    npx supabase functions deploy collect-live-status
    ```
 
-4. No SQL Editor, guarde no Vault a URL do projeto e o **mesmo** segredo
-   (o cron lê daqui; nenhum segredo fica em migration):
+4. No SQL Editor, guarde no Vault a URL do projeto e gere o segredo do
+   coletor (o valor nasce no banco e não precisa ser copiado para lugar nenhum):
 
    ```sql
    select vault.create_secret('https://<ref>.supabase.co', 'next_station_project_url');
-   select vault.create_secret('<o mesmo COLLECTOR_SECRET>', 'next_station_collector_secret');
+   select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'next_station_collector_secret');
    ```
+
+   O cron assina cada chamada com esse segredo e a função o confere no próprio
+   Vault (`collector_secret_matches`). Não há variável de ambiente para
+   configurar.
 
 5. Em até 2 minutos, confira:
 
