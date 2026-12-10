@@ -1,0 +1,176 @@
+# Banco de dados
+
+Postgres (Supabase), schema `public`. Migrations em `supabase/migrations/`.
+
+## Tabelas
+
+### Rede (base das duas vertentes)
+
+| Tabela | O que guarda |
+| --- | --- |
+| `operators` | Metrô, ViaQuatro, ViaMobilidade |
+| `lines` | Uma linha por linha da rede. **`id` = número oficial** (1, 2, 3, 4, 5, 15, 17) |
+
+`lines.id` é a chave que tudo referencia: períodos e ocorrências hoje,
+estações e conexões amanhã. Linha que aparece na fonte sem cadastro (ex.:
+inauguração da Linha 6) é criada pelo coletor com `auto_discovered = true`,
+para completar `operator_id` e `mode` à mão.
+
+### Live
+
+| Tabela | O que guarda |
+| --- | --- |
+| `status_catalog` | O que cada situação significa: gravidade, se é falha, se é horário de serviço, peso para rotas |
+| `collector_runs` | Uma linha por leitura da fonte, com sucesso ou falha |
+| `line_status_periods` | Histórico comprimido: um período por estado contínuo de cada linha |
+| `line_incidents` | Ocorrências: trechos contínuos com falha numa linha |
+
+**Situações** (`line_status`):
+
+| status | texto na fonte | falha? | rota |
+| --- | --- | --- | --- |
+| `normal` | Operação Normal | não | fator 1,0 |
+| `special` | Operação Diferenciada / Transitória, Atividade Programada | não | fator 1,2 |
+| `unavailable` | Dados Indisponíveis | não | fator 1,0 |
+| `unknown` | texto não reconhecido (original preservado) | não | fator 1,0 |
+| `reduced_speed` | Velocidade Reduzida, maiores intervalos | **sim** | fator 1,5 |
+| `partial` | Operação Parcial | **sim** | fator 2,0 |
+| `paralyzed` | Paralisada | **sim** | inutilizável |
+| `closed` | Operação Encerrada | não (fora do horário) | inutilizável |
+
+Os pesos ficam em `status_catalog` e podem ser ajustados sem deploy.
+
+### Regras do histórico (`ingest_snapshot`)
+
+- **Mesmo estado** (situação, texto, título e detalhe iguais): só avança
+  `last_seen_at`. O "atualizado em" da fonte fica de fora da comparação porque,
+  nas linhas do Metrô, ele muda a cada minuto.
+- **Estado novo**: fecha o período aberto (`end_reason = 'changed'`) e abre
+  outro. A fronteira é o "atualizado em" da fonte quando ele cai entre a leitura
+  anterior e a atual; senão, o momento da leitura. Erro máximo: o intervalo do
+  cron (2 min).
+- **Buraco de coleta** (mais de 10 min sem leitura): o período é fechado na
+  última leitura (`end_reason = 'gap'`) e outro abre quando a coleta volta. O
+  intervalo sem leitura não pertence a nenhum período.
+- **Linha some da fonte**: fecha na última leitura (`'line_missing'`).
+- **Leitura fora de ordem ou repetida**: registrada como falha, ignorada.
+- **Ocorrência**: abre no primeiro período com `is_disruption`, acumula
+  períodos seguidos com falha (guardando a pior situação) e fecha no primeiro
+  período sem falha. `last_seen_at` é a última leitura que ainda viu a falha:
+  se houve buraco antes do fim, a duração real fica entre
+  `last_seen_at - started_at` e `ended_at - started_at`.
+
+Intervalo de um período: `[started_at, coalesce(ended_at, last_seen_at)]`.
+Períodos fechados por `'changed'` são contíguos ao seguinte.
+
+## Consultas
+
+| Objeto | Uso |
+| --- | --- |
+| `line_status_current` (view) | Situação atual por linha. Front Live e motor de rotas |
+| `line_status_at(t)` | Situação de cada linha no instante `t` (simular o passado no Route) |
+| `line_incident_timeline` (view) | Linha do tempo das falhas, com nome, cor e duração |
+| `line_availability(de, até)` | Tempo em operação normal por linha |
+| `line_status_heatmap(de, até, linha?)` | Segundos por dia da semana × hora (fuso de São Paulo) |
+
+Exemplos:
+
+```sql
+-- Situação agora
+select line_id, line_name, status_label, detail_text, status_since, is_stale
+from line_status_current;
+
+-- Últimos 30 dias: % do tempo em operação normal
+select line_name, normal_ratio, undisrupted_ratio, incidents, avg_incident_seconds
+from line_availability(now() - interval '30 days', now());
+
+-- Falhas da Linha 3 no último mês
+select started_at, duration_seconds, worst_status_label, first_detail_text
+from line_incident_timeline
+where line_id = 3 and started_at > now() - interval '30 days'
+order by started_at desc;
+
+-- Mapa de calor da Linha 3: fração do tempo com falha por dia/hora
+select day_of_week, hour, round(disrupted_seconds::numeric / nullif(service_seconds, 0), 3) as falha
+from line_status_heatmap(now() - interval '90 days', now(), 3::smallint);
+```
+
+`line_availability` devolve duas taxas:
+
+- `normal_ratio` = tempo em `normal` ÷ tempo observado em horário de serviço.
+  É o "quanto tempo ficou em operação normal". A Linha 17, em operação
+  transitória permanente, fica perto de 0 aqui.
+- `undisrupted_ratio` = tempo sem falha ÷ o mesmo denominador. Conta `special`
+  como ok.
+
+## Contrato com a vertente Route
+
+O motor de rotas lê **`line_status_current`** e usa duas colunas, já resolvidas:
+
+| Coluna | Significado |
+| --- | --- |
+| `route_usable` | `false` = remover as arestas desta linha do grafo (gatilho do **Desvio**) |
+| `route_time_factor` | multiplicar o tempo das arestas desta linha |
+
+Leitura com mais de 10 minutos (`is_stale = true`) é tratada como "sem
+informação": `route_usable = true`, fator 1,0. O front deve avisar.
+
+Para reproduzir um cenário passado (testes do Desvio, "e se eu tivesse saído
+ontem às 18h?"), `line_status_at(t)` devolve as mesmas duas colunas.
+
+### Tabelas planejadas (fase Route)
+
+Ainda não existem; o desenho já conta com elas:
+
+```sql
+create table stations (
+  id    text primary key,          -- slug estável: 'se', 'paulista', 'luz'
+  name  text not null,
+  lat   double precision,
+  lon   double precision
+);
+
+-- Ordem das estações em cada linha (o "traçado").
+create table line_stations (
+  line_id    smallint not null references lines (id),
+  station_id text not null references stations (id),
+  seq        smallint not null,
+  primary key (line_id, seq),
+  unique (line_id, station_id)
+);
+
+-- Arestas do grafo.
+create table connections (
+  id             bigint generated always as identity primary key,
+  from_station   text not null references stations (id),
+  to_station     text not null references stations (id),
+  line_id        smallint references lines (id),   -- null para baldeação/caminhada
+  kind           text not null check (kind in ('ride', 'transfer', 'walk')),
+  travel_seconds integer not null check (travel_seconds > 0)
+);
+```
+
+Peso de uma aresta `ride` = `travel_seconds × route_time_factor` da linha;
+arestas de linha com `route_usable = false` saem do grafo. O Desvio é o
+caminho mínimo recalculado sem elas.
+
+**Operação parcial por trecho.** Hoje `partial` vale para a linha inteira. O
+`detail_text` costuma dizer o trecho ("entre Sé e Brás"); com `stations`
+cadastradas, um passo futuro é interpretar esse texto para bloquear só as
+arestas daquele trecho.
+
+## Acesso
+
+- Leitura pública (`anon`, `authenticated`) em todas as tabelas, views e
+  funções de consulta: são dados públicos.
+- Escrita só por `ingest_snapshot`, executável apenas pela `service_role`.
+- Views com `security_invoker`, RLS ligado em todas as tabelas.
+
+## Limitações conhecidas
+
+- Uma fonte só. Com uma segunda fonte (ex.: CPTM), a regra de "linha sumiu" e
+  a de "leitura fora de ordem" precisam passar a considerar `source`.
+- Precisão das fronteiras: até 2 minutos (intervalo do cron), exceto quando a
+  fonte informa o horário da mudança.
+- Rodadas `ok` com mais de 90 dias e sem período associado são apagadas por um
+  job diário. Falhas ficam para sempre.

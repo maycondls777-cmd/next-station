@@ -1,0 +1,34 @@
+# Roadmap
+
+## Fase 1: coletor Live (feito)
+
+- [x] Leitura do "Direto do Metrô" (linhas 1, 2, 3, 4, 5, 15, 17)
+- [x] Situação canônica com texto original preservado
+- [x] Histórico em períodos, ocorrências, buracos de coleta explícitos
+- [x] Consultas: situação atual, situação num instante, linha do tempo, disponibilidade, mapa de calor
+- [x] Edge Function + pg_cron a cada 2 min
+- [x] Testes: parser (fixture real), coletor, cenário SQL completo; CI
+
+## Fase 2: front Live
+
+- [ ] App Next.js: quadro de situação atual (lê `line_status_current`)
+- [ ] Página da linha: disponibilidade, linha do tempo das falhas, mapa de calor
+- [ ] Indicador de saúde do coletor (última rodada ok, falhas recentes)
+- [ ] Alerta quando o coletor ficar mais de 10 min sem rodada ok
+
+## Fase 3: rede (base do Route)
+
+- [ ] `stations`, `line_stations`, `connections` (desenho em DATABASE.md)
+- [ ] Carga das estações e tempos entre estações
+- [ ] Baldeações e caminhadas entre estações
+
+## Fase 4: Route + Desvio
+
+- [ ] Motor de caminho mínimo (`_shared/route`) com pesos de `status_catalog`
+- [ ] Desvio: recalcular sem as linhas `route_usable = false`
+- [ ] Operação parcial por trecho, interpretando o `detail_text`
+- [ ] Simulação do passado com `line_status_at(t)`
+
+## Depois
+
+- [ ] CPTM e ViaMobilidade 8/9 como novas fontes

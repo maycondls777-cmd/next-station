@@ -1,0 +1,111 @@
+# Next Station
+
+Produto da **NEXT MOOD BYTE**. Duas vertentes sobre o Metrô de São Paulo:
+
+- **Next Station Live**: situação das linhas em tempo real e o **histórico** de
+  ocorrências: quanto tempo cada linha ficou em operação normal, linha do tempo
+  das falhas, mapa de calor por dia e horário.
+- **Next Station Route**: origem e destino, melhor trajeto considerando a
+  situação atual das linhas; se uma linha do trajeto estiver com problema,
+  sugere um **Desvio**.
+
+## O que existe hoje (fase 1)
+
+Só o **coletor da vertente Live**, porque o histórico precisa começar a
+acumular o quanto antes. O schema já foi desenhado para a vertente Route.
+
+| Peça | Onde |
+| --- | --- |
+| Leitura e interpretação da fonte | `supabase/functions/_shared/live/` |
+| Edge Function chamada pelo cron a cada 2 min | `supabase/functions/collect-live-status/` |
+| Schema, regra do histórico e consultas | `supabase/migrations/` |
+| Rodada manual pelo Node | `scripts/collect.ts` |
+| Testes (parser, coletor, banco) | `tests/` |
+
+**Fonte:** o quadro "Direto do Metrô" do site do Metrô
+(`metro.sp.gov.br/wp-content/themes/metrosp/direto-metro.php`), que traz as
+linhas 1, 2, 3, 15 e 17 e espelha a 4-Amarela (ViaQuatro) e a 5-Lilás
+(ViaMobilidade). Uma fixture real da página está em `tests/fixtures/`.
+
+Leia também: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) ·
+[ROADMAP.md](ROADMAP.md).
+
+## Rodar localmente
+
+Requer Node 22.18+ (roda TypeScript direto, sem build).
+
+```bash
+npm install
+```
+
+```bash
+npm run collect:dry
+```
+
+Lê o site agora e imprime a tabela que seria gravada, sem tocar em banco.
+Para interpretar um HTML salvo: `npm run collect:dry -- --file tests/fixtures/direto-metro-2026-12-10-normal.html`.
+
+```bash
+npm run check
+```
+
+Typecheck e testes unitários.
+
+```bash
+DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
+```
+
+Aplica todas as migrations num banco descartável (`next_station_test`) e roda o
+cenário de `tests/db/`. Funciona com Postgres puro: as roles do Supabase são
+criadas pelo script e o agendamento (pg_cron) é pulado.
+
+> Atrás de proxy corporativo, o `fetch` do Node só usa `HTTPS_PROXY` com
+> `NODE_USE_ENV_PROXY=1`.
+
+## Colocar no ar (Supabase)
+
+1. Crie um projeto no Supabase, de preferência na região **São Paulo**
+   (`sa-east-1`), perto da fonte.
+2. Vincule e aplique o schema:
+
+   ```bash
+   npx supabase link --project-ref <ref>
+   ```
+
+   ```bash
+   npx supabase db push
+   ```
+
+3. Gere um segredo para o coletor e publique a função:
+
+   ```bash
+   npx supabase secrets set COLLECTOR_SECRET=$(openssl rand -hex 32)
+   ```
+
+   ```bash
+   npx supabase functions deploy collect-live-status
+   ```
+
+4. No SQL Editor, guarde no Vault a URL do projeto e o **mesmo** segredo
+   (o cron lê daqui; nenhum segredo fica em migration):
+
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co', 'next_station_project_url');
+   select vault.create_secret('<o mesmo COLLECTOR_SECRET>', 'next_station_collector_secret');
+   ```
+
+5. Em até 2 minutos, confira:
+
+   ```sql
+   select * from collector_runs order by id desc limit 5;
+   select * from line_status_current;
+   ```
+
+O pg_cron é agendado pela migration `*_schedule_collector.sql`. Até o passo 4,
+as chamadas do cron falham sem efeito (a URL ainda não existe no Vault).
+
+## Stack
+
+Supabase (Postgres, Edge Functions em Deno, pg_cron, pg_net, Vault),
+TypeScript sem dependências em runtime, Vitest. O front (Live e Route) virá em
+Next.js numa fase seguinte.

@@ -1,0 +1,9 @@
+# Configuração do Supabase CLI. Só o que difere do padrão.
+project_id = "next-station"
+
+[db]
+major_version = 17
+
+[functions.collect-live-status]
+# A função se protege com o cabeçalho x-collector-secret (veja o index.ts).
+verify_jwt = false
