@@ -17,8 +17,8 @@ export function LineLegend({ compact, trains }: { compact?: boolean; trains?: bo
         </span>
         {trains && (
           <span className="inline-flex items-center gap-1.5">
-            <svg width="14" height="8" aria-hidden="true">
-              <rect x="1" y="1.5" width="12" height="5" rx="2.5" fill="#fff" stroke="#4d8dff" strokeWidth="1.5" />
+            <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true">
+              <path d="M1 1.5H6V6.5H1Z M8 1.5H13V6.5H8Z M15 1.5H19Q21 2 21 5V6.5H15Z" fill="#0d1836" stroke="#fff" strokeWidth="1" />
             </svg>
             {compact ? "Trens ilustrativos" : "Trens ilustrativos, não a posição real"}
           </span>

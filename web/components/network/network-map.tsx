@@ -380,7 +380,9 @@ export function NetworkMap({
         const ny = (pb.x - pa.x) / len;
         const o = (seg.lines.indexOf(line.id) - (seg.lines.length - 1) / 2) * gap;
         d += `M${(pa.x + nx * o).toFixed(1)} ${(pa.y + ny * o).toFixed(1)}L${(pb.x + nx * o).toFixed(1)} ${(pb.y + ny * o).toFixed(1)}`;
-        pts.push({ x: pa.x + nx * o, y: pa.y + ny * o }, { x: pb.x + nx * o, y: pb.y + ny * o });
+        // Na ordem de viagem (a/b estão em ordem alfabética, não de percurso).
+        const ends = [{ x: pa.x + nx * o, y: pa.y + ny * o }, { x: pb.x + nx * o, y: pb.y + ny * o }];
+        pts.push(...(a === line.stations[i - 1] ? ends : ends.reverse()));
       }
       return { line, d, pts };
     });
@@ -463,7 +465,7 @@ export function NetworkMap({
     let speed = st && !st.isStale && st.status ? TRAIN_SPEED[st.status] : 1;
     if (now && openAt(line.id, now).state === "closed") speed = 0;
     if (!highlight(line.id)) speed = 0;
-    return { lineId: line.id, color: line.color, points: pts, stations: line.stations.length, speed };
+    return { lineId: line.id, color: line.color, points: pts, stations: line.stations, speed };
   });
 
   const basemap = useMemo(() => basemapPaths(layout.project), [layout]);
@@ -528,8 +530,6 @@ export function NetworkMap({
               ))}
             </g>
 
-            {trainsOn && now && <TrainLayer tracks={tracks} compact={compact} />}
-
             {hasRoute && (
               <g fill="none" strokeLinecap="round" strokeLinejoin="round">
                 {routePaths.rides.map((r) => (
@@ -579,6 +579,8 @@ export function NetworkMap({
                 );
               })}
             </g>
+
+            {trainsOn && now && <TrainLayer tracks={tracks} />}
 
             {[route?.origin, route?.destination].map((id, i) => {
               const p = id ? screen[id] : null;
@@ -655,7 +657,7 @@ export function NetworkMap({
         </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 right-3 text-right text-[10px] font-medium text-ink-2" aria-hidden="true">
+      <div className={`pointer-events-none absolute bottom-3 text-right text-[10px] font-medium text-ink-2 ${compact ? "right-3" : "right-16"}`} aria-hidden="true">
         {layout.metersPerUnit && size && (() => {
           const bar = scaleBar(layout.metersPerUnit / (base * view.k));
           return bar ? (

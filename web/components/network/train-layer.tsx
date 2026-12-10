@@ -2,19 +2,22 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Point } from "@/lib/network";
+import { DISPATCH_MS, dispatchOrder, tripMs } from "@/lib/train-schedule";
 
-// Trens animados sobre as linhas: ILUSTRAÇÃO, não posição real (não há fonte
-// pública de posição dos trens). A animação só reflete dados reais em duas
-// coisas: some quando a linha está parada ou fora do horário, e fica mais
-// lenta com velocidade reduzida. Respeita "reduzir movimento" do sistema.
+// Trem animado sobre as linhas: ILUSTRAÇÃO, não posição real (não há fonte
+// pública de posição dos trens). Sai um trem a cada 45 s, cada vez numa linha,
+// e ele percorre a linha de ponta a ponta antes do próximo sair; a ordem das
+// linhas alterna para que duas seguidas não se cruzem. Só reflete dados reais
+// em duas coisas: linha parada ou fora do horário não recebe trem, e com
+// velocidade reduzida ele anda mais devagar. Respeita "reduzir movimento".
 
 export interface TrainTrack {
   lineId: number;
   color: string;
   /** Pontos na tela, na ordem das estações. */
   points: Point[];
-  stations: number;
-  /** 1 = normal; < 1 mais lento; 0 = sem trens. */
+  stations: string[];
+  /** 1 = normal; < 1 mais lento; 0 = sem trem. */
   speed: number;
 }
 
@@ -56,69 +59,118 @@ export function useTrainsEnabled(): [boolean, (on: boolean) => void] {
   return [on, set];
 }
 
-/** Segundos por estação percorrida (só visual). */
-const SECONDS_PER_STATION = 2.2;
-
-function trainsFor(track: TrainTrack) {
-  if (track.speed <= 0 || track.points.length < 2) return 0;
-  return Math.min(4, Math.max(1, Math.round(track.stations / 7)));
+function useIsSmallScreen() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia("(max-width: 640px)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(max-width: 640px)").matches,
+    () => false,
+  );
 }
 
-/** Posição e ângulo a uma fração `u` (0–1) do comprimento da polilinha. */
-function along(points: Point[], u: number): { x: number; y: number; a: number } {
-  let total = 0;
-  for (let i = 1; i < points.length; i++) total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
-  let target = u * total;
-  for (let i = 1; i < points.length; i++) {
-    const [p, q] = [points[i - 1], points[i]];
-    const len = Math.hypot(q.x - p.x, q.y - p.y);
-    if (target <= len || i === points.length - 1) {
-      const t = len ? Math.min(1, target / len) : 0;
-      return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, a: (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI };
-    }
-    target -= len;
-  }
-  return { x: points[0].x, y: points[0].y, a: 0 };
+/** Tabela de comprimento acumulado de uma polilinha. */
+function measure(points: Point[]) {
+  const acc = [0];
+  for (let i = 1; i < points.length; i++) acc.push(acc[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
+  return acc;
 }
 
-export function TrainLayer({ tracks, compact }: { tracks: TrainTrack[]; compact?: boolean }) {
-  const groupRef = useRef<SVGGElement>(null);
+function pointAt(points: Point[], acc: number[], d: number): Point {
+  const total = acc[acc.length - 1];
+  const t = Math.min(Math.max(d, 0), total);
+  let i = 1;
+  while (i < acc.length - 1 && acc[i] < t) i++;
+  const seg = acc[i] - acc[i - 1] || 1;
+  const f = (t - acc[i - 1]) / seg;
+  return { x: points[i - 1].x + (points[i].x - points[i - 1].x) * f, y: points[i - 1].y + (points[i].y - points[i - 1].y) * f };
+}
+
+/** Acelera nos primeiros 12% do tempo, velocidade constante e freia nos últimos 12%. */
+const ACCEL = 0.12;
+const ease = (u: number) => {
+  const v = 1 / (1 - ACCEL); // velocidade de cruzeiro (fração da linha por unidade de tempo)
+  if (u < ACCEL) return (v * u * u) / (2 * ACCEL);
+  if (u > 1 - ACCEL) return 1 - (v * (1 - u) * (1 - u)) / (2 * ACCEL);
+  return v * (u - ACCEL / 2);
+};
+
+const CARS = 3;
+const FADE_MS = 700;
+
+export function TrainLayer({ tracks }: { tracks: TrainTrack[] }) {
+  const small = useIsSmallScreen();
+  const L = small ? 24 : 20; // comprimento de um carro, px
+  const H = small ? 10 : 8.5;
+  const GAP = small ? 2 : 1.6;
+
+  const trainRef = useRef<SVGGElement>(null);
   const tracksRef = useRef(tracks);
+  const dims = useRef({ L, GAP });
   useEffect(() => {
     tracksRef.current = tracks;
+    dims.current = { L, GAP };
   });
-
-  // Um <rect> por trem; o laço move direto no DOM (sem re-render do React).
-  const slots = tracks.flatMap((t) => Array.from({ length: trainsFor(t) }, (_, i) => ({ t, i, n: trainsFor(t) })));
 
   useEffect(() => {
     let frame = 0;
-    const start = performance.now();
-    // Tempo "de linha" acumulado por linha, para a velocidade mudar sem saltos.
-    const clock = new Map<number, number>();
-    let last = start;
+    let order: number[] = [];
+    let next = 0; // índice em `order`
+    let trip: { lineId: number; start: number; duration: number; reverse: boolean } | null = null;
+    let lastDispatch = -Infinity;
+    let runs = 0;
+
+    const dispatch = (now: number) => {
+      const eligible = tracksRef.current.filter((t) => t.speed > 0 && t.points.length > 1);
+      if (!eligible.length) return;
+      order = dispatchOrder(eligible);
+      const prevLine = trip?.lineId;
+      // Continua a rotação a partir da linha seguinte à última.
+      let i = next % order.length;
+      if (order[i] === prevLine && order.length > 1) i = (i + 1) % order.length;
+      const t = eligible.find((x) => x.lineId === order[i])!;
+      next = i + 1;
+      trip = { lineId: t.lineId, start: now, duration: tripMs(t.stations.length, t.speed), reverse: runs++ % 2 === 1 };
+      lastDispatch = now;
+    };
+
     const tick = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
-      const g = groupRef.current;
+      if (now - lastDispatch >= DISPATCH_MS) dispatch(now);
+      const g = trainRef.current;
+      const t = trip && tracksRef.current.find((x) => x.lineId === trip!.lineId);
       if (g) {
-        const byLine = new Map(tracksRef.current.map((t) => [t.lineId, t]));
-        for (const el of Array.from(g.children) as SVGElement[]) {
-          const t = byLine.get(Number(el.dataset.line));
-          if (!t || t.speed <= 0) {
-            el.setAttribute("visibility", "hidden");
-            continue;
+        if (!trip || !t || t.speed <= 0 || now - trip.start > trip.duration) {
+          g.setAttribute("visibility", "hidden");
+        } else {
+          const raw = (now - trip.start) / trip.duration;
+          const pts = trip.reverse ? [...t.points].reverse() : t.points;
+          const acc = measure(pts);
+          const total = acc[acc.length - 1];
+          const { L, GAP } = dims.current;
+          const trainLen = CARS * L + (CARS - 1) * GAP;
+          // A frente vai de 0 até o fim; o trem entra e sai inteiro na linha.
+          const head = trainLen + ease(raw) * (total - trainLen);
+          const cars = g.children;
+          for (let c = 0; c < CARS; c++) {
+            const front = head - c * (L + GAP);
+            const a = pointAt(pts, acc, front);
+            const b = pointAt(pts, acc, front - L);
+            const ang = Math.atan2(a.y - b.y, a.x - b.x);
+            const deg = (ang * 180) / Math.PI;
+            // Mantém o desenho "de pé" quando o trem anda para a esquerda.
+            const flip = Math.cos(ang) < 0 ? " scale(1 -1)" : "";
+            (cars[c] as SVGGElement).setAttribute(
+              "transform",
+              `translate(${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}) rotate(${deg.toFixed(1)})${flip}`,
+            );
           }
-          const c = (clock.get(t.lineId) ?? 0) + (el.dataset.first === "1" ? dt * t.speed : 0);
-          if (el.dataset.first === "1") clock.set(t.lineId, c);
-          const period = Math.max(8, t.stations * SECONDS_PER_STATION);
-          // Vai e volta (onda triangular), trens espalhados pela linha.
-          const phase = Number(el.dataset.i) / Number(el.dataset.n);
-          const w = ((c / period + phase) % 1) * 2;
-          const u = w <= 1 ? w : 2 - w;
-          const pos = along(t.points, u);
-          el.setAttribute("visibility", "visible");
-          el.setAttribute("transform", `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${pos.a.toFixed(0)})`);
+          const elapsed = now - trip.start;
+          const fade = Math.min(1, elapsed / FADE_MS, (trip.duration - elapsed) / FADE_MS);
+          g.setAttribute("opacity", Math.max(0, fade).toFixed(2));
+          g.setAttribute("visibility", "visible");
+          g.style.setProperty("--train", t.color);
         }
       }
       frame = requestAnimationFrame(tick);
@@ -127,28 +179,45 @@ export function TrainLayer({ tracks, compact }: { tracks: TrainTrack[]; compact?
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const w = compact ? 8 : 10;
-  const h = compact ? 4 : 5;
   return (
-    <g ref={groupRef} aria-hidden="true" pointerEvents="none">
-      {slots.map(({ t, i, n }) => (
-        <rect
-          key={`${t.lineId}-${i}`}
-          data-line={t.lineId}
-          data-i={i}
-          data-n={n}
-          data-first={i === 0 ? "1" : "0"}
-          x={-w / 2}
-          y={-h / 2}
-          width={w}
-          height={h}
-          rx={h / 2}
-          fill="#ffffff"
-          stroke={t.color}
-          strokeWidth={1.75}
-          visibility="hidden"
-        />
+    <g ref={trainRef} aria-hidden="true" pointerEvents="none" visibility="hidden">
+      {Array.from({ length: CARS }, (_, c) => (
+        <Car key={c} L={L} H={H} nose={c === 0 ? "front" : c === CARS - 1 ? "back" : null} />
       ))}
+    </g>
+  );
+}
+
+/** Um carro de perfil, centrado em (0,0), frente para +x. */
+function Car({ L, H, nose }: { L: number; H: number; nose: "front" | "back" | null }) {
+  const [x0, x1, y0, y1] = [-L / 2, L / 2, -H / 2, H / 2];
+  const n = H * 0.85; // tamanho do bico
+  const body =
+    nose === "front"
+      ? `M${x0} ${y0}H${x1 - n}Q${x1} ${y0 + H * 0.1} ${x1} ${y1 - H * 0.2}V${y1}H${x0}Z`
+      : nose === "back"
+        ? `M${x1} ${y0}H${x0 + n}Q${x0} ${y0 + H * 0.1} ${x0} ${y1 - H * 0.2}V${y1}H${x1}Z`
+        : `M${x0} ${y0}H${x1}V${y1}H${x0}Z`;
+  const windows = 3;
+  const ww = L * 0.15;
+  const wh = H * 0.3;
+  const usable = L - (nose ? n : 0) - L * 0.12;
+  const startX = (nose === "back" ? x0 + n : x0) + L * 0.06;
+  const step = usable / windows;
+  return (
+    <g>
+      <path d={body} fill="none" stroke="#060d22" strokeWidth={3} strokeLinejoin="round" />
+      <path d={body} fill="#0d1836" stroke="#ffffff" strokeWidth={1.1} strokeLinejoin="round" />
+      {Array.from({ length: windows }, (_, i) => (
+        <rect key={i} x={startX + i * step + (step - ww) / 2} y={y0 + H * 0.2} width={ww} height={wh} rx={0.4} fill="#dce8ff" />
+      ))}
+      {nose && (
+        <path
+          d={nose === "front" ? `M${x1 - n * 0.75} ${y0 + H * 0.2}H${x1 - n * 0.2}L${x1 - n * 0.05} ${y0 + H * 0.5}H${x1 - n * 0.75}Z` : `M${x0 + n * 0.75} ${y0 + H * 0.2}H${x0 + n * 0.2}L${x0 + n * 0.05} ${y0 + H * 0.5}H${x0 + n * 0.75}Z`}
+          fill="#dce8ff"
+        />
+      )}
+      <rect x={x0 + 0.8} y={y1 - H * 0.32} width={L - 1.6} height={H * 0.18} fill="var(--train)" />
     </g>
   );
 }

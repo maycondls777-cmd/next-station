@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
 import { InstallButton, ServiceWorkerRegister } from "@/components/pwa";
+import { ReportProblemButton, REPORT_EMAIL } from "@/components/report-problem";
 import { SiteNav } from "@/components/site-nav";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -66,12 +67,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 Wikidata (CC0). Mapas de entorno: © colaboradores do OpenStreetMap.
               </p>
               <p>
+                Encontrou um erro ou uma informação errada? Use o botão de reportar no canto da tela ou escreva para{" "}
+                <a href={`mailto:${REPORT_EMAIL}`} className="text-ink underline-offset-2 hover:underline">
+                  {REPORT_EMAIL}
+                </a>
+                .
+              </p>
+              <p>
                 Tempo sem leitura aparece hachurado e não conta como operação normal. Avaliações de passageiros são percepções
                 anônimas e não substituem a informação oficial.
               </p>
             </div>
           </div>
         </footer>
+        <ReportProblemButton />
         <ServiceWorkerRegister />
       </body>
     </html>
