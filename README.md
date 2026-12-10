@@ -26,10 +26,18 @@ desenhado para a vertente Route.
 | Testes (parser, coletor, banco) | `tests/` |
 | Front Live (Next.js) | `web/` |
 
-**Fonte:** o quadro "Direto do Metrô" do site do Metrô
-(`metro.sp.gov.br/wp-content/themes/metrosp/direto-metro.php`), que traz as
-linhas 1, 2, 3, 15 e 17 e espelha a 4-Amarela (ViaQuatro) e a 5-Lilás
-(ViaMobilidade). Uma fixture real da página está em `tests/fixtures/`.
+**Fontes**, lidas juntas a cada rodada:
+
+- o quadro "Direto do Metrô" do site do Metrô
+  (`metro.sp.gov.br/wp-content/themes/metrosp/direto-metro.php`), que traz as
+  linhas 1, 2, 3, 15 e 17 e espelha a 4-Amarela (ViaQuatro) e a 5-Lilás
+  (ViaMobilidade);
+- a API pública de situação da Motiva, a mesma que o site
+  `trilhos.motiva.com.br` usa, para a 8-Diamante e a 9-Esmeralda
+  (ViaMobilidade 8 e 9). A ideia de usar o site da concessionária veio do
+  [metro-sp-api](https://github.com/ale-jr/metro-sp-api) (MIT).
+
+Respostas reais das duas estão em `tests/fixtures/`.
 
 Leia também: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) ·
 [ROADMAP.md](ROADMAP.md).

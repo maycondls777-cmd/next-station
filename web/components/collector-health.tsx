@@ -20,8 +20,15 @@ export function CollectorHealthNote({ health }: { health: CollectorHealth }) {
     );
   }
   return (
-    <p className="text-sm text-ink-2">
-      Atualizado {formatAgo(health.lastOkAt, health.checkedAt)} · leitura a cada 2 minutos
-    </p>
+    <div className="space-y-1 text-sm text-ink-2">
+      <p>Atualizado {formatAgo(health.lastOkAt, health.checkedAt)} · leitura a cada 2 minutos</p>
+      {health.lastRunOk && health.lastError ? (
+        // Leitura parcial: uma das fontes não respondeu; as linhas dela ficam sem leitura.
+        <p className="inline-flex items-center gap-1.5">
+          <StatusIcon icon="question" className="size-4 text-warning" />
+          Leitura parcial: uma das fontes não respondeu ({health.lastError}).
+        </p>
+      ) : null}
+    </div>
   );
 }

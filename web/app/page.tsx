@@ -11,7 +11,7 @@ export default function Home() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Situação das linhas</h1>
-        <p className="mt-1 text-sm text-ink-2">Metrô de São Paulo, agora e nas últimas 24 horas.</p>
+        <p className="mt-1 text-sm text-ink-2">Metrô de São Paulo e linhas 8 e 9, agora e nas últimas 24 horas.</p>
       </div>
       <Suspense fallback={<BoardSkeleton />}>
         <Board />

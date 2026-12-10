@@ -10,7 +10,29 @@ import {
   parseMetroSp,
   type FetchResult,
 } from "./sources/metro-sp.ts";
-import type { LineReport } from "./types.ts";
+import { fetchMotiva, MOTIVA_8E9, motivaSourceId, parseMotiva } from "./sources/motiva.ts";
+import type { LineReport, Snapshot } from "./types.ts";
+
+/** Uma fonte de situação: como baixar e como interpretar. */
+export interface LiveSource {
+  id: string;
+  fetch: () => Promise<FetchResult>;
+  parse: (body: string, observedAt: Date) => Snapshot;
+}
+
+/**
+ * Fontes lidas a cada rodada, em ordem de prioridade: se duas trazem a mesma
+ * linha, vale a primeira. O "Direto do Metrô" vem antes e continua dono das
+ * linhas 4 e 5, que a Motiva também publica.
+ */
+export const DEFAULT_SOURCES: LiveSource[] = [
+  { id: METRO_SP_SOURCE, fetch: () => fetchMetroSp(), parse: parseMetroSp },
+  {
+    id: motivaSourceId(MOTIVA_8E9),
+    fetch: () => fetchMotiva(MOTIVA_8E9),
+    parse: (body, at) => parseMotiva(body, MOTIVA_8E9, at),
+  },
+];
 
 /** O que vai para a função `ingest_snapshot` do banco (JSON em snake_case). */
 export interface IngestPayload {
@@ -43,7 +65,7 @@ export interface IngestResult {
 }
 
 export interface CollectDeps {
-  fetchSource?: () => Promise<FetchResult>;
+  sources?: LiveSource[];
   store: (payload: IngestPayload) => Promise<IngestResult>;
   now?: () => Date;
 }
@@ -58,73 +80,80 @@ function describe(error: unknown): string {
   return String(error);
 }
 
-/** Monta o payload de uma rodada. Nunca lança: falhas viram `ok: false`. */
+type SourceOutcome =
+  | { id: string; ok: true; httpStatus: number; snapshot: Snapshot }
+  | { id: string; ok: false; httpStatus: number | null; error: string };
+
+async function readSource(source: LiveSource, observedAt: Date): Promise<SourceOutcome> {
+  let fetched: FetchResult;
+  try {
+    fetched = await source.fetch();
+  } catch (error) {
+    return { id: source.id, ok: false, httpStatus: null, error: describe(error) };
+  }
+  if (fetched.httpStatus !== 200) {
+    return { id: source.id, ok: false, httpStatus: fetched.httpStatus, error: `HTTP ${fetched.httpStatus}` };
+  }
+  try {
+    return { id: source.id, ok: true, httpStatus: 200, snapshot: source.parse(fetched.body, observedAt) };
+  } catch (error) {
+    return { id: source.id, ok: false, httpStatus: fetched.httpStatus, error: describe(error) };
+  }
+}
+
+function toPayloadLine(line: LineReport): IngestPayload["lines"][number] {
+  return {
+    line_id: line.lineId,
+    name: line.name,
+    color_hex: line.colorHex,
+    status: line.status,
+    status_text: line.statusText,
+    detail_title: line.detailTitle,
+    detail_text: line.detailText,
+    indicator_hex: line.indicatorHex,
+    source_updated_at: line.sourceUpdatedAt,
+  };
+}
+
+/**
+ * Monta o payload de uma rodada lendo todas as fontes em paralelo. Nunca
+ * lança. A rodada é ok se ao menos uma fonte respondeu; as que falharam ficam
+ * em `error`, e as linhas delas ficam de fora (o banco fecha o período delas
+ * na última leitura, e o tempo sem leitura não conta como normal).
+ */
 export async function buildPayload(
-  fetchSource: () => Promise<FetchResult> = () => fetchMetroSp(),
+  sources: LiveSource[] = DEFAULT_SOURCES,
   now: () => Date = () => new Date(),
 ): Promise<IngestPayload> {
   const observedAt = now();
   const startedMs = Date.now();
-  const base = {
-    source: METRO_SP_SOURCE,
+  const outcomes = await Promise.all(sources.map((source) => readSource(source, observedAt)));
+
+  const lines = new Map<number, IngestPayload["lines"][number]>();
+  for (const outcome of outcomes) {
+    if (!outcome.ok) continue;
+    for (const line of outcome.snapshot.lines) {
+      if (!lines.has(line.lineId)) lines.set(line.lineId, toPayloadLine(line));
+    }
+  }
+
+  const failures = outcomes.filter((o) => !o.ok);
+  const primary = outcomes[0];
+  return {
+    source: sources.map((s) => s.id).join("+"),
     observed_at: observedAt.toISOString(),
-    source_updated_at: null,
-    lines: [],
+    ok: failures.length < outcomes.length,
+    http_status: primary?.httpStatus ?? null,
+    duration_ms: Date.now() - startedMs,
+    source_updated_at: primary?.ok ? primary.snapshot.sourceUpdatedAt : null,
+    error: failures.length === 0 ? null : failures.map((f) => (outcomes.length > 1 ? `${f.id}: ${f.error}` : f.error)).join("; "),
+    lines: [...lines.values()],
   };
-
-  let fetched: FetchResult;
-  try {
-    fetched = await fetchSource();
-  } catch (error) {
-    return { ...base, ok: false, http_status: null, duration_ms: Date.now() - startedMs, error: describe(error) };
-  }
-
-  if (fetched.httpStatus !== 200) {
-    return {
-      ...base,
-      ok: false,
-      http_status: fetched.httpStatus,
-      duration_ms: Date.now() - startedMs,
-      error: `HTTP ${fetched.httpStatus}`,
-    };
-  }
-
-  try {
-    const snapshot = parseMetroSp(fetched.body, observedAt);
-    return {
-      source: snapshot.source,
-      observed_at: snapshot.observedAt,
-      ok: true,
-      http_status: fetched.httpStatus,
-      duration_ms: Date.now() - startedMs,
-      source_updated_at: snapshot.sourceUpdatedAt,
-      error: null,
-      lines: snapshot.lines.map((line) => ({
-        line_id: line.lineId,
-        name: line.name,
-        color_hex: line.colorHex,
-        status: line.status,
-        status_text: line.statusText,
-        detail_title: line.detailTitle,
-        detail_text: line.detailText,
-        indicator_hex: line.indicatorHex,
-        source_updated_at: line.sourceUpdatedAt,
-      })),
-    };
-  } catch (error) {
-    return {
-      ...base,
-      ok: false,
-      http_status: fetched.httpStatus,
-      duration_ms: Date.now() - startedMs,
-      error: describe(error),
-    };
-  }
 }
 
 /** Uma rodada completa: monta o payload e grava. */
 export async function collectOnce(deps: CollectDeps): Promise<CollectOutcome> {
-  const payload = await buildPayload(deps.fetchSource, deps.now);
+  const payload = await buildPayload(deps.sources, deps.now);
   const result = await deps.store(payload);
   return { payload, result };
 }

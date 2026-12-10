@@ -58,8 +58,8 @@ language sql as $$ select status from line_status_periods where line_id = line a
 -- ---------------------------------------------------------------------------
 -- 1. Primeira leitura: um período aberto por linha, nenhuma ocorrência.
 -- ---------------------------------------------------------------------------
-select pg_temp.eq((pg_temp.ingest(pg_temp.snap(0)) ->> 'changes')::int, 7, 'primeira leitura abre 7 períodos');
-select pg_temp.eq((select count(*) from line_status_periods where ended_at is null)::int, 7, '7 períodos abertos');
+select pg_temp.eq((pg_temp.ingest(pg_temp.snap(0)) ->> 'changes')::int, 9, 'primeira leitura abre 9 períodos (7 do Metrô + 8 e 9)');
+select pg_temp.eq((select count(*) from line_status_periods where ended_at is null)::int, 9, '9 períodos abertos');
 select pg_temp.eq((select count(*) from line_incidents)::int, 0, 'nenhuma ocorrência');
 
 -- 2. Mesma situação: só estende.
@@ -107,8 +107,8 @@ select pg_temp.eq((select last_seen_at from line_status_periods where line_id = 
 
 -- 8. Buraco de coleta: próxima leitura só em +30. Os períodos fecham em +8
 --    (última leitura) e novos abrem em +30, mesmo sem mudança de situação.
-select pg_temp.eq((pg_temp.ingest(pg_temp.snap(30)) ->> 'changes')::int, 7, 'após buraco, 7 períodos novos');
-select pg_temp.eq((select count(*) from line_status_periods where end_reason = 'gap')::int, 7, '7 períodos fechados por buraco');
+select pg_temp.eq((pg_temp.ingest(pg_temp.snap(30)) ->> 'changes')::int, 9, 'após buraco, 9 períodos novos');
+select pg_temp.eq((select count(*) from line_status_periods where end_reason = 'gap')::int, 9, '9 períodos fechados por buraco');
 select pg_temp.eq((select ended_at from line_status_periods where line_id = 1 and end_reason = 'gap'), pg_temp.at(8), 'buraco fecha na última leitura');
 select pg_temp.eq((select started_at from line_status_periods where line_id = 1 and ended_at is null), pg_temp.at(30), 'retoma em +30');
 
@@ -125,6 +125,17 @@ select pg_temp.eq((select color_hex from lines where id = 6), '#123456', 'cor da
 select pg_temp.ingest(pg_temp.snap(34, jsonb_build_array(pg_temp.line(15, 'banana', 'Operação Esquisita'))));
 select pg_temp.eq((select end_reason from line_status_periods where line_id = 6), 'line_missing', 'linha 6 fechada por sumiço');
 select pg_temp.eq((select ended_at from line_status_periods where line_id = 6), pg_temp.at(32), 'sumiço fecha na última leitura');
+
+-- 10b. Leitura parcial (a API da Motiva caiu, o Metrô respondeu): a rodada é
+--      ok, o erro fica registrado e as linhas 8 e 9 fecham na última leitura.
+select pg_temp.eq((pg_temp.ingest(
+  (select s || jsonb_build_object(
+     'error', 'motiva:ccrvm8e9: HTTP 502',
+     'lines', (select jsonb_agg(l) from jsonb_array_elements(s -> 'lines') l where (l ->> 'line_id')::int not in (8, 9)))
+   from pg_temp.snap(36) s)) ->> 'ok')::boolean, true, 'leitura parcial é ok');
+select pg_temp.eq((select error from collector_runs order by id desc limit 1), 'motiva:ccrvm8e9: HTTP 502', 'erro da fonte que caiu fica registrado');
+select pg_temp.eq((select end_reason from line_status_periods where line_id = 8 and ended_at = pg_temp.at(34)), 'line_missing', 'linha 8 fecha em +34');
+select pg_temp.eq((select count(*) from line_status_periods where line_id = 1 and ended_at is null)::int, 1, 'linha 1 segue aberta');
 
 -- 11. Ocorrência em andamento para as consultas: linha 4 paralisada a partir de +56.
 select pg_temp.ingest(pg_temp.snap(54));
@@ -158,8 +169,8 @@ select pg_temp.eq((select normal_ratio from line_availability(pg_temp.at(0), pg_
 select pg_temp.eq((select normal_ratio from line_availability(pg_temp.at(0), pg_temp.at(8)) where line_id = 1), 1.0000, 'linha 1 100% normal');
 select pg_temp.eq((select incidents from line_availability(pg_temp.at(0), pg_temp.at(8)) where line_id = 3), 1, 'uma ocorrência');
 -- Buracos fora da conta: em [0, 40) a linha 1 foi observada em [0, 8] e
--- [30, 34] (de 34 a 54 houve outro buraco) = 12 min, não 40.
-select pg_temp.eq((select observed_seconds from line_availability(pg_temp.at(0), pg_temp.at(40)) where line_id = 1), 720, 'buraco não conta como observado');
+-- [30, 36] (de 36 a 54 houve outro buraco) = 14 min, não 40.
+select pg_temp.eq((select observed_seconds from line_availability(pg_temp.at(0), pg_temp.at(40)) where line_id = 1), 840, 'buraco não conta como observado');
 
 -- Heatmap: soma de todas as células = tempo observado.
 select pg_temp.eq(

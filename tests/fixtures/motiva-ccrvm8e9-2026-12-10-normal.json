@@ -1,0 +1,48 @@
+{
+  "status": true,
+  "message": "",
+  "errorCode": "",
+  "data": {
+    "dataAtualizacao": "2026-12-10T12:20:20",
+    "concessoes": [
+      {
+        "uid": "CCRVM8e9",
+        "nome": "ViaMobilidade 8 e 9",
+        "estados": "SP",
+        "logo": {
+          "_path": "/content/dam/conteudo-multicanal/mobilidade/conteudo/pt/midia/imagens/logos/LogoViaMobilidade8e9.svg"
+        },
+        "linhas": [
+          {
+            "uid": "CCRVM8e9-L8",
+            "numero": "8",
+            "nome": "Diamante",
+            "icone": {
+              "_path": "/content/dam/conteudo-multicanal/mobilidade/conteudo/pt/midia/imagens/pins/pin_integracao_viamobilidade8.svg"
+            },
+            "corRgb": "#AFA690",
+            "statusLinha": {
+              "codigo": "OperacaoNormal",
+              "status": "Operação Normal",
+              "descricao": null
+            }
+          },
+          {
+            "uid": "CCRVM8e9-L9",
+            "numero": "9",
+            "nome": "Esmeralda",
+            "icone": {
+              "_path": "/content/dam/conteudo-multicanal/mobilidade/conteudo/pt/midia/imagens/pins/pin_integracao_viamobilidade9.svg"
+            },
+            "corRgb": "#34AEA4",
+            "statusLinha": {
+              "codigo": "OperacaoNormal",
+              "status": "Operação Normal",
+              "descricao": null
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -32,4 +32,5 @@
 
 ## Depois
 
-- [ ] CPTM e ViaMobilidade 8/9 como novas fontes
+- [x] ViaMobilidade 8 e 9 (API da Motiva) como segunda fonte
+- [ ] CPTM (7, 10, 11, 12, 13) como nova fonte

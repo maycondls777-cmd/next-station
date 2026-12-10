@@ -9,7 +9,7 @@ Postgres (Supabase), schema `public`. Migrations em `supabase/migrations/`.
 | Tabela | O que guarda |
 | --- | --- |
 | `operators` | Metrô, ViaQuatro, ViaMobilidade |
-| `lines` | Uma linha por linha da rede. **`id` = número oficial** (1, 2, 3, 4, 5, 15, 17) |
+| `lines` | Uma linha por linha da rede. **`id` = número oficial** (1, 2, 3, 4, 5, 8, 9, 15, 17) |
 
 `lines.id` é a chave que tudo referencia: períodos e ocorrências hoje,
 estações e conexões amanhã. Linha que aparece na fonte sem cadastro (ex.:
@@ -168,8 +168,11 @@ arestas daquele trecho.
 
 ## Limitações conhecidas
 
-- Uma fonte só. Com uma segunda fonte (ex.: CPTM), a regra de "linha sumiu" e
-  a de "leitura fora de ordem" precisam passar a considerar `source`.
+- As fontes são lidas juntas e gravadas como uma leitura só (`source` =
+  `metro-sp:direto-metro+motiva:ccrvm8e9`). Se uma delas falhar, a rodada é
+  `ok` com `error` preenchido, e as linhas dela fecham como `line_missing`.
+  Uma fonte com horário próprio de rodada exigiria levar `source` às regras
+  de "linha sumiu" e "leitura fora de ordem".
 - Precisão das fronteiras: até 2 minutos (intervalo do cron), exceto quando a
   fonte informa o horário da mudança.
 - Rodadas `ok` com mais de 90 dias e sem período associado são apagadas por um

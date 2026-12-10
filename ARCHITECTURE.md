@@ -6,9 +6,12 @@
 pg_cron (*/2 * * * *)
   └─ pg_net POST /functions/v1/collect-live-status   (x-collector-secret)
        └─ Edge Function
-            ├─ fetchMetroSp()      baixa o "Direto do Metrô"
-            ├─ parseMetroSp()      HTML → linhas (falha alto se o formato mudar)
+            ├─ fontes, em paralelo (DEFAULT_SOURCES em collect.ts):
+            │    ├─ metro-sp   "Direto do Metrô" (HTML) → 1, 2, 3, 4, 5, 15, 17
+            │    └─ motiva     API pública da Motiva (JSON) → 8, 9
+            ├─ parse*()            → linhas (falha alto se o formato mudar)
             ├─ normalizeStatus()   "Velocidade Reduzida" → reduced_speed
+            ├─ junta as fontes     uma leitura só; linha repetida: vale a 1ª fonte
             └─ ingest_snapshot()   RPC no Postgres, uma transação:
                  ├─ collector_runs        registra a rodada (sempre)
                  ├─ line_status_periods   estende ou fecha/abre período
@@ -80,7 +83,13 @@ passado, `line_status_at(t)`.
 
 ### Novas fontes
 
-Cada fonte é um módulo em `_shared/live/sources/` que devolve um `Snapshot`.
-Candidatas: CPTM e ViaMobilidade 8/9 (trens), quando o produto passar a cobrir
-a rede de trilhos inteira. `lines.id` já é o número oficial, único em toda a
-rede metropolitana.
+Cada fonte é um módulo em `_shared/live/sources/` que devolve um `Snapshot`,
+registrado em `DEFAULT_SOURCES` (`collect.ts`). Todas são lidas na mesma
+rodada e viram **uma leitura só**: assim as regras do banco ("linha sumiu",
+"leitura fora de ordem") continuam valendo sem conhecer fontes. Se uma fonte
+cai, a rodada grava as outras e registra o erro; as linhas da fonte caída
+ficam sem leitura até ela voltar.
+
+Já ligadas: "Direto do Metrô" e a API da Motiva (8 e 9). Próxima candidata: a
+CPTM (7, 10, 11, 12, 13), que não está na API da Motiva. `lines.id` já é o
+número oficial, único em toda a rede metropolitana.

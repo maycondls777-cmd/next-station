@@ -21,7 +21,7 @@ import type { Availability } from "@/lib/types";
 // Linhas conhecidas: pré-renderizadas no build. Uma linha nova (ex.: 6) ainda
 // abre pela URL, renderizada na primeira visita.
 export function generateStaticParams() {
-  return [1, 2, 3, 4, 5, 15, 17].map((id) => ({ id: String(id) }));
+  return [1, 2, 3, 4, 5, 8, 9, 15, 17].map((id) => ({ id: String(id) }));
 }
 
 const HEATMAP_DAYS = 90;
