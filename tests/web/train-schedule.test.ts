@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISPATCH_MS, dispatchOrder, tripMs } from "../../web/lib/train-schedule.ts";
+import { DISPATCH_MS, dispatchOrder, pickNext, STAGGER_MS, TRAINS, tripMs } from "../../web/lib/train-schedule.ts";
 
 describe("agenda dos trens animados", () => {
   it("linhas seguidas não compartilham estação quando há alternativa", () => {
@@ -23,5 +23,15 @@ describe("agenda dos trens animados", () => {
   it("no ritmo normal a viagem acaba antes do próximo trem sair", () => {
     for (const n of [6, 18, 23, 40]) expect(tripMs(n, 1)).toBeLessThan(DISPATCH_MS);
     expect(tripMs(18, 0.45)).toBeGreaterThan(tripMs(18, 1));
+  });
+
+  it("três trens defasados e a escolha pula linhas ocupadas ou que cruzam", () => {
+    expect(TRAINS).toBe(3);
+    expect(STAGGER_MS * TRAINS).toBe(DISPATCH_MS);
+    const order = [1, 9, 2, 3];
+    const busy = new Set([9, 2]);
+    expect(pickNext(order, 1, (id) => busy.has(id))).toBe(3);
+    expect(pickNext(order, 0, () => true)).toBe(-1);
+    expect(pickNext(order, 2, () => false)).toBe(2);
   });
 });

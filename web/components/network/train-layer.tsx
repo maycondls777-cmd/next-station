@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Point } from "@/lib/network";
-import { DISPATCH_MS, dispatchOrder, tripMs } from "@/lib/train-schedule";
+import { DISPATCH_MS, dispatchOrder, pickNext, STAGGER_MS, TRAINS, tripMs } from "@/lib/train-schedule";
 
 // Trem animado sobre as linhas: ILUSTRAÇÃO, não posição real (não há fonte
-// pública de posição dos trens). Sai um trem a cada 45 s, cada vez numa linha,
-// e ele percorre a linha de ponta a ponta antes do próximo sair; a ordem das
-// linhas alterna para que duas seguidas não se cruzem. Só reflete dados reais
+// pública de posição dos trens). Três trens circulam ao mesmo tempo: cada um
+// sai a cada 45 s (defasados em 15 s) e percorre a linha de ponta a ponta;
+// a linha escolhida nunca tem trem nem cruza uma linha que já tenha. Só reflete dados reais
 // em duas coisas: linha parada ou fora do horário não recebe trem, e com
 // velocidade reduzida ele anda mais devagar. Respeita "reduzir movimento".
 
@@ -100,13 +100,15 @@ const ease = (u: number) => {
 const CARS = 3;
 const FADE_MS = 700;
 
+type Trip = { lineId: number; start: number; duration: number; reverse: boolean };
+
 export function TrainLayer({ tracks }: { tracks: TrainTrack[] }) {
   const small = useIsSmallScreen();
   const L = small ? 24 : 20; // comprimento de um carro, px
   const H = small ? 10 : 8.5;
   const GAP = small ? 2 : 1.6;
 
-  const trainRef = useRef<SVGGElement>(null);
+  const groupRef = useRef<SVGGElement>(null);
   const tracksRef = useRef(tracks);
   const dims = useRef({ L, GAP });
   useEffect(() => {
@@ -116,63 +118,82 @@ export function TrainLayer({ tracks }: { tracks: TrainTrack[] }) {
 
   useEffect(() => {
     let frame = 0;
-    let order: number[] = [];
-    let next = 0; // índice em `order`
-    let trip: { lineId: number; start: number; duration: number; reverse: boolean } | null = null;
-    let lastDispatch = -Infinity;
+    let next = 0; // posição na rotação de linhas, compartilhada pelos trens
     let runs = 0;
+    const trips: (Trip | null)[] = Array(TRAINS).fill(null);
+    // Cada trem sai a cada 45 s; o trem k começa k × 15 s depois do primeiro.
+    const due: number[] = [];
+    let t0: number | null = null;
 
-    const dispatch = (now: number) => {
+    const running = (now: number, except: number) =>
+      trips.filter((tr, k): tr is Trip => k !== except && tr !== null && now - tr.start <= tr.duration);
+
+    const dispatch = (slot: number, now: number) => {
       const eligible = tracksRef.current.filter((t) => t.speed > 0 && t.points.length > 1);
+      trips[slot] = null;
       if (!eligible.length) return;
-      order = dispatchOrder(eligible);
-      const prevLine = trip?.lineId;
-      // Continua a rotação a partir da linha seguinte à última.
-      let i = next % order.length;
-      if (order[i] === prevLine && order.length > 1) i = (i + 1) % order.length;
-      const t = eligible.find((x) => x.lineId === order[i])!;
+      const order = dispatchOrder(eligible);
+      const busy = running(now, slot).map((tr) => eligible.find((t) => t.lineId === tr.lineId)).filter(Boolean) as TrainTrack[];
+      // Pula linhas que já têm trem ou que cruzam uma delas: os trens não se encontram.
+      const avoid = (id: number) => {
+        const st = eligible.find((t) => t.lineId === id)!.stations;
+        return busy.some((b) => b.lineId === id || b.stations.some((s) => st.includes(s)));
+      };
+      const i = pickNext(order, next % order.length, avoid);
+      if (i === -1) return;
+      const t = eligible[eligible.findIndex((x) => x.lineId === order[i])];
       next = i + 1;
-      trip = { lineId: t.lineId, start: now, duration: tripMs(t.stations.length, t.speed), reverse: runs++ % 2 === 1 };
-      lastDispatch = now;
+      trips[slot] = { lineId: t.lineId, start: now, duration: tripMs(t.stations.length, t.speed), reverse: runs++ % 2 === 1 };
+    };
+
+    const draw = (g: SVGGElement, trip: Trip | null, now: number) => {
+      const t = trip && tracksRef.current.find((x) => x.lineId === trip.lineId);
+      if (!trip || !t || t.speed <= 0 || now - trip.start > trip.duration) {
+        g.setAttribute("visibility", "hidden");
+        return;
+      }
+      const raw = (now - trip.start) / trip.duration;
+      const pts = trip.reverse ? [...t.points].reverse() : t.points;
+      const acc = measure(pts);
+      const total = acc[acc.length - 1];
+      const { L, GAP } = dims.current;
+      const trainLen = CARS * L + (CARS - 1) * GAP;
+      // A frente vai de 0 até o fim; o trem entra e sai inteiro na linha.
+      const head = trainLen + ease(raw) * (total - trainLen);
+      const cars = g.children;
+      for (let c = 0; c < CARS; c++) {
+        const front = head - c * (L + GAP);
+        const a = pointAt(pts, acc, front);
+        const b = pointAt(pts, acc, front - L);
+        const ang = Math.atan2(a.y - b.y, a.x - b.x);
+        const deg = (ang * 180) / Math.PI;
+        // Mantém o desenho "de pé" quando o trem anda para a esquerda.
+        const flip = Math.cos(ang) < 0 ? " scale(1 -1)" : "";
+        (cars[c] as SVGGElement).setAttribute(
+          "transform",
+          `translate(${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}) rotate(${deg.toFixed(1)})${flip}`,
+        );
+      }
+      const elapsed = now - trip.start;
+      const fade = Math.min(1, elapsed / FADE_MS, (trip.duration - elapsed) / FADE_MS);
+      g.setAttribute("opacity", Math.max(0, fade).toFixed(2));
+      g.setAttribute("visibility", "visible");
+      g.style.setProperty("--train", t.color);
     };
 
     const tick = (now: number) => {
-      if (now - lastDispatch >= DISPATCH_MS) dispatch(now);
-      const g = trainRef.current;
-      const t = trip && tracksRef.current.find((x) => x.lineId === trip!.lineId);
-      if (g) {
-        if (!trip || !t || t.speed <= 0 || now - trip.start > trip.duration) {
-          g.setAttribute("visibility", "hidden");
-        } else {
-          const raw = (now - trip.start) / trip.duration;
-          const pts = trip.reverse ? [...t.points].reverse() : t.points;
-          const acc = measure(pts);
-          const total = acc[acc.length - 1];
-          const { L, GAP } = dims.current;
-          const trainLen = CARS * L + (CARS - 1) * GAP;
-          // A frente vai de 0 até o fim; o trem entra e sai inteiro na linha.
-          const head = trainLen + ease(raw) * (total - trainLen);
-          const cars = g.children;
-          for (let c = 0; c < CARS; c++) {
-            const front = head - c * (L + GAP);
-            const a = pointAt(pts, acc, front);
-            const b = pointAt(pts, acc, front - L);
-            const ang = Math.atan2(a.y - b.y, a.x - b.x);
-            const deg = (ang * 180) / Math.PI;
-            // Mantém o desenho "de pé" quando o trem anda para a esquerda.
-            const flip = Math.cos(ang) < 0 ? " scale(1 -1)" : "";
-            (cars[c] as SVGGElement).setAttribute(
-              "transform",
-              `translate(${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}) rotate(${deg.toFixed(1)})${flip}`,
-            );
-          }
-          const elapsed = now - trip.start;
-          const fade = Math.min(1, elapsed / FADE_MS, (trip.duration - elapsed) / FADE_MS);
-          g.setAttribute("opacity", Math.max(0, fade).toFixed(2));
-          g.setAttribute("visibility", "visible");
-          g.style.setProperty("--train", t.color);
+      if (t0 === null) {
+        t0 = now;
+        for (let k = 0; k < TRAINS; k++) due[k] = now + k * STAGGER_MS;
+      }
+      for (let k = 0; k < TRAINS; k++) {
+        if (now >= due[k]) {
+          dispatch(k, now);
+          due[k] = now + DISPATCH_MS;
         }
       }
+      const root = groupRef.current;
+      if (root) for (let k = 0; k < TRAINS; k++) draw(root.children[k] as SVGGElement, trips[k], now);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -180,9 +201,13 @@ export function TrainLayer({ tracks }: { tracks: TrainTrack[] }) {
   }, []);
 
   return (
-    <g ref={trainRef} aria-hidden="true" pointerEvents="none" visibility="hidden">
-      {Array.from({ length: CARS }, (_, c) => (
-        <Car key={c} L={L} H={H} nose={c === 0 ? "front" : c === CARS - 1 ? "back" : null} />
+    <g ref={groupRef} aria-hidden="true" pointerEvents="none">
+      {Array.from({ length: TRAINS }, (_, k) => (
+        <g key={k} visibility="hidden">
+          {Array.from({ length: CARS }, (_, c) => (
+            <Car key={c} L={L} H={H} nose={c === 0 ? "front" : c === CARS - 1 ? "back" : null} />
+          ))}
+        </g>
       ))}
     </g>
   );

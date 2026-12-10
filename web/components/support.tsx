@@ -1,0 +1,178 @@
+"use client";
+
+import { Check, Copy, Heart, MapPinned, Radio, Route, Users, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+// Boas-vindas no primeiro acesso (o que é o Nextsampa e pedido de apoio) e o
+// botão "Apoiar", que abre a mesma área de doação por Pix a qualquer momento.
+// A chave é copiada para a área de transferência; o pagamento acontece no app
+// do banco da pessoa, o site não processa nada.
+
+export const PIX_KEY = "bef7de5d-bc94-4d59-a771-263e82f2d568";
+const SEEN_KEY = "nextsampa:boas-vindas";
+
+function PixBox() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="space-y-3 rounded-xl border border-rule bg-surface/60 p-3.5 sm:p-4">
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-brand-2" aria-hidden="true">
+          <Heart className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-white">Ajude a manter o Nextsampa no ar</p>
+          <p className="mt-0.5 text-sm text-ink-2">
+            É gratuito e sem anúncios, mas servidor e domínio custam todo mês. Qualquer valor ajuda.
+          </p>
+        </div>
+      </div>
+      <div>
+        <p className="mb-1.5 text-xs font-medium text-ink-2">Chave Pix (aleatória)</p>
+        <div className="flex items-stretch gap-2">
+          <code className="min-w-0 flex-1 select-all truncate rounded-lg border border-rule bg-surface px-3 py-2.5 font-mono text-[13px] text-ink">
+            {PIX_KEY}
+          </code>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(PIX_KEY);
+                setCopied(true);
+              } catch {
+                setCopied(false);
+              }
+            }}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-2"
+          >
+            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+            {copied ? "Copiada" : "Copiar"}
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-ink-2" aria-live="polite">
+          {copied
+            ? "Chave copiada. Abra o app do seu banco, escolha Pix › Pagar com chave e cole."
+            : "No app do seu banco: Pix › Pagar com chave. Confira o destinatário antes de confirmar."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Shell({
+  dialogRef,
+  labelledBy,
+  onClose,
+  children,
+}: {
+  dialogRef: React.RefObject<HTMLDialogElement | null>;
+  labelledBy: string;
+  onClose?: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <dialog
+      ref={dialogRef}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-rule bg-surface-1 p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      aria-labelledby={labelledBy}
+      onClose={onClose}
+    >
+      <div className="relative space-y-3.5 p-5">
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.close()}
+          className="absolute right-3 top-3 grid size-8 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink"
+          aria-label="Fechar"
+        >
+          <X className="size-4" />
+        </button>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+const FEATURES = [
+  { icon: Radio, text: "Situação oficial do Metrô e da Motiva, atualizada a cada 2 minutos." },
+  { icon: Route, text: "Rotas com baldeações e horários, que dá para salvar e ver sem internet." },
+  { icon: Users, text: "Relatos anônimos de lotação, feitos pelos passageiros." },
+  { icon: MapPinned, text: "Mapa com as 185 estações e as integrações." },
+];
+
+/** Aparece uma vez, no primeiro acesso. */
+export function WelcomeDialog() {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    let seen = true;
+    try {
+      seen = localStorage.getItem(SEEN_KEY) === "1";
+    } catch {
+      // sem storage: não insiste
+    }
+    if (!seen && !ref.current?.open) ref.current?.showModal();
+  }, []);
+  const remember = () => {
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      // ignora
+    }
+  };
+
+  return (
+    <Shell dialogRef={ref} labelledBy="boas-vindas-titulo" onClose={remember}>
+      <div className="pr-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-2">Bem-vindo</p>
+        <h2 id="boas-vindas-titulo" className="mt-1 text-xl font-bold tracking-tight text-white">
+          O que é o Nextsampa
+        </h2>
+        <p className="mt-1 text-sm text-ink-2">
+          Um painel independente do Metrô e da CPTM de São Paulo, para você saber como a rede está antes de sair de casa.
+        </p>
+      </div>
+      <ul className="space-y-2">
+        {FEATURES.map(({ icon: Icon, text }) => (
+          <li key={text} className="flex items-start gap-3 text-sm text-ink">
+            <Icon className="mt-0.5 size-4 shrink-0 text-brand-2" aria-hidden="true" />
+            {text}
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-ink-2">
+        Não é canal oficial das operadoras: na dúvida, vale o aviso da estação.
+      </p>
+      <PixBox />
+      <button
+        type="button"
+        onClick={() => ref.current?.close()}
+        className="h-11 w-full rounded-lg border border-rule text-sm font-semibold text-white transition hover:bg-surface-2"
+      >
+        Começar a usar
+      </button>
+    </Shell>
+  );
+}
+
+/** Botão discreto "Apoiar", acima do de reportar problema. */
+export function DonateButton() {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => ref.current?.showModal()}
+        className="group fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] right-3 z-40 inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-surface-1/60 px-2.5 text-xs text-ink-2 opacity-80 shadow-sm backdrop-blur transition hover:text-ink hover:opacity-100 focus-visible:opacity-100 lg:bottom-16 lg:right-4 print:hidden"
+        aria-label="Apoiar o Nextsampa com Pix"
+        title="Apoiar o Nextsampa"
+      >
+        <Heart className="size-4 text-[#f0607a]" aria-hidden="true" />
+        <span className="hidden sm:group-hover:inline sm:group-focus-visible:inline">Apoiar</span>
+      </button>
+      <Shell dialogRef={ref} labelledBy="apoiar-titulo">
+        <h2 id="apoiar-titulo" className="pr-8 text-lg font-semibold text-white">
+          Apoie o Nextsampa
+        </h2>
+        <PixBox />
+      </Shell>
+    </>
+  );
+}

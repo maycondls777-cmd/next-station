@@ -6,6 +6,7 @@ import { InstallButton, ServiceWorkerRegister } from "@/components/pwa";
 import { ReportProblemButton, REPORT_EMAIL } from "@/components/report-problem";
 import { SiteNav } from "@/components/site-nav";
 import { BottomNav } from "@/components/bottom-nav";
+import { DonateButton, WelcomeDialog } from "@/components/support";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -81,7 +82,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </div>
         </footer>
+        <DonateButton />
         <ReportProblemButton />
+        <WelcomeDialog />
         <BottomNav />
         <ServiceWorkerRegister />
       </body>
