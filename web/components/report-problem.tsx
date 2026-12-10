@@ -3,12 +3,11 @@
 import { Bug, Copy, Mail, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
+import { REPORT_EMAIL } from "@/lib/contact";
 
 // Botão discreto "reportar problema". Não há servidor de e-mail: o envio abre
 // o aplicativo de e-mail da pessoa com a mensagem pronta para a Next Mood
 // Byte. Se não houver aplicativo, dá para copiar o texto e o endereço.
-
-export const REPORT_EMAIL = "Nextmoodbyte@gmail.com";
 
 const KINDS = [
   { value: "erro", label: "Algo não funciona" },
