@@ -3,12 +3,12 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { IncidentList } from "@/components/incident-list";
 import { Heatmap } from "@/components/heatmap";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LineRatings } from "@/components/ratings/line-ratings";
-import { StatusIcon } from "@/components/icons";
 import { RatingsProvider } from "@/components/ratings/ratings-provider";
-import { LineBadge, StatusPill, TONE_TEXT } from "@/components/status";
+import { LineBadge, StatusPill } from "@/components/status";
 import { Timeline, TimelineLegend } from "@/components/timeline";
 import {
   getAvailability,
@@ -20,7 +20,7 @@ import {
 } from "@/lib/data";
 import { publicSupabase } from "@/lib/supabase";
 import { formatDateTime, formatDay, formatDuration, formatPercent } from "@/lib/format";
-import { STATUS, clampFrom, usefulDetail } from "@/lib/status";
+import { clampFrom, usefulDetail } from "@/lib/status";
 import type { Availability } from "@/lib/types";
 
 // Linhas conhecidas: pré-renderizadas no build. Uma linha nova (ex.: 6) ainda
@@ -179,30 +179,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
                 Nenhuma falha registrada{since ? ` desde ${formatDay(since)}` : ""}.
               </p>
             ) : (
-              <ol className="card divide-y divide-rule overflow-hidden">
-                {incidents.map((incident) => {
-                  const meta = STATUS[incident.worst_status];
-                  return (
-                    <li key={incident.incident_id} className="flex gap-3 px-4 py-4">
-                      <StatusIcon icon={meta.icon} className={`mt-0.5 size-5 shrink-0 ${TONE_TEXT[meta.tone]}`} />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                          <span className="font-semibold text-white">{meta.label}</span>
-                          <span className="text-sm tabular-nums text-ink-2">
-                            {formatDateTime(incident.started_at)}
-                            {incident.is_ongoing ? " · em andamento" : ` · ${formatDuration(incident.duration_seconds)}`}
-                          </span>
-                        </div>
-                        {(incident.first_detail_text ?? incident.first_status_text) && (
-                          <p className="mt-1 text-sm leading-relaxed text-ink-2">
-                            {incident.first_detail_text ?? incident.first_status_text}
-                          </p>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+              <IncidentList incidents={incidents} />
             )}
           </Section>
 

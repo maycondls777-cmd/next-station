@@ -75,6 +75,13 @@ export async function getIncidents(lineId: number, limit = 30): Promise<Incident
   return select<Incident[]>(`line_incident_timeline?select=*&line_id=eq.${lineId}&order=started_at.desc&limit=${limit}`);
 }
 
+/** Ocorrências recentes de todas as linhas. */
+export async function getRecentIncidents(limit = 50): Promise<Incident[]> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  return select<Incident[]>(`line_incident_timeline?select=*&order=started_at.desc&limit=${limit}`);
+}
+
 export async function getHeatmap(lineId: number, days: number): Promise<HeatmapCell[]> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 600, expire: 3600 });

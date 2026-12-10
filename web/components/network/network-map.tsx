@@ -8,6 +8,8 @@ import { LineLegend } from "./line-legend";
 /** Enquadramentos pedidos de fora (busca, lista de linhas, rodapé). */
 export interface MapHandle {
   focusStation: (id: string) => void;
+  /** Enquadra um conjunto de estações (ex.: o trajeto planejado). */
+  focusStations: (ids: string[]) => void;
   focusLine: (id: number) => void;
   reset: () => void;
 }
@@ -29,6 +31,26 @@ const BG = "#060d22";
 const CASING = "rgb(214 226 255 / 0.32)";
 const FOCUS = "#4d8dff";
 
+/** Trajeto em destaque: trechos de trem (linha + estações) e trechos a pé. */
+export interface MapRoute {
+  origin: string | null;
+  destination: string | null;
+  rides: { lineId: number; stations: string[] }[];
+  walks: [string, string][];
+}
+
+/** Régua: comprimento "redondo" que ocupe ~60–140 px. */
+function scaleBar(metersPerPx: number) {
+  for (const exp of [1, 2, 3, 4, 5]) {
+    for (const m of [1, 2, 5]) {
+      const meters = m * 10 ** exp;
+      const px = meters / metersPerPx;
+      if (px >= 60) return { px, label: meters >= 1000 ? `${meters / 1000} km` : `${meters} m` };
+    }
+  }
+  return null;
+}
+
 const clampK = (k: number) => Math.min(MAX_K, Math.max(MIN_K, k));
 
 function prefersReducedMotion() {
@@ -44,6 +66,7 @@ export function NetworkMap({
   initialFocus,
   ref,
   compact = false,
+  route = null,
 }: {
   network: Network;
   layout: Layout;
@@ -55,6 +78,7 @@ export function NetworkMap({
   initialFocus?: string | null;
   ref?: Ref<MapHandle>;
   compact?: boolean;
+  route?: MapRoute | null;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -162,6 +186,7 @@ export function NetworkMap({
     ref,
     () => ({
       focusStation,
+      focusStations: (ids: string[]) => animateTo(fitPoints(ids.map((s) => layout.points[s]).filter(Boolean))),
       focusLine: (id: number) => {
         const line = network.lines.find((l) => l.id === id);
         if (line) animateTo(fitPoints(line.stations.map((s) => layout.points[s]).filter(Boolean)));
@@ -312,7 +337,12 @@ export function NetworkMap({
   const lineWidth = compact ? 3.5 : 4.5;
   const gap = lineWidth + 1;
   const segByKey = useMemo(() => new Map(layout.segments.map((s) => [`${s.a}|${s.b}`, s])), [layout.segments]);
-  const highlight = (lineId: number) => activeLines.size === 0 || activeLines.has(lineId);
+  const hasRoute = !!route && route.rides.length + route.walks.length > 0;
+  const highlight = (lineId: number) => !hasRoute && (activeLines.size === 0 || activeLines.has(lineId));
+  const routeStations = useMemo(
+    () => new Set(route ? [...route.rides.flatMap((r) => r.stations), ...route.walks.flat()] : []),
+    [route],
+  );
 
   const linePaths = useMemo(() => {
     if (!size) return [];
@@ -334,6 +364,24 @@ export function NetworkMap({
     });
   }, [network.lines, segByKey, screen, gap, size]);
 
+  const routePaths = useMemo(() => {
+    if (!size || !route) return { rides: [], walks: [] };
+    const pts = (ids: string[]) =>
+      ids
+        .map((id) => screen[id])
+        .filter(Boolean)
+        .map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+        .join("");
+    return {
+      rides: route.rides.map((r, i) => ({
+        key: `${r.lineId}-${i}`,
+        color: network.lines.find((l) => l.id === r.lineId)?.color ?? INK,
+        d: pts(r.stations),
+      })),
+      walks: route.walks.map(([a, b], i) => ({ key: `w${i}`, d: pts([a, b]) })),
+    };
+  }, [route, screen, size, network.lines]);
+
   const stations = Object.values(network.stations);
   const termini = useMemo(() => new Set(network.lines.flatMap((l) => [l.stations[0], l.stations[l.stations.length - 1]])), [network.lines]);
 
@@ -346,8 +394,9 @@ export function NetworkMap({
       .map((s) => {
         const p = screen[s.id];
         let priority = 9;
-        if (s.id === selectedId) priority = 0;
+        if (s.id === selectedId || s.id === route?.origin || s.id === route?.destination) priority = 0;
         else if (s.id === hovered) priority = 1;
+        else if (hasRoute) priority = routeStations.has(s.id) && (isInterchange(s) || showAll) ? 3 : 9;
         else if (activeLines.size && !s.lines.some(highlight)) priority = 9;
         else if (isInterchange(s) && showMajor) priority = 2;
         else if (termini.has(s.id) && showMajor && (!compact || k >= 1.4)) priority = 3;
@@ -382,7 +431,7 @@ export function NetworkMap({
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, view.k, selectedId, hovered, activeLines, termini, size, compact]);
+  }, [screen, view.k, selectedId, hovered, activeLines, termini, size, compact, route, routeStations]);
 
   const ordered = [...linePaths].sort((a, b) => Number(highlight(a.line.id)) - Number(highlight(b.line.id)));
   const selected = selectedId ? screen[selectedId] : null;
@@ -439,6 +488,20 @@ export function NetworkMap({
               ))}
             </g>
 
+            {hasRoute && (
+              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+                {routePaths.rides.map((r) => (
+                  <path key={`rc${r.key}`} d={r.d} stroke={INK} strokeWidth={lineWidth + 5} />
+                ))}
+                {routePaths.rides.map((r) => (
+                  <path key={r.key} d={r.d} stroke={r.color} strokeWidth={lineWidth + 2} />
+                ))}
+                {routePaths.walks.map((w) => (
+                  <path key={w.key} d={w.d} stroke={INK} strokeWidth={2.5} strokeDasharray="2 5" />
+                ))}
+              </g>
+            )}
+
             {selected && (
               <circle
                 cx={selected.x}
@@ -455,7 +518,7 @@ export function NetworkMap({
               {stations.map((s) => {
                 const p = screen[s.id];
                 if (!p) return null;
-                const dim = activeLines.size > 0 && !s.lines.some(highlight);
+                const dim = hasRoute ? !routeStations.has(s.id) : activeLines.size > 0 && !s.lines.some(highlight);
                 const interchange = isInterchange(s);
                 const isSel = s.id === selectedId;
                 const isHover = s.id === hovered;
@@ -474,6 +537,19 @@ export function NetworkMap({
                 );
               })}
             </g>
+
+            {[route?.origin, route?.destination].map((id, i) => {
+              const p = id ? screen[id] : null;
+              if (!p) return null;
+              return (
+                <g key={i === 0 ? "origin" : "destination"}>
+                  <circle cx={p.x} cy={p.y} r={9} fill={i === 0 ? BG : FOCUS} stroke={i === 0 ? FOCUS : INK} strokeWidth={3} />
+                  <text x={p.x} y={p.y + 3.5} textAnchor="middle" fontSize={9} fontWeight={700} fill={i === 0 ? INK : BG}>
+                    {i === 0 ? "A" : "B"}
+                  </text>
+                </g>
+              );
+            })}
 
             <g className="font-sans" fontSize={11} fill={INK}>
               {labels.map((l) => (
@@ -528,6 +604,16 @@ export function NetworkMap({
           </span>
         </div>
       </div>
+
+      {layout.metersPerUnit && size && (() => {
+        const bar = scaleBar(layout.metersPerUnit / (base * view.k));
+        return bar ? (
+          <div className="pointer-events-none absolute bottom-3 right-3 text-[10px] font-medium text-ink-2" aria-hidden="true">
+            <div className="h-1.5 border-x border-b border-ink-2" style={{ width: bar.px }} />
+            <span className="mt-0.5 block text-right">{bar.label}</span>
+          </div>
+        ) : null;
+      })()}
 
       <LineLegend compact={compact} />
     </div>

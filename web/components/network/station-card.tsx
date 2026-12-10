@@ -14,6 +14,7 @@ export function StationCard({
   onPickStation,
   onCenter,
   onClose,
+  actions,
 }: {
   station: NetworkStation;
   network: Network;
@@ -22,6 +23,8 @@ export function StationCard({
   onPickStation: (id: string) => void;
   onCenter: () => void;
   onClose: () => void;
+  /** Botões extras (origem/destino do planejador). */
+  actions?: React.ReactNode;
 }) {
   const interchange = isInterchange(station);
 
@@ -85,6 +88,8 @@ export function StationCard({
           );
         })}
       </ul>
+
+      {actions && <div className="border-t border-rule px-4 py-3">{actions}</div>}
 
       <footer className="flex flex-wrap gap-2 border-t border-rule px-4 py-3">
         <button

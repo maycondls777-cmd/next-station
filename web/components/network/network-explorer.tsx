@@ -2,8 +2,9 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { buildLayout, networkStats, type LiveLine, type Network } from "@/lib/network";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { buildLayout, networkStats, type LiveLine, type MapMode, type Network } from "@/lib/network";
+import { usePlanner } from "@/components/planner/planner-context";
 import { LineList } from "./line-list";
 import { NetworkMap, type MapHandle } from "./network-map";
 import { Chip, NetworkSearch } from "./network-search";
@@ -19,15 +20,20 @@ export function NetworkExplorer({
   live,
   variant = "full",
   initialStation = null,
+  mapClassName = "h-[440px]",
 }: {
   network: Network;
   live: Record<number, LiveLine>;
   variant?: "full" | "compact";
   /** Estação aberta ao carregar (?estacao= na página completa). */
   initialStation?: string | null;
+  /** Altura do mapa no modo compacto. */
+  mapClassName?: string;
 }) {
   const compact = variant === "compact";
-  const layout = useMemo(() => buildLayout(network), [network]);
+  const [mode, setMode] = useState<MapMode>("schematic");
+  const layout = useMemo(() => buildLayout(network, mode), [network, mode]);
+  const planner = usePlanner();
   const stats = useMemo(() => networkStats(network), [network]);
   const initial = initialStation && network.stations[initialStation] ? initialStation : null;
   const [selectedId, setSelectedId] = useState<string | null>(initial);
@@ -68,8 +74,19 @@ export function NetworkExplorer({
 
   const selected = selectedId ? network.stations[selectedId] : null;
 
+  // Nova rota (ou outra opção escolhida): enquadra o trajeto inteiro.
+  const route = planner?.mapRoute ?? null;
+  useEffect(() => {
+    if (!route || route.rides.length + route.walks.length === 0) return;
+    const ids = [...route.rides.flatMap((r) => r.stations), ...route.walks.flat()];
+    const t = setTimeout(() => mapRef.current?.focusStations(ids), 0);
+    return () => clearTimeout(t);
+  }, [route, mode]);
+
   const map = (
-    <NetworkMap
+    <div className="relative h-full">
+      <ModeToggle mode={mode} onChange={setMode} />
+      <NetworkMap
       network={network}
       layout={layout}
       selectedId={selectedId}
@@ -78,6 +95,16 @@ export function NetworkExplorer({
       initialFocus={initial}
       ref={mapRef}
       compact={compact}
+      route={route}
+    />
+    </div>
+  );
+
+  const endpoints = selected && (
+    <EndpointButtons
+      stationId={selected.id}
+      onOrigin={planner ? () => planner.setOrigin(selected.id) : undefined}
+      onDestination={planner ? () => planner.setDestination(selected.id) : undefined}
     />
   );
 
@@ -88,7 +115,7 @@ export function NetworkExplorer({
   if (compact) {
     return (
       <section className="card overflow-hidden" aria-label="Mapa da rede metropolitana">
-        <div className="h-[440px] border-b border-rule">{map}</div>
+        <div className={`${mapClassName} border-b border-rule`}>{map}</div>
         <div className="min-h-14 px-4 py-3 text-sm" aria-live="polite">
           {selected ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -98,6 +125,7 @@ export function NetworkExplorer({
                 ))}
               </span>
               <span className="font-medium">{selected.name}</span>
+              {endpoints}
               <Link
                 href={`/rede?estacao=${selected.id}`}
                 className="ml-auto inline-flex items-center gap-1 font-medium text-brand-2 hover:underline"
@@ -148,6 +176,7 @@ export function NetworkExplorer({
               onPickStation={(id) => select(id, true)}
               onCenter={() => mapRef.current?.focusStation(selected.id)}
               onClose={() => select(null)}
+              actions={endpoints}
             />
           ) : (
             <div className="rounded-xl border border-dashed border-rule px-4 py-5 text-sm text-ink-2">
@@ -168,5 +197,68 @@ export function NetworkExplorer({
         </div>
       </section>
     </div>
+  );
+}
+
+function ModeToggle({ mode, onChange }: { mode: MapMode; onChange: (m: MapMode) => void }) {
+  const opts: [MapMode, string][] = [
+    ["schematic", "Esquemático"],
+    ["geographic", "Geográfico"],
+  ];
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Tipo de mapa"
+      className="absolute left-3 top-3 z-10 flex rounded-lg border border-rule bg-surface-1/95 p-0.5 text-xs font-medium"
+    >
+      {opts.map(([m, label]) => (
+        <button
+          key={m}
+          type="button"
+          role="radio"
+          aria-checked={mode === m}
+          onClick={() => onChange(m)}
+          className={`rounded-md px-2.5 py-1.5 transition-colors ${mode === m ? "bg-surface-2 text-white" : "text-ink-2 hover:text-ink"}`}
+          title={m === "geographic" ? "Posições reais, em escala" : "Diagrama: centro ampliado, pontas comprimidas"}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** "Origem"/"Destino": no planejador da página, ou abre /rotas com a estação. */
+function EndpointButtons({
+  stationId,
+  onOrigin,
+  onDestination,
+}: {
+  stationId: string;
+  onOrigin?: () => void;
+  onDestination?: () => void;
+}) {
+  const cls = "inline-flex h-8 items-center rounded-md border border-rule px-2.5 text-xs font-medium hover:bg-surface-2";
+  if (onOrigin && onDestination) {
+    return (
+      <span className="flex gap-1.5">
+        <button type="button" className={cls} onClick={onOrigin}>
+          Definir como origem
+        </button>
+        <button type="button" className={cls} onClick={onDestination}>
+          Definir como destino
+        </button>
+      </span>
+    );
+  }
+  return (
+    <span className="flex gap-1.5">
+      <Link className={cls} href={`/rotas?origem=${stationId}`}>
+        Definir como origem
+      </Link>
+      <Link className={cls} href={`/rotas?destino=${stationId}`}>
+        Definir como destino
+      </Link>
+    </span>
   );
 }

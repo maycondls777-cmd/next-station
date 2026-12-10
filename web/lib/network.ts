@@ -73,6 +73,14 @@ export interface Point {
   y: number;
 }
 
+export type MapMode = "schematic" | "geographic";
+
+/** Metros a leste/sul da Sé (projeção local equiretangular). */
+export function geographicPoint(lat: number, lon: number): Point {
+  const rad = Math.PI / 180;
+  return { x: (lon - CENTER.lon) * Math.cos(CENTER.lat * rad) * 111_320, y: (CENTER.lat - lat) * 110_574 };
+}
+
 /** Posição esquemática, centrada em (0, 0), em unidades arbitrárias. */
 export function schematicPoint(lat: number, lon: number): Point {
   const rad = Math.PI / 180;
@@ -91,11 +99,18 @@ export interface Layout {
   height: number;
   /** Trechos entre estações vizinhas e as linhas que passam por eles. */
   segments: Array<{ a: string; b: string; lines: number[] }>;
+  /** Unidade = 1 metro (geográfico); null no esquemático, sem escala. */
+  metersPerUnit: number | null;
 }
 
-export function buildLayout(network: Network): Layout {
+/**
+ * Esquemático: comprime as pontas para o centro caber (direções preservadas,
+ * distâncias não). Geográfico: posições reais em escala, com régua.
+ */
+export function buildLayout(network: Network, mode: MapMode = "schematic"): Layout {
+  const project = mode === "geographic" ? geographicPoint : schematicPoint;
   const raw: Record<string, Point> = {};
-  for (const s of Object.values(network.stations)) raw[s.id] = schematicPoint(s.lat, s.lon);
+  for (const s of Object.values(network.stations)) raw[s.id] = project(s.lat, s.lon);
 
   const xs = Object.values(raw).map((p) => p.x);
   const ys = Object.values(raw).map((p) => p.y);
@@ -117,7 +132,13 @@ export function buildLayout(network: Network): Layout {
   }
   for (const seg of byKey.values()) seg.lines.sort((x, y) => x - y);
 
-  return { points, width: maxX - minX, height: maxY - minY, segments: [...byKey.values()] };
+  return {
+    points,
+    width: maxX - minX,
+    height: maxY - minY,
+    segments: [...byKey.values()],
+    metersPerUnit: mode === "geographic" ? 1 : null,
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -7,6 +7,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE_URL, changeFrequency: "always", priority: 1 },
     { url: `${SITE_URL}/rede`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/rotas`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/ocorrencias`, changeFrequency: "always", priority: 0.7 },
+    { url: `${SITE_URL}/estacoes`, changeFrequency: "monthly", priority: 0.6 },
     ...lines.map((line) => ({
       url: `${SITE_URL}/linha/${line.line_id}`,
       changeFrequency: "hourly" as const,
