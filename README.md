@@ -14,8 +14,10 @@ Produto da **NEXT MOOD BYTE**. Duas vertentes sobre o Metrô de São Paulo:
 O **coletor da vertente Live**, ligado desde a fase 1 para o histórico
 começar a acumular cedo, e o **front Live** em `web/`: quadro das linhas com as
 últimas 24 h, e uma página por linha com tempo em operação normal, linha do
-tempo de 7 dias, ocorrências e mapa de calor por dia e horário. O schema já foi
-desenhado para a vertente Route.
+tempo de 7 dias, ocorrências e mapa de calor por dia e horário. A página
+inicial também tem um mapa esquemático interativo das linhas 1 a 5 (trens
+animados, estações com a situação atual da linha). O schema já foi desenhado
+para a vertente Route.
 
 | Peça | Onde |
 | --- | --- |

@@ -15,6 +15,7 @@
 - [x] Página da linha: disponibilidade, linha do tempo das falhas, mapa de calor
 - [x] Indicador de saúde do coletor (última rodada ok, falhas recentes)
 - [x] Aviso na tela quando o coletor fica mais de 10 min sem rodada ok
+- [x] Mapa interativo das linhas 1 a 5 com a situação atual em cada estação
 - [ ] Publicar o front (Vercel)
 
 ## Fase 3: rede (base do Route)
@@ -33,4 +34,8 @@
 ## Depois
 
 - [x] ViaMobilidade 8 e 9 (API da Motiva) como segunda fonte
-- [ ] CPTM (7, 10, 11, 12, 13) como nova fonte
+- [ ] CPTM (7, 10, 11, 12, 13) como nova fonte. Verificado em 10/12/2026: o
+      quadro do site da CPTM lê `/cms-subway-lines-api/api/v1/lines/status`,
+      que responde 403 ("Acesso negado: Não autorizado") a clientes fora do
+      navegador, atrás de proteção anti-robô. Não contornamos: falta uma fonte
+      aberta (pedido à CPTM ou dados abertos do Estado).

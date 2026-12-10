@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { CollectorHealthNote } from "@/components/collector-health";
+import { LiveMap } from "@/components/live-map";
 import { LineBadge, StatusPill } from "@/components/status";
 import { Timeline, TimelineLegend } from "@/components/timeline";
 import { getCollectorHealth, getCurrentLines, getRecentPeriods } from "@/lib/data";
 import { formatAgo, formatTime } from "@/lib/format";
+import { buildMetroMapItems, METRO_MAP_LINES } from "@/lib/metro-map";
 
 export default function Home() {
   return (
@@ -78,6 +80,8 @@ async function Board() {
         })}
       </ul>
       <TimelineLegend />
+
+      <LiveMap items={buildMetroMapItems(lines)} lines={METRO_MAP_LINES} />
     </>
   );
 }

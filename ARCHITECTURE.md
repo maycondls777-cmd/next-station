@@ -74,7 +74,7 @@ supabase/
   functions/
     _shared/route/                    grafo + caminho mínimo + Desvio (TS puro)
     route/                            Edge Function: origem/destino → trajeto
-web/ (Next.js)                        telas Live (já no ar) e Route
+web/ (Next.js)                        telas Live (prontas) e Route; components/ui = vendorizados
 ```
 
 O motor de rotas lê `line_status_current` (contrato em
