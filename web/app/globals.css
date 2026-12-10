@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* Tokens. Claro e escuro são escolhidos, não invertidos automaticamente.
+   Paleta de status e rampa sequencial: referência do método de dataviz. */
+:root {
+  color-scheme: light;
+  --surface: #f6f6f4;
+  --surface-1: #ffffff;
+  --surface-2: #efefec;
+  --ink: #191919;
+  --ink-2: #5f5f5c;
+  --rule: #e2e2de;
+
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --neutral: #8a8a86;
+  --muted: #c4c4bf;
+
+  /* rampa sequencial (azul) para o mapa de calor */
+  --seq-0: #eef5fe;
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #519ced;
+  --seq-4: #2370cd;
+  --seq-5: #0e3d7e;
+
+  --hatch: #dcdcd7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #111111;
+    --surface-1: #191919;
+    --surface-2: #232323;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --rule: #2c2c2c;
+
+    --neutral: #8f8f8f;
+    --muted: #4a4a4a;
+
+    --seq-0: #1c2633;
+    --seq-1: #0f4a96;
+    --seq-2: #1b64be;
+    --seq-3: #338ced;
+    --seq-4: #84b9f3;
+    --seq-5: #cce3fd;
+
+    --hatch: #2e2e2e;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --color-neutral: var(--neutral);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* "Sem leitura": tempo em que o coletor não observou a linha. */
+.no-data {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--hatch) 0 2px,
+    transparent 2px 6px
+  );
+}

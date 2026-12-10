@@ -9,12 +9,13 @@
 - [x] Edge Function + pg_cron a cada 2 min
 - [x] Testes: parser (fixture real), coletor, cenário SQL completo; CI
 
-## Fase 2: front Live
+## Fase 2: front Live (feito)
 
-- [ ] App Next.js: quadro de situação atual (lê `line_status_current`)
-- [ ] Página da linha: disponibilidade, linha do tempo das falhas, mapa de calor
-- [ ] Indicador de saúde do coletor (última rodada ok, falhas recentes)
-- [ ] Alerta quando o coletor ficar mais de 10 min sem rodada ok
+- [x] App Next.js: quadro de situação atual (lê `line_status_current`)
+- [x] Página da linha: disponibilidade, linha do tempo das falhas, mapa de calor
+- [x] Indicador de saúde do coletor (última rodada ok, falhas recentes)
+- [x] Aviso na tela quando o coletor fica mais de 10 min sem rodada ok
+- [ ] Publicar o front (Vercel)
 
 ## Fase 3: rede (base do Route)
 

@@ -9,10 +9,13 @@ Produto da **NEXT MOOD BYTE**. Duas vertentes sobre o Metrô de São Paulo:
   situação atual das linhas; se uma linha do trajeto estiver com problema,
   sugere um **Desvio**.
 
-## O que existe hoje (fase 1)
+## O que existe hoje (fases 1 e 2)
 
-Só o **coletor da vertente Live**, porque o histórico precisa começar a
-acumular o quanto antes. O schema já foi desenhado para a vertente Route.
+O **coletor da vertente Live**, ligado desde a fase 1 para o histórico
+começar a acumular cedo, e o **front Live** em `web/`: quadro das linhas com as
+últimas 24 h, e uma página por linha com tempo em operação normal, linha do
+tempo de 7 dias, ocorrências e mapa de calor por dia e horário. O schema já foi
+desenhado para a vertente Route.
 
 | Peça | Onde |
 | --- | --- |
@@ -21,6 +24,7 @@ acumular o quanto antes. O schema já foi desenhado para a vertente Route.
 | Schema, regra do histórico e consultas | `supabase/migrations/` |
 | Rodada manual pelo Node | `scripts/collect.ts` |
 | Testes (parser, coletor, banco) | `tests/` |
+| Front Live (Next.js) | `web/` |
 
 **Fonte:** o quadro "Direto do Metrô" do site do Metrô
 (`metro.sp.gov.br/wp-content/themes/metrosp/direto-metro.php`), que traz as
@@ -58,6 +62,20 @@ DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 Aplica todas as migrations num banco descartável (`next_station_test`) e roda o
 cenário de `tests/db/`. Funciona com Postgres puro: as roles do Supabase são
 criadas pelo script e o agendamento (pg_cron) é pulado.
+
+### Front Live
+
+```bash
+cd web && npm install && cp .env.example .env.local
+```
+
+```bash
+npm run dev
+```
+
+Abre em `http://localhost:3000` lendo o banco de produção só com a chave
+publicável (leitura pública por RLS). Os dados ficam em cache de 1 min no
+quadro e de até 10 min no mapa de calor.
 
 > Atrás de proxy corporativo, o `fetch` do Node só usa `HTTPS_PROXY` com
 > `NODE_USE_ENV_PROXY=1`.
@@ -107,5 +125,6 @@ as chamadas do cron falham sem efeito (a URL ainda não existe no Vault).
 ## Stack
 
 Supabase (Postgres, Edge Functions em Deno, pg_cron, pg_net, Vault),
-TypeScript sem dependências em runtime, Vitest. O front (Live e Route) virá em
-Next.js numa fase seguinte.
+TypeScript sem dependências em runtime, Vitest. Front em Next.js 16 (Cache
+Components) com Tailwind 4, sem biblioteca de gráficos: linha do tempo e mapa
+de calor são HTML e CSS.

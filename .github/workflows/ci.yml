@@ -32,6 +32,19 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
 
+      - name: Front Live (typecheck, lint, build)
+        working-directory: web
+        env:
+          SUPABASE_URL: https://dxgwufdluvajwsaoxiii.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_TQU9UNPnS6L2BCrwNABj0A_xodGc536
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci
+          npx next typegen
+          npx tsc --noEmit
+          npx eslint .
+          npx next build
+
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
