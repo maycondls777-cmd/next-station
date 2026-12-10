@@ -96,6 +96,7 @@ export function NetworkExplorer({
       ref={mapRef}
       compact={compact}
       route={route}
+      live={live}
     />
     </div>
   );

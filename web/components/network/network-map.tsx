@@ -1,10 +1,14 @@
 "use client";
 
-import { LocateFixed, Maximize2, Minus, Plus } from "lucide-react";
+import { LocateFixed, Maximize2, Minus, Plus, TrainFront } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { isInterchange, type Layout, type Network, type Point } from "@/lib/network";
+import { useNow } from "@/components/line-hours";
+import { isInterchange, type Layout, type LiveLine, type Network, type Point } from "@/lib/network";
+import { openAt } from "@/lib/operating-hours";
+import type { LineStatus } from "@/lib/types";
 import { Basemap, BASEMAP_CREDIT, basemapPaths } from "./basemap";
 import { LineLegend } from "./line-legend";
+import { TrainLayer, useTrainsEnabled, type TrainTrack } from "./train-layer";
 
 /** Enquadramentos pedidos de fora (busca, lista de linhas, rodapé). */
 export interface MapHandle {
@@ -52,6 +56,18 @@ function scaleBar(metersPerPx: number) {
   return null;
 }
 
+/** Velocidade da animação por situação oficial (0 = sem trens). */
+const TRAIN_SPEED: Record<LineStatus, number> = {
+  normal: 1,
+  special: 0.8,
+  partial: 0.6,
+  reduced_speed: 0.45,
+  paralyzed: 0,
+  closed: 0,
+  unavailable: 0,
+  unknown: 1,
+};
+
 const clampK = (k: number) => Math.min(MAX_K, Math.max(MIN_K, k));
 
 function prefersReducedMotion() {
@@ -68,6 +84,7 @@ export function NetworkMap({
   ref,
   compact = false,
   route = null,
+  live = {},
 }: {
   network: Network;
   layout: Layout;
@@ -80,6 +97,8 @@ export function NetworkMap({
   ref?: Ref<MapHandle>;
   compact?: boolean;
   route?: MapRoute | null;
+  /** Situação oficial por linha (para a animação dos trens). */
+  live?: Record<number, LiveLine>;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -349,6 +368,7 @@ export function NetworkMap({
     if (!size) return [];
     return network.lines.map((line) => {
       let d = "";
+      const pts: Point[] = [];
       for (let i = 1; i < line.stations.length; i++) {
         const [a, b] = [line.stations[i - 1], line.stations[i]].sort();
         const seg = segByKey.get(`${a}|${b}`);
@@ -360,8 +380,9 @@ export function NetworkMap({
         const ny = (pb.x - pa.x) / len;
         const o = (seg.lines.indexOf(line.id) - (seg.lines.length - 1) / 2) * gap;
         d += `M${(pa.x + nx * o).toFixed(1)} ${(pa.y + ny * o).toFixed(1)}L${(pb.x + nx * o).toFixed(1)} ${(pb.y + ny * o).toFixed(1)}`;
+        pts.push({ x: pa.x + nx * o, y: pa.y + ny * o }, { x: pb.x + nx * o, y: pb.y + ny * o });
       }
-      return { line, d };
+      return { line, d, pts };
     });
   }, [network.lines, segByKey, screen, gap, size]);
 
@@ -434,6 +455,17 @@ export function NetworkMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, view.k, selectedId, hovered, activeLines, termini, size, compact, route, routeStations]);
 
+  // Trens animados (ilustração): somem com a linha parada ou fechada.
+  const [trainsOn, setTrainsOn] = useTrainsEnabled();
+  const now = useNow();
+  const tracks: TrainTrack[] = linePaths.map(({ line, pts }) => {
+    const st = live[line.id];
+    let speed = st && !st.isStale && st.status ? TRAIN_SPEED[st.status] : 1;
+    if (now && openAt(line.id, now).state === "closed") speed = 0;
+    if (!highlight(line.id)) speed = 0;
+    return { lineId: line.id, color: line.color, points: pts, stations: line.stations.length, speed };
+  });
+
   const basemap = useMemo(() => basemapPaths(layout.project), [layout]);
 
   const ordered = [...linePaths].sort((a, b) => Number(highlight(a.line.id)) - Number(highlight(b.line.id)));
@@ -495,6 +527,8 @@ export function NetworkMap({
                 />
               ))}
             </g>
+
+            {trainsOn && now && <TrainLayer tracks={tracks} compact={compact} />}
 
             {hasRoute && (
               <g fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -590,6 +624,14 @@ export function NetworkMap({
           <MapButton label="Afastar" onClick={() => zoomCenter(1 / 1.5)} divider>
             <Minus className="size-4" />
           </MapButton>
+          <MapButton
+            label={trainsOn ? "Parar a animação dos trens" : "Animar os trens (ilustração)"}
+            onClick={() => setTrainsOn(!trainsOn)}
+            pressed={trainsOn}
+            divider
+          >
+            <TrainFront className={`size-4 ${trainsOn ? "text-brand-2" : ""}`} />
+          </MapButton>
           <MapButton label="Ver a rede inteira" onClick={() => animateTo({ k: 1, x: 0, y: 0 })} divider>
             <Maximize2 className="size-4" />
           </MapButton>
@@ -626,7 +668,7 @@ export function NetworkMap({
         <span className="block text-[9px] font-normal opacity-70">{BASEMAP_CREDIT}</span>
       </div>
 
-      <LineLegend compact={compact} />
+      <LineLegend compact={compact} trains={trainsOn} />
     </div>
   );
 }
@@ -637,18 +679,21 @@ function MapButton({
   children,
   disabled,
   divider,
+  pressed,
 }: {
   label: string;
   onClick: () => void;
   children: React.ReactNode;
   disabled?: boolean;
   divider?: boolean;
+  pressed?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-pressed={pressed}
       title={label}
       aria-label={label}
       className={`grid size-10 place-items-center text-ink transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent ${

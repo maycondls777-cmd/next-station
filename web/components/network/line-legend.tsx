@@ -1,5 +1,5 @@
 /** Legenda sobre o mapa: só os símbolos (as linhas estão listadas ao lado). */
-export function LineLegend({ compact }: { compact?: boolean }) {
+export function LineLegend({ compact, trains }: { compact?: boolean; trains?: boolean }) {
   return (
     <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)]">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-rule bg-surface-1/90 px-3 py-1.5 text-[11px] text-ink-2 backdrop-blur">
@@ -15,7 +15,14 @@ export function LineLegend({ compact }: { compact?: boolean }) {
           </svg>
           Integração
         </span>
-        {!compact && <span className="hidden md:inline">Diagrama esquemático, sem escala</span>}
+        {trains && (
+          <span className="inline-flex items-center gap-1.5">
+            <svg width="14" height="8" aria-hidden="true">
+              <rect x="1" y="1.5" width="12" height="5" rx="2.5" fill="#fff" stroke="#4d8dff" strokeWidth="1.5" />
+            </svg>
+            {compact ? "Trens ilustrativos" : "Trens ilustrativos, não a posição real"}
+          </span>
+        )}
       </div>
     </div>
   );
