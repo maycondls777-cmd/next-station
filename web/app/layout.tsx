@@ -17,7 +17,15 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   openGraph: { type: "website", siteName: SITE_NAME, locale: "pt_BR" },
   twitter: { card: "summary_large_image" },
-  icons: { apple: "/apple-touch-icon.png" },
+  // Declarar `icons` desliga a convenção de arquivo (app/icon.svg), então
+  // listamos aqui a aba (SVG + PNG) e o iPhone; o favicon.ico entra pela convenção.
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   appleWebApp: { capable: true, title: "Nextsampa", statusBarStyle: "black-translucent" },
 };
 
