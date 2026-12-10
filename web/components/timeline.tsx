@@ -10,15 +10,17 @@ interface Props {
   periods: Period[];
   from: string;
   to: string;
-  /** Rótulos do eixo: horas (janela curta) ou dias. */
-  axis?: "hours" | "days";
+  /** Rótulos do eixo: horas (janela curta), dias ou nenhum (miniatura). */
+  axis?: "hours" | "days" | "none";
   height?: "sm" | "md";
 }
 
-export function Timeline({ periods, from, to, axis = "hours", height = "sm" }: Props) {
+export function Timeline({ periods, from, to, axis: wanted = "hours", height = "sm" }: Props) {
   const start = new Date(from).getTime();
   const end = new Date(to).getTime();
-  const span = end - start;
+  const span = Math.max(end - start, 60_000);
+  // Janela de dias ainda curta (histórico recente): rótulos em horas.
+  const axis = wanted === "days" && span < 36 * 3_600_000 ? "hours" : wanted;
 
   const segments = periods
     .map((p) => {
@@ -33,7 +35,7 @@ export function Timeline({ periods, from, to, axis = "hours", height = "sm" }: P
   return (
     <div>
       <div
-        className={`no-data relative w-full overflow-hidden rounded-[3px] ${height === "md" ? "h-6" : "h-3"}`}
+        className={`no-data relative w-full overflow-hidden rounded-[3px] ${height === "md" ? "h-6" : "h-2"}`}
         role="img"
         aria-label={`Situação de ${formatDateTime(from)} a ${formatDateTime(to)}`}
       >
@@ -42,7 +44,7 @@ export function Timeline({ periods, from, to, axis = "hours", height = "sm" }: P
           return (
             <div
               key={`${p.started_at}-${p.status}`}
-              className={`absolute inset-y-0 ${TONE_BG[meta.tone]} border-r-2 border-surface-1 last:border-r-0`}
+              className={`absolute inset-y-0 ${TONE_BG[meta.tone]}`}
               style={{ left: `${((s - start) / span) * 100}%`, width: `max(2px, ${((e - s) / span) * 100}%)` }}
               title={`${meta.label} · ${formatDateTime(new Date(s).toISOString())} → ${
                 p.ended_at ? formatDateTime(new Date(e).toISOString()) : "agora"
@@ -51,12 +53,12 @@ export function Timeline({ periods, from, to, axis = "hours", height = "sm" }: P
           );
         })}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] tabular-nums text-ink-2">
+      {axis !== "none" && <div className="mt-1 flex justify-between text-[11px] tabular-nums text-ink-2">
         {Array.from({ length: ticks + 1 }, (_, i) => {
           const t = new Date(start + (span * i) / ticks).toISOString();
           return <span key={i}>{i === ticks ? "agora" : axis === "hours" ? formatTime(t) : formatDateTime(t).split(" ")[0]}</span>;
         })}
-      </div>
+      </div>}
     </div>
   );
 }

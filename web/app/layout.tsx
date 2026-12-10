@@ -24,21 +24,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-white">
           Pular para o conteúdo
         </a>
-        <header className="sticky top-0 z-40 border-b border-rule/80 bg-surface/75 backdrop-blur-xl">
+        <header className="sticky top-0 z-40 border-b border-rule bg-surface/85 backdrop-blur-lg">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-            <Link href="/" aria-label="NextSampa, início">
+            <Link href="/" aria-label="NextSampa, início" className="rounded-md focus-visible:outline-2 focus-visible:outline-focus">
               <Wordmark />
             </Link>
-            <nav className="flex items-center gap-1 text-sm" aria-label="Principal">
-              <Link href="/#situacao" className="rounded-lg px-2.5 py-1.5 text-ink-2 transition hover:bg-surface-2 hover:text-ink">
-                Situação
+            <nav className="flex items-center gap-0.5 text-sm font-medium sm:gap-1" aria-label="Principal">
+              <Link href="/#linhas" className="rounded-lg px-2 py-2 text-ink-2 transition hover:text-white sm:px-3">
+                Linhas
               </Link>
-              <Link href="/rede" className="rounded-lg px-2.5 py-1.5 text-ink-2 transition hover:bg-surface-2 hover:text-ink">
+              <Link href="/rede" className="rounded-lg px-2 py-2 text-ink-2 transition hover:text-white sm:px-3">
                 Mapa
               </Link>
               <Link
-                href="/#avaliacoes"
-                className="ml-1 rounded-lg bg-brand px-3 py-1.5 font-medium text-white shadow-[0_6px_18px_-6px_var(--brand-glow)] transition hover:bg-brand-2"
+                href="/#avaliar"
+                className="ml-1 rounded-lg bg-brand px-3 py-2 font-semibold text-white transition hover:bg-brand-2"
               >
                 Avaliar
               </Link>
@@ -46,15 +46,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main id="conteudo" className="w-full flex-1">{children}</main>
-        <footer className="border-t border-rule">
-          <div className="mx-auto max-w-6xl space-y-2 px-4 py-8 text-xs text-ink-2">
-            <p className="text-[11px] uppercase tracking-[0.25em] text-ink-2/80">NextSampa · Next Mood Byte</p>
-            <p>
-            Fontes: quadro &ldquo;Direto do Metrô&rdquo; do site do Metrô de São Paulo (linhas 1, 2, 3, 4, 5, 15 e 17) e
-            situação das linhas da Motiva (8 e 9), lidos a cada 2 minutos. Tempo sem leitura aparece hachurado e não
-            conta como operação normal. Estações e traçados: Wikidata (CC0). Mapas de entorno: © colaboradores do OpenStreetMap. Avaliações de passageiros
-            são percepções anônimas e não substituem a informação oficial.
-            </p>
+        <footer className="border-t border-rule bg-surface-1/40">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-xs leading-relaxed text-ink-2 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+            <div className="space-y-2">
+              <Wordmark />
+              <p>Metrô e CPTM em tempo real. Um projeto Next Mood Byte.</p>
+            </div>
+            <div className="space-y-2">
+              <p>
+                <span className="font-semibold text-ink">Fontes.</span> Situação oficial: quadro &ldquo;Direto do Metrô&rdquo; do Metrô
+                de São Paulo (linhas 1, 2, 3, 4, 5, 15 e 17) e Motiva (8 e 9), lidos a cada 2 minutos. Estações e traçados:
+                Wikidata (CC0). Mapas de entorno: © colaboradores do OpenStreetMap.
+              </p>
+              <p>
+                Tempo sem leitura aparece hachurado e não conta como operação normal. Avaliações de passageiros são percepções
+                anônimas e não substituem a informação oficial.
+              </p>
+            </div>
           </div>
         </footer>
       </body>

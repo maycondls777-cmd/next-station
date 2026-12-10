@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Loader2, Users } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { LineBadge } from "@/components/status";
 import {
   CROWDING,
@@ -10,11 +10,10 @@ import {
   RATING_MIN_SAMPLE,
   RATING_WINDOW_MIN,
   dominant,
-  fetchRatingSummary,
   submitRating,
-  type PublicSupabase,
   type RatingSummary,
 } from "@/lib/ratings";
+import { useRatings } from "./ratings-provider";
 
 export interface RatableLine {
   id: number;
@@ -29,7 +28,6 @@ type SendState =
   | { kind: "error"; message: string };
 
 const CLIENT_KEY = "nextsampa-client";
-const REFRESH_MS = 30_000;
 
 /** Identificador aleatório do aparelho, só para limitar avaliações repetidas. */
 function clientId(): string {
@@ -55,47 +53,24 @@ function errorMessage(reason: string, retryAfter?: number) {
 }
 
 /**
- * Avaliação dos passageiros ("como está a linha agora?") e o resumo dos
- * últimos 30 minutos. Com `lineId`, mostra só uma linha (página da linha).
+ * Formulário "como está a linha agora?". Com `lineId`, avalia só essa linha
+ * (página da linha); sem, pede a linha primeiro. `withSummary` mostra acima
+ * o resumo dos últimos 30 minutos. Precisa de <RatingsProvider>.
  */
 export function LineRatings({
-  supabase,
   lines,
   lineId,
+  withSummary = false,
 }: {
-  supabase: PublicSupabase;
   lines: RatableLine[];
   lineId?: number;
+  withSummary?: boolean;
 }) {
-  const [summary, setSummary] = useState<RatingSummary[] | null>(null);
-  const [loadError, setLoadError] = useState(false);
+  const { supabase, summary: byLineOrNull, failed: loadError, reload: load } = useRatings();
   const [selected, setSelected] = useState<number | null>(lineId ?? null);
   const [crowding, setCrowding] = useState<number | null>(null);
   const [flow, setFlow] = useState<number | null>(null);
   const [send, setSend] = useState<SendState>({ kind: "idle" });
-
-  const load = useCallback(async () => {
-    try {
-      setSummary(await fetchRatingSummary(supabase));
-      setLoadError(false);
-    } catch {
-      setLoadError(true);
-    }
-  }, [supabase]);
-
-  useEffect(() => {
-    let alive = true;
-    const run = () => {
-      if (alive && document.visibilityState === "visible") void load();
-    };
-    const first = setTimeout(run, 0);
-    const timer = setInterval(run, REFRESH_MS);
-    return () => {
-      alive = false;
-      clearTimeout(first);
-      clearInterval(timer);
-    };
-  }, [load]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -119,18 +94,43 @@ export function LineRatings({
     }
   }
 
-  const byLine = new Map((summary ?? []).map((s) => [s.line_id, s]));
+  const summary = byLineOrNull;
+  const byLine = byLineOrNull ?? new Map<number, RatingSummary>();
   const shown = lineId !== undefined ? lines.filter((l) => l.id === lineId) : lines.filter((l) => byLine.has(l.id));
   const selectedLine = lines.find((l) => l.id === selected);
   const ready = selected !== null && crowding !== null && flow !== null;
 
+  const pickLine = lineId === undefined;
+  let step = 0;
+
   return (
-    <div className={`grid gap-4 ${lineId === undefined ? "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" : ""}`}>
-      <form onSubmit={submit} className="glass space-y-5 rounded-2xl p-5" aria-label="Avaliar linha">
-        {lineId === undefined && (
+    <div className="grid gap-4">
+      {withSummary && (
+        <section className="card p-5 sm:p-6" aria-label={`Avaliações dos últimos ${RATING_WINDOW_MIN} minutos`}>
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+              <Users className="size-4 text-brand-2" aria-hidden="true" />
+              Últimos {RATING_WINDOW_MIN} minutos
+            </h3>
+            <span className="rounded-full border border-rule px-2 py-0.5 text-[11px] text-ink-2">Não oficial</span>
+          </div>
+
+          {summary === null && !loadError && <div className="h-16 animate-pulse rounded-lg bg-surface-2" aria-busy="true" />}
+          {loadError && summary === null && <p className="text-sm text-ink-2">Não foi possível carregar as avaliações agora.</p>}
+          {summary !== null && shown.length > 0 && (
+            <ul className="space-y-3">
+              {shown.map((l) => (
+                <SummaryRow key={l.id} line={l} summary={byLine.get(l.id)} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+      <form onSubmit={submit} className="card space-y-6 p-5 sm:p-6" aria-label="Avaliar linha">
+        {pickLine && (
           <fieldset>
-            <legend className="mb-2 text-sm font-medium">Em qual linha você está?</legend>
-            <div className="flex flex-wrap gap-1.5">
+            <Legend n={++step}>Em qual linha você está?</Legend>
+            <div className="flex flex-wrap gap-2">
               {lines.map((l) => (
                 <button
                   key={l.id}
@@ -141,19 +141,30 @@ export function LineRatings({
                   }}
                   aria-pressed={selected === l.id}
                   aria-label={`Linha ${l.id} – ${l.name}`}
+                  title={`Linha ${l.id} – ${l.name}`}
                   className={`rounded-lg p-0.5 transition ${
-                    selected === l.id ? "ring-2 ring-brand-2 ring-offset-2 ring-offset-surface-1" : "opacity-80 hover:opacity-100"
+                    selected === l.id
+                      ? "ring-2 ring-white ring-offset-2 ring-offset-surface-1"
+                      : selected === null
+                        ? "hover:scale-105"
+                        : "opacity-45 hover:opacity-100"
                   }`}
                 >
                   <LineBadge id={l.id} color={l.color} />
                 </button>
               ))}
             </div>
+            {selectedLine && (
+              <p className="mt-2 text-sm text-ink-2">
+                Linha {selectedLine.id} – <span className="text-ink">{selectedLine.name}</span>
+              </p>
+            )}
           </fieldset>
         )}
 
         <Question
-          legend="Lotação do trem"
+          n={++step}
+          legend="Como está a lotação do trem?"
           options={CROWDING}
           value={crowding}
           onChange={(v) => {
@@ -162,7 +173,8 @@ export function LineRatings({
           }}
         />
         <Question
-          legend="Como está a circulação"
+          n={++step}
+          legend="E a circulação?"
           options={FLOW}
           value={flow}
           onChange={(v) => {
@@ -171,72 +183,56 @@ export function LineRatings({
           }}
         />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={!ready || send.kind === "sending"}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_var(--brand-glow)] transition hover:bg-brand-2 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {send.kind === "sending" && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {selectedLine ? `Enviar avaliação da linha ${selectedLine.id}` : "Enviar avaliação"}
-          </button>
-          <p className="text-xs text-ink-2" role="status" aria-live="polite">
-            {send.kind === "sent" && (
-              <span className="inline-flex items-center gap-1 text-good">
-                <Check className="size-3.5" aria-hidden="true" /> Obrigado! Nova avaliação desta linha em {RATING_COOLDOWN_MIN} min.
-              </span>
-            )}
-            {send.kind === "error" && <span className="text-critical">{send.message}</span>}
-            {send.kind === "idle" && !ready && (lineId === undefined ? "Escolha a linha e responda as duas perguntas." : "Responda as duas perguntas.")}
+        <div className="space-y-3 border-t border-rule pt-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={!ready || send.kind === "sending"}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-2 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-2"
+            >
+              {send.kind === "sending" && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+              {selectedLine ? `Enviar avaliação da linha ${selectedLine.id}` : "Enviar avaliação"}
+            </button>
+            <p className="text-sm text-ink-2" role="status" aria-live="polite">
+              {send.kind === "sent" && (
+                <span className="inline-flex items-center gap-1 text-good">
+                  <Check className="size-4" aria-hidden="true" /> Obrigado! Você pode avaliar esta linha de novo em {RATING_COOLDOWN_MIN} min.
+                </span>
+              )}
+              {send.kind === "error" && <span className="text-critical">{send.message}</span>}
+              {send.kind === "idle" && !ready && "Responda as perguntas para enviar."}
+            </p>
+          </div>
+          <p className="text-xs leading-relaxed text-ink-2">
+            Anônimo e sem cadastro. Para evitar votos repetidos guardamos só códigos cifrados do aparelho e da conexão
+            (nunca o IP em si), apagados em 1 dia.
           </p>
         </div>
-        <p className="text-xs text-ink-2">
-          Anônimo: para evitar votos repetidos guardamos só códigos cifrados do aparelho e da conexão (nunca o IP em si), apagados em 1 dia.
-        </p>
       </form>
 
-      <section className="glass rounded-2xl p-5" aria-label={`Avaliações dos últimos ${RATING_WINDOW_MIN} minutos`}>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-medium">
-            <Users className="size-4 text-brand-2" aria-hidden="true" />
-            Últimos {RATING_WINDOW_MIN} minutos
-          </h3>
-          <span className="text-[11px] uppercase tracking-wider text-ink-2">Passageiros · não oficial</span>
-        </div>
-
-        {summary === null && !loadError && (
-          <div className="space-y-2" aria-busy="true">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="h-12 animate-pulse rounded-lg bg-surface-2" />
-            ))}
-          </div>
-        )}
-        {loadError && summary === null && (
-          <p className="text-sm text-ink-2">Não foi possível carregar as avaliações agora.</p>
-        )}
-        {summary !== null && shown.length === 0 && (
-          <p className="rounded-lg border border-dashed border-rule p-4 text-sm text-ink-2">
-            Nenhuma avaliação nos últimos {RATING_WINDOW_MIN} minutos. Está num trem? Conte como está.
-          </p>
-        )}
-        {summary !== null && shown.length > 0 && (
-          <ul className="space-y-3">
-            {shown.map((l) => (
-              <SummaryRow key={l.id} line={l} summary={byLine.get(l.id)} />
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }
 
+function Legend({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <legend className="mb-3 flex items-center gap-2.5 text-[15px] font-semibold text-white">
+      <span className="inline-flex size-6 items-center justify-center rounded-full bg-surface-2 text-xs tabular-nums text-ink-2" aria-hidden="true">
+        {n}
+      </span>
+      {children}
+    </legend>
+  );
+}
+
 function Question({
+  n,
   legend,
   options,
   value,
   onChange,
 }: {
+  n: number;
   legend: string;
   options: readonly { value: number; label: string; tone: string }[];
   value: number | null;
@@ -244,21 +240,21 @@ function Question({
 }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-flow-col sm:grid-cols-none">
+      <Legend n={n}>{legend}</Legend>
+      <div className={`grid gap-2 ${options.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
         {options.map((o) => (
           <button
             key={o.value}
             type="button"
             onClick={() => onChange(o.value)}
             aria-pressed={value === o.value}
-            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm transition ${
+            className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm transition ${
               value === o.value
-                ? "border-brand-2 bg-brand/20 font-medium text-white"
-                : "border-rule bg-surface-2/60 text-ink-2 hover:border-brand/50 hover:text-ink"
+                ? "border-white/70 bg-white/10 font-semibold text-white"
+                : "border-rule bg-surface text-ink-2 hover:border-ink-2/60 hover:text-ink"
             }`}
           >
-            <span className={`size-2 rounded-full ${o.tone}`} aria-hidden="true" />
+            <span className={`size-2.5 shrink-0 rounded-full ${o.tone}`} aria-hidden="true" />
             {o.label}
           </button>
         ))}

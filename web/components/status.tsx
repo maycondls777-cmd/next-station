@@ -39,12 +39,16 @@ function inkFor(hex: string): string {
   return luminance > 0.35 ? "#191919" : "#ffffff";
 }
 
-export function LineBadge({ id, color, size = "md" }: { id: number; color: string; size?: "md" | "lg" }) {
+const BADGE_SIZE = {
+  sm: "size-6 rounded text-xs",
+  md: "size-9 rounded-md text-base",
+  lg: "size-14 rounded-xl text-2xl",
+};
+
+export function LineBadge({ id, color, size = "md" }: { id: number; color: string; size?: keyof typeof BADGE_SIZE }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-md font-semibold tabular-nums ring-1 ring-inset ring-white/15 ${
-        size === "lg" ? "size-12 text-xl" : "size-9 text-base"
-      }`}
+      className={`inline-flex shrink-0 items-center justify-center font-bold tabular-nums ring-1 ring-inset ring-white/15 ${BADGE_SIZE[size]}`}
       style={{ backgroundColor: color, color: inkFor(color) }}
       aria-label={`Linha ${id}`}
     >

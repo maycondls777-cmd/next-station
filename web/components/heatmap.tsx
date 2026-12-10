@@ -31,7 +31,7 @@ export function Heatmap({ cells, days }: { cells: HeatmapCell[]; days: number })
 
   return (
     <figure>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[560px] table-fixed border-separate border-spacing-[2px] text-[11px] text-ink-2">
           <caption className="sr-only">
             Fração do tempo com falha por dia da semana e hora, últimos {days} dias

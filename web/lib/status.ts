@@ -30,3 +30,20 @@ export const STATUS_ORDER: LineStatus[] = [
   "unavailable",
   "unknown",
 ];
+
+/** Detalhe que só repete a situação ("Situação Normal") não acrescenta nada. */
+export function usefulDetail(detail: string | null, statusText: string | null): string | null {
+  if (!detail) return null;
+  const d = detail.trim().toLowerCase();
+  if (d === statusText?.trim().toLowerCase() || d === "situação normal" || d === "operação normal") return null;
+  return detail;
+}
+
+/**
+ * Início de uma janela de histórico sem tempo anterior ao coletor existir:
+ * antes da primeira leitura não há o que mostrar, nem mesmo "sem leitura".
+ */
+export function clampFrom(from: string, firstRunAt: string | null): string {
+  if (!firstRunAt) return from;
+  return new Date(firstRunAt).getTime() > new Date(from).getTime() ? firstRunAt : from;
+}

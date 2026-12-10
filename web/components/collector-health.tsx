@@ -21,7 +21,7 @@ export function CollectorHealthNote({ health }: { health: CollectorHealth }) {
   }
   return (
     <div className="space-y-1 text-sm text-ink-2">
-      <p>Atualizado {formatAgo(health.lastOkAt, health.checkedAt)} · leitura a cada 2 minutos</p>
+      <p>Última leitura {formatAgo(health.lastOkAt, health.checkedAt)} · nova leitura a cada 2 min</p>
       {health.lastRunOk && health.lastError ? (
         // Leitura parcial: uma das fontes não respondeu; as linhas dela ficam sem leitura.
         <p className="inline-flex items-center gap-1.5">
