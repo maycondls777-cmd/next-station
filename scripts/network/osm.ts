@@ -54,6 +54,7 @@ export const KNOWN_LINES: readonly KnownLine[] = [
   { id: 12, name: "Safira", operatorId: "cptm", mode: "commuter_rail" },
   { id: 13, name: "Jade", operatorId: "cptm", mode: "commuter_rail" },
   { id: 15, name: "Prata", operatorId: "metro", mode: "monorail" },
+  { id: 17, name: "Ouro", operatorId: "metro", mode: "monorail" },
 ];
 
 /** Tipos de rota do OSM aceitos para cada modo (o VLT de Santos fica de fora). */

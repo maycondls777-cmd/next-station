@@ -21,8 +21,8 @@
 ## Fase 3: rede (base do Route)
 
 - [x] `stations` e `line_stations`, com importador do OpenStreetMap (`npm run import:stations`)
-- [x] Carga: 175 estações, 13 linhas (Wikidata, 10/12/2026; o OpenStreetMap não respondeu do ambiente de desenvolvimento)
-- [ ] Conferir a Linha 7 até o Brás e incluir a 17-Ouro
+- [x] Carga: 180 estações, 14 linhas, incluindo a 17-Ouro (Wikidata, 10/12/2026; o OpenStreetMap não respondeu do ambiente de desenvolvimento)
+- [ ] Confirmar com fonte oficial se a Linha 7 vai até o Brás (hoje termina na Luz)
 - [ ] `connections` e tempos entre estações
 - [ ] Baldeações e caminhadas entre estações
 

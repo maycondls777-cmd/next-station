@@ -142,9 +142,11 @@ No Wikidata, o traçado sai das "estações adjacentes" (P197) qualificadas
 pela linha, só entre estações em uso (P5817); se não formar um caminho
 simples, a linha é pulada com aviso. Nomes são limpos entre fontes
 ("Terminal Intermodal Pinheiros" → Pinheiros, "Estação da Luz" → Luz).
-Limites conhecidos da carga de 10/12/2026: a Linha 7 termina na Luz (a
-extensão ao Brás não está nas vizinhanças do Wikidata) e a 17-Ouro ficou de
-fora.
+Limite conhecido da carga de 10/12/2026: a Linha 7 termina na Luz. No
+Wikidata as pontas da linha são Jundiaí, Luz e Palmeiras-Barra Funda; o Brás
+aparece ligado à linha, mas sem vizinhança nem data, e não houve fonte
+oficial acessível para confirmar o trecho Luz–Brás. A 17-Ouro entrou com o
+trecho em operação desde 31/03/2026 (Congonhas–Morumbi, 7 estações).
 
 Linhas sem fonte de status (CPTM) entram em `lines` para o Route; o quadro
 do front mostra só as linhas que já tiveram alguma leitura.

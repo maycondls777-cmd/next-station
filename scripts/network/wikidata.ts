@@ -32,6 +32,7 @@ export const WIKIDATA_LINES: Readonly<Record<number, string>> = {
   12: "Q5245789",
   13: "Q6553067",
   15: "Q5430612",
+  17: "Q5430578",
 };
 
 /** P5817 = "em uso". */
