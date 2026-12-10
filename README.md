@@ -1,11 +1,11 @@
-# Next Station
+# NextSampa
 
 Produto da **NEXT MOOD BYTE**. Duas vertentes sobre o Metrô de São Paulo:
 
-- **Next Station Live**: situação das linhas em tempo real e o **histórico** de
+- **NextSampa Live**: situação das linhas em tempo real e o **histórico** de
   ocorrências: quanto tempo cada linha ficou em operação normal, linha do tempo
   das falhas, mapa de calor por dia e horário.
-- **Next Station Route**: origem e destino, melhor trajeto considerando a
+- **NextSampa Route**: origem e destino, melhor trajeto considerando a
   situação atual das linhas; se uma linha do trajeto estiver com problema,
   sugere um **Desvio**.
 

@@ -1,8 +1,8 @@
 {
-  "name": "next-station",
+  "name": "nextsampa",
   "version": "0.1.0",
   "private": true,
-  "description": "Next Station (NEXT MOOD BYTE): situação e histórico das linhas do Metrô de São Paulo, e rotas com desvio.",
+  "description": "NextSampa (NEXT MOOD BYTE): situação e histórico das linhas do Metrô de São Paulo, e rotas com desvio.",
   "type": "module",
   "engines": {
     "node": ">=22.18"
