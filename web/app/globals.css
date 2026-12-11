@@ -44,7 +44,7 @@
 
 /*
  * Painel claro (conteúdo das páginas), no estilo da referência: branco,
- * cartões azul-gelo, texto azul-marinho e destaque azul-petróleo. O topo,
+ * cartões azul-gelo, texto azul-marinho e destaque no azul da marca. O topo,
  * o mapa e o rodapé continuam no tema escuro (.theme-dark / :root).
  * Status e rampa ficam mais escuros para manter contraste sobre o claro.
  */
@@ -52,15 +52,16 @@
   color-scheme: light;
   --strong: #0f2552;
   --surface: #ffffff;
-  --surface-1: #e9f2f5;
-  --surface-2: #d9e8ee;
+  --surface-1: #eaf1fc;
+  --surface-2: #dae6f9;
   --ink: #1b3563;
   --ink-2: #5a6f8f;
-  --rule: #cfdee6;
+  --rule: #d0ddf2;
 
-  --brand: #2c7c89;
-  --brand-2: #2c7c89;
-  --brand-glow: rgb(44 124 137 / 0.35);
+  /* Azul da marca, um tom mais fechado para manter contraste sobre o branco. */
+  --brand: #1a5fe6;
+  --brand-2: #1a5fe6;
+  --brand-glow: rgb(26 95 230 / 0.35);
 
   --good: #13883d;
   --warning: #a86a00;
@@ -69,15 +70,15 @@
   --neutral: #5b6b88;
   --muted: #a9b9cc;
 
-  --seq-0: #e4eef3;
-  --seq-1: #bcd6e0;
-  --seq-2: #86b5c4;
-  --seq-3: #4d92a6;
-  --seq-4: #2c6f82;
-  --seq-5: #154a5c;
+  --seq-0: #e5eefc;
+  --seq-1: #bcd3f7;
+  --seq-2: #86b0f0;
+  --seq-3: #4a86e8;
+  --seq-4: #1f5fcf;
+  --seq-5: #123d8f;
 
-  --hatch: #c8d7e2;
-  --focus: #2c7c89;
+  --hatch: #c9d7ee;
+  --focus: #1a5fe6;
 }
 .theme-light,
 .theme-dark {
@@ -317,11 +318,11 @@ a.card:active {
   box-shadow: none;
 }
 .theme-light .ticket[data-selected="true"] {
-  background: #dcecf1;
+  background: #dde8fb;
   border-color: var(--brand);
 }
 .theme-light .ticket-perf {
-  border-top-color: rgb(44 124 137 / 0.35);
+  border-top-color: rgb(26 95 230 / 0.3);
 }
 
 /* Painel claro que sobe sobre a faixa do topo, com a curva grande. */
