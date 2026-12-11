@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ChevronRight, LocateFixed, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bus, ChevronRight, ExternalLink, LocateFixed, X } from "lucide-react";
 import Link from "next/link";
 import { OpenBadge, TransferRules } from "@/components/line-hours";
 import { StatusPill } from "@/components/status";
 import { transfersAt } from "@/lib/operating-hours";
+import { BUS_CHECKED, busTerminalsAt } from "@/lib/bus-terminals";
 import { isInterchange, neighbors, type LiveLine, type Network, type NetworkStation } from "@/lib/network";
 import { StationReports } from "@/components/ratings/station-reports";
 import type { PublicSupabase } from "@/lib/ratings";
@@ -34,6 +35,7 @@ export function StationCard({
 }) {
   const interchange = isInterchange(station);
   const transfers = transfersAt(station.id, station.lines);
+  const bus = busTerminalsAt(station.id);
 
   return (
     <article className="glass rounded-2xl" aria-labelledby={`st-${station.id}`}>
@@ -100,6 +102,30 @@ export function StationCard({
       {transfers.length > 0 && (
         <div className="border-t border-rule px-4 py-3">
           <TransferRules rules={transfers} />
+        </div>
+      )}
+
+      {bus.length > 0 && (
+        <div className="space-y-2 border-t border-rule px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink">
+            <Bus className="size-4 text-brand-2" aria-hidden="true" />
+            Integração com ônibus
+          </p>
+          <ul className="space-y-1.5 pl-6 text-sm text-ink">
+            {bus.map((b) => (
+              <li key={b.text}>{b.text}</li>
+            ))}
+          </ul>
+          {[...new Map(bus.map((b) => [b.source.url, b.source])).values()].map((src) => (
+            <p key={src.url} className="pl-6 text-xs text-ink-2">
+              Fonte:{" "}
+              <a href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline-offset-2 hover:text-ink hover:underline">
+                {src.label}
+                <ExternalLink className="size-3" aria-hidden="true" />
+              </a>{" "}
+              · conferido em {BUS_CHECKED.split("-").reverse().join("/")}
+            </p>
+          ))}
         </div>
       )}
 

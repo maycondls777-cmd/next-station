@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Bus, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { fold } from "@/lib/network";
@@ -11,19 +11,21 @@ export function StationIndex({
   colors,
   initialQuery,
 }: {
-  stations: { id: string; name: string; lines: number[] }[];
+  stations: { id: string; name: string; lines: number[]; bus?: boolean }[];
   colors: Record<number, string>;
   initialQuery: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
+  const [busOnly, setBusOnly] = useState(false);
   const filtered = useMemo(() => {
     const q = fold(query);
-    return q ? stations.filter((s) => fold(s.name).includes(q)) : stations;
-  }, [stations, query]);
+    return stations.filter((s) => (!q || fold(s.name).includes(q)) && (!busOnly || s.bus));
+  }, [stations, query, busOnly]);
 
   return (
     <div className="mt-4 space-y-4">
-      <div className="relative max-w-md">
+      <div className="flex flex-wrap items-center gap-3">
+      <div className="relative w-full max-w-md">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
         <input
           type="search"
@@ -33,6 +35,18 @@ export function StationIndex({
           aria-label="Filtrar estações pelo nome"
           className="h-11 w-full rounded-lg border border-rule bg-surface-1 pl-9 pr-3 text-sm outline-none focus:border-brand-2 focus:ring-2 focus:ring-brand/30"
         />
+      </div>
+      <button
+        type="button"
+        onClick={() => setBusOnly((v) => !v)}
+        aria-pressed={busOnly}
+        className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition ${
+          busOnly ? "border-brand bg-brand text-white" : "border-rule text-ink hover:border-rule-strong hover:bg-surface-1"
+        }`}
+      >
+        <Bus className="size-4" aria-hidden="true" />
+        Com terminal de ônibus
+      </button>
       </div>
       <p className="text-sm text-ink-2" aria-live="polite">
         {filtered.length} {filtered.length === 1 ? "estação" : "estações"}
@@ -47,7 +61,10 @@ export function StationIndex({
                 ))}
               </span>
               <span className="truncate">{s.name}</span>
-              {s.lines.length > 1 && <span className="ml-auto shrink-0 text-xs text-ink-2">integração</span>}
+              <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-ink-2">
+                {s.bus && <Bus className="size-3.5 text-brand" aria-label="Terminal de ônibus" />}
+                {s.lines.length > 1 && <span>integração</span>}
+              </span>
             </Link>
           </li>
         ))}

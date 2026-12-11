@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PageHero, Panel } from "@/components/page-shell";
 import { StationIndex } from "@/components/station-index";
 import { getNetwork } from "@/lib/data";
+import { BUS_TERMINALS } from "@/lib/bus-terminals";
 
 export const metadata: Metadata = {
   title: "Estações",
@@ -33,7 +34,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/estacoes">[
   const q = typeof params.q === "string" ? params.q.slice(0, 60) : "";
   const stations = Object.values(network.stations)
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
-    .map((s) => ({ id: s.id, name: s.name, lines: s.lines }));
+    .map((s) => ({ id: s.id, name: s.name, lines: s.lines, bus: s.id in BUS_TERMINALS }));
   const colors = Object.fromEntries(network.lines.map((l) => [l.id, l.color]));
   return <StationIndex stations={stations} colors={colors} initialQuery={q} />;
 }

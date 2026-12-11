@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { busTerminalsAt } from "@/lib/bus-terminals";
 import { getNetwork } from "@/lib/data";
 import { getStationConnections } from "@/lib/route-data";
 import { fail, ok, parseStationId, upstreamFailure } from "@/lib/http";
@@ -36,6 +37,8 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/v1/stations
         // Baldeação na própria estação quando mais de uma linha para aqui.
         interchange: s.lines.length > 1,
         connections: walks,
+        // Terminais de ônibus integrados, com a página oficial de cada um.
+        busTerminals: busTerminalsAt(s.id),
       },
       { cache: 3600 },
     );
