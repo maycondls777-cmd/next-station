@@ -71,6 +71,11 @@ function useIsSmallScreen() {
   );
 }
 
+/** Escreve o atributo só quando muda: evita recalcular o SVG à toa. */
+function put(el: Element, name: string, value: string) {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+}
+
 /** Tabela de comprimento acumulado de uma polilinha. */
 function measure(points: Point[]) {
   const acc = [0];
@@ -100,7 +105,16 @@ const ease = (u: number) => {
 const CARS = 3;
 const FADE_MS = 700;
 
-type Trip = { lineId: number; start: number; duration: number; reverse: boolean };
+type Trip = {
+  lineId: number;
+  start: number;
+  duration: number;
+  reverse: boolean;
+  /** Percurso já medido (calculado uma vez por viagem). */
+  src?: Point[];
+  pts?: Point[];
+  acc?: number[];
+};
 
 export function TrainLayer({ tracks }: { tracks: TrainTrack[] }) {
   const small = useIsSmallScreen();
@@ -149,12 +163,17 @@ export function TrainLayer({ tracks }: { tracks: TrainTrack[] }) {
     const draw = (g: SVGGElement, trip: Trip | null, now: number) => {
       const t = trip && tracksRef.current.find((x) => x.lineId === trip.lineId);
       if (!trip || !t || t.speed <= 0 || now - trip.start > trip.duration) {
-        g.setAttribute("visibility", "hidden");
+        put(g, "visibility", "hidden");
         return;
       }
       const raw = (now - trip.start) / trip.duration;
-      const pts = trip.reverse ? [...t.points].reverse() : t.points;
-      const acc = measure(pts);
+      if (!trip.pts || trip.src !== t.points) {
+        trip.src = t.points;
+        trip.pts = trip.reverse ? [...t.points].reverse() : t.points;
+        trip.acc = measure(trip.pts);
+      }
+      const pts = trip.pts;
+      const acc = trip.acc!;
       const total = acc[acc.length - 1];
       const { L, GAP } = dims.current;
       const trainLen = CARS * L + (CARS - 1) * GAP;
@@ -169,19 +188,56 @@ export function TrainLayer({ tracks }: { tracks: TrainTrack[] }) {
         const deg = (ang * 180) / Math.PI;
         // Mantém o desenho "de pé" quando o trem anda para a esquerda.
         const flip = Math.cos(ang) < 0 ? " scale(1 -1)" : "";
-        (cars[c] as SVGGElement).setAttribute(
-          "transform",
-          `translate(${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}) rotate(${deg.toFixed(1)})${flip}`,
-        );
+        // transform via CSS: o navegador move o carro sem refazer o layout do SVG.
+        const car = cars[c] as SVGGElement;
+        const tf = `translate(${((a.x + b.x) / 2).toFixed(1)}px, ${((a.y + b.y) / 2).toFixed(1)}px) rotate(${deg.toFixed(1)}deg)${flip ? " scale(1, -1)" : ""}`;
+        if (car.dataset.tf !== tf) {
+          car.dataset.tf = tf;
+          car.style.transform = tf;
+        }
       }
       const elapsed = now - trip.start;
       const fade = Math.min(1, elapsed / FADE_MS, (trip.duration - elapsed) / FADE_MS);
-      g.setAttribute("opacity", Math.max(0, fade).toFixed(2));
-      g.setAttribute("visibility", "visible");
-      g.style.setProperty("--train", t.color);
+      put(g, "opacity", Math.max(0, fade).toFixed(2));
+      put(g, "visibility", "visible");
+      if (g.dataset.train !== t.color) {
+        g.dataset.train = t.color;
+        g.style.setProperty("--train", t.color);
+      }
     };
 
-    const tick = (now: number) => {
+    // Só anima com o mapa na tela e a aba visível; o tempo parado não conta,
+    // então o trem continua de onde estava. 30 quadros/s bastam para o trem.
+    let onScreen = true;
+    let paused = 0; // ms acumulados fora da tela
+    let stoppedAt: number | null = null;
+    let last = -Infinity;
+    const svg = groupRef.current?.ownerSVGElement;
+    const io =
+      svg && "IntersectionObserver" in window
+        ? new IntersectionObserver(([e]) => {
+            onScreen = e.isIntersecting;
+            if (onScreen && !frame) frame = requestAnimationFrame(tick);
+          })
+        : null;
+    if (svg) io?.observe(svg);
+
+    const tick = (raw: number) => {
+      frame = 0;
+      if (!onScreen || document.visibilityState !== "visible") {
+        stoppedAt ??= raw;
+        return; // retoma pelo IntersectionObserver ou pelo visibilitychange
+      }
+      if (stoppedAt !== null) {
+        paused += raw - stoppedAt;
+        stoppedAt = null;
+      }
+      if (raw - last < 32) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      last = raw;
+      const now = raw - paused;
       if (t0 === null) {
         t0 = now;
         for (let k = 0; k < TRAINS; k++) due[k] = now + k * STAGGER_MS;
@@ -196,8 +252,16 @@ export function TrainLayer({ tracks }: { tracks: TrainTrack[] }) {
       if (root) for (let k = 0; k < TRAINS; k++) draw(root.children[k] as SVGGElement, trips[k], now);
       frame = requestAnimationFrame(tick);
     };
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && !frame) frame = requestAnimationFrame(tick);
+    };
+    document.addEventListener("visibilitychange", onVisible);
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 
   return (

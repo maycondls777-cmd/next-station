@@ -1,30 +1,39 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 /**
  * Recarrega os dados do servidor a cada `every` segundos enquanto a aba está
  * visível. O selo "Ao vivo" indica isso; a idade do dado vem do coletor.
+ * Um único temporizador (sem re-renderizar a cada segundo); com a aba em
+ * segundo plano ele para, e ao voltar atualiza se o dado já venceu.
  */
 export function LiveRefresh({ every = 60 }: { every?: number }) {
   const router = useRouter();
-  const [ago, setAgo] = useState(0);
 
   useEffect(() => {
-    const tick = setInterval(() => {
+    const ms = every * 1000;
+    let last = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const refresh = () => {
+      last = Date.now();
+      router.refresh();
+      schedule();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
       if (document.visibilityState !== "visible") return;
-      setAgo((s) => s + 1);
-    }, 1000);
-    return () => clearInterval(tick);
-  }, []);
-
-  useEffect(() => {
-    if (ago < every) return;
-    router.refresh();
-    const reset = setTimeout(() => setAgo(0), 0);
-    return () => clearTimeout(reset);
-  }, [ago, every, router]);
+      timer = setTimeout(refresh, Math.max(0, last + ms - Date.now()));
+    };
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [every, router]);
 
   return (
     <span
