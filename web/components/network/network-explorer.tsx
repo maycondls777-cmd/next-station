@@ -9,6 +9,7 @@ import { LineList } from "./line-list";
 import { NetworkMap, type MapHandle } from "./network-map";
 import { Chip, NetworkSearch } from "./network-search";
 import { StationCard } from "./station-card";
+import type { PublicSupabase } from "@/lib/ratings";
 
 /**
  * Explorador da rede metropolitana.
@@ -21,6 +22,7 @@ export function NetworkExplorer({
   variant = "full",
   initialStation = null,
   mapClassName = "h-[440px]",
+  supabase,
 }: {
   network: Network;
   live: Record<number, LiveLine>;
@@ -29,6 +31,8 @@ export function NetworkExplorer({
   initialStation?: string | null;
   /** Altura do mapa no modo compacto. */
   mapClassName?: string;
+  /** Para os relatos de passageiros no cartão da estação (página completa). */
+  supabase?: PublicSupabase;
 }) {
   const compact = variant === "compact";
   const [mode, setMode] = useState<MapMode>("schematic");
@@ -178,6 +182,7 @@ export function NetworkExplorer({
               onCenter={() => mapRef.current?.focusStation(selected.id)}
               onClose={() => select(null)}
               actions={endpoints}
+              supabase={supabase}
             />
           ) : (
             <div className="rounded-xl border border-dashed border-rule px-4 py-5 text-sm text-ink-2">

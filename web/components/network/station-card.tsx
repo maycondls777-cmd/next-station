@@ -6,6 +6,8 @@ import { OpenBadge, TransferRules } from "@/components/line-hours";
 import { StatusPill } from "@/components/status";
 import { transfersAt } from "@/lib/operating-hours";
 import { isInterchange, neighbors, type LiveLine, type Network, type NetworkStation } from "@/lib/network";
+import { StationReports } from "@/components/ratings/station-reports";
+import type { PublicSupabase } from "@/lib/ratings";
 import { NearbyButton } from "./nearby-dialog";
 import { Chip } from "./network-search";
 
@@ -17,6 +19,7 @@ export function StationCard({
   onCenter,
   onClose,
   actions,
+  supabase,
 }: {
   station: NetworkStation;
   network: Network;
@@ -27,6 +30,7 @@ export function StationCard({
   onClose: () => void;
   /** Botões extras (origem/destino do planejador). */
   actions?: React.ReactNode;
+  supabase?: PublicSupabase;
 }) {
   const interchange = isInterchange(station);
   const transfers = transfersAt(station.id, station.lines);
@@ -100,6 +104,12 @@ export function StationCard({
       )}
 
       {actions && <div className="border-t border-rule px-4 py-3">{actions}</div>}
+
+      {supabase && (
+        <div className="border-t border-rule px-4 py-3">
+          <StationReports key={station.id} supabase={supabase} stationId={station.id} />
+        </div>
+      )}
 
       <footer className="flex flex-wrap gap-2 border-t border-rule px-4 py-3">
         <button

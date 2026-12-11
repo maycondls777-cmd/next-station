@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { NetworkExplorer } from "@/components/network/network-explorer";
 import { getCurrentLines, getNetwork } from "@/lib/data";
 import { liveByLine } from "@/lib/network-live";
+import { publicSupabase } from "@/lib/supabase";
 
 export const metadata: Metadata = {
   title: "Mapa da rede",
@@ -23,7 +24,7 @@ export default function NetworkPage({ searchParams }: PageProps<"/rede">) {
 async function Network({ searchParams }: { searchParams: PageProps<"/rede">["searchParams"] }) {
   const [network, lines, params] = await Promise.all([getNetwork(), getCurrentLines(), searchParams]);
   const estacao = typeof params.estacao === "string" ? params.estacao : null;
-  return <NetworkExplorer network={network} live={liveByLine(lines)} initialStation={estacao} />;
+  return <NetworkExplorer network={network} live={liveByLine(lines)} initialStation={estacao} supabase={publicSupabase()} />;
 }
 
 function NetworkSkeleton() {

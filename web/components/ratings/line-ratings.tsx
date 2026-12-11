@@ -9,6 +9,7 @@ import {
   RATING_COOLDOWN_MIN,
   RATING_MIN_SAMPLE,
   RATING_WINDOW_MIN,
+  clientId,
   dominant,
   submitRating,
   type RatingSummary,
@@ -26,18 +27,6 @@ type SendState =
   | { kind: "sending" }
   | { kind: "sent" }
   | { kind: "error"; message: string };
-
-const CLIENT_KEY = "nextsampa-client";
-
-/** Identificador aleatório do aparelho, só para limitar avaliações repetidas. */
-function clientId(): string {
-  let id = localStorage.getItem(CLIENT_KEY);
-  if (!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)) {
-    id = crypto.randomUUID();
-    localStorage.setItem(CLIENT_KEY, id);
-  }
-  return id;
-}
 
 function errorMessage(reason: string, retryAfter?: number) {
   switch (reason) {
