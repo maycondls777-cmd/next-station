@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/ocorrencias", label: "Ocorrências" },
   { href: "/estacoes", label: "Estações" },
   { href: "/rotas", label: "Rotas" },
+  { href: "/tarifas", label: "Tarifas" },
 ];
 
 function isActive(pathname: string, href: string) {

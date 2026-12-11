@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AlertsCard } from "@/components/home/alerts-card";
+import { FareCard } from "@/components/home/fare-card";
 import { HomeHero } from "@/components/home/hero";
 import { PageHero, Panel } from "@/components/page-shell";
 import { networkHeadline } from "@/components/home/network-headline";
@@ -116,6 +117,7 @@ async function Top() {
           <RoutePlanner network={network} />
           <SavedRoutesCard network={network} />
           <AlertsCard lines={lines} />
+          <FareCard />
         </div>
       </div>
     </PlannerProvider>
