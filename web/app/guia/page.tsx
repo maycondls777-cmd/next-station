@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Bike, Dog, HandHeart, Info, PackageSearch, ParkingSquare, Scooter, UsersRound, type LucideIcon } from "lucide-react";
 import { PageHero, Panel } from "@/components/page-shell";
+import { MetroPathToc } from "@/components/ui/metro-path-toc";
 import { NotchedCard } from "@/components/ui/notched-card";
 import { LineBadge } from "@/components/status";
 import { getNetwork } from "@/lib/data";
@@ -68,7 +69,11 @@ export default async function GuidePage() {
         </nav>
       </PageHero>
       <Panel width="max-w-6xl">
-        <div className="space-y-14">
+        <div className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-10">
+          <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+            <MetroPathToc items={GUIDE.map((s) => ({ id: s.id, label: s.title }))} title="Neste guia" />
+          </aside>
+          <div className="space-y-14">
           {GUIDE.map((section) => {
             const Icon = ICONS[section.id] ?? Info;
             return (
@@ -136,6 +141,7 @@ export default async function GuidePage() {
             Resumo feito pelo Nextsampa a partir das páginas oficiais, conferidas em {checked}. As regras podem mudar: na dúvida, vale o
             aviso da estação e o canal da operadora. O Nextsampa não tem vínculo com o Metrô, a Motiva, a CPTM ou outras operadoras.
           </p>
+          </div>
         </div>
       </Panel>
     </>
