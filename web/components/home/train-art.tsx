@@ -2,6 +2,8 @@
  * Ilustração do topo da página inicial: um trem genérico chegando à
  * plataforma, à noite. Desenho próprio, sem a marca de nenhuma operadora.
  * Decorativa (aria-hidden); não representa nenhum trem real nem posição.
+ * Animação leve só em telas largas (classes ta-* em globals.css), parada
+ * para quem pede menos movimento.
  */
 export function TrainArt({ className = "" }: { className?: string }) {
   return (
@@ -44,6 +46,13 @@ export function TrainArt({ className = "" }: { className?: string }) {
           <stop offset="0.35" stopColor="#ffe3a3" stopOpacity="0.9" />
           <stop offset="1" stopColor="#ffb347" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="ta-mark-blue" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#1550e8" />
+          <stop offset="1" stopColor="#2f7bff" />
+        </linearGradient>
+        <clipPath id="ta-track">
+          <path d="M288 460 L313 300 L327 300 L352 460 Z" />
+        </clipPath>
         <filter id="ta-blur" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="6" />
         </filter>
@@ -67,7 +76,7 @@ export function TrainArt({ className = "" }: { className?: string }) {
           const y = 20 + t * 70;
           const w = 210 - t * 140;
           return (
-            <g key={i} opacity={0.9 - t * 0.5}>
+            <g key={i} opacity={0.9 - t * 0.5} className="ta-ceiling" style={{ animationDelay: `${(4 - i) * 0.18}s` }}>
               <rect x={70 + t * 150} y={y} width={w * 0.55} height={4 - t * 2} rx="2" fill="#cfe0ff" />
               <rect x={570 - t * 150 - w * 0.55} y={y} width={w * 0.55} height={4 - t * 2} rx="2" fill="#cfe0ff" />
             </g>
@@ -86,7 +95,7 @@ export function TrainArt({ className = "" }: { className?: string }) {
           const h = 150 - t * 70;
           const y = 120 + t * 40;
           return (
-            <g key={i} opacity={0.55 - t * 0.3}>
+            <g key={i} opacity={0.55 - t * 0.3} className="ta-panel" style={{ animationDelay: `${(3 - i) * 0.35}s` }}>
               <rect x={x} y={y} width={16 - t * 8} height={h} rx="3" fill="#6f9bff" />
               <rect x={610 - x - (16 - t * 8)} y={y} width={16 - t * 8} height={h} rx="3" fill="#6f9bff" />
             </g>
@@ -95,12 +104,19 @@ export function TrainArt({ className = "" }: { className?: string }) {
         {/* Trilhos */}
         <path d="M286 460 L312 300 L316 300 L298 460 Z" fill="#8fa3c8" opacity="0.35" />
         <path d="M354 460 L328 300 L324 300 L342 460 Z" fill="#8fa3c8" opacity="0.35" />
+        {/* Dormentes correndo sob o trem */}
+        <g clipPath="url(#ta-track)" opacity="0.5">
+          <path className="ta-sleepers" d="M320 300 L320 470" stroke="#8fa3c8" strokeWidth="80" strokeDasharray="4 16" />
+        </g>
         {/* Fachos dos faróis */}
-        <path d="M214 320 L258 320 L330 460 L60 460 Z" fill="#ffe2a0" opacity="0.08" />
-        <path d="M382 320 L426 320 L580 460 L310 460 Z" fill="#ffe2a0" opacity="0.08" />
+        <g className="ta-beam">
+          <path d="M214 320 L258 320 L330 460 L60 460 Z" fill="#ffe2a0" opacity="0.08" />
+          <path d="M382 320 L426 320 L580 460 L310 460 Z" fill="#ffe2a0" opacity="0.08" />
+        </g>
         {/* Sombra sob o trem */}
         <ellipse cx="320" cy="390" rx="150" ry="14" fill="#000" opacity="0.45" filter="url(#ta-blur)" />
 
+        <g className="ta-train">
         {/* Frente */}
         <path
           d="M196 132 Q200 86 252 78 L388 78 Q440 86 444 132 L452 352 Q452 372 432 374 L208 374 Q188 372 188 352 Z"
@@ -145,12 +161,24 @@ export function TrainArt({ className = "" }: { className?: string }) {
         {/* Faixa azul e emblema */}
         <path d="M188 268 L452 268 L452 284 L188 284 Z" fill="#1f6bff" />
         <path d="M188 284 L452 284 L452 290 L188 290 Z" fill="#0f3fb3" />
-        <rect x="302" y="250" width="40" height="40" rx="8" fill="#0b1531" stroke="#6aa5ff" strokeWidth="1.5" />
-        <path d="M312 280 L312 260 L332 280 L332 260" fill="none" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        {/* Logo oficial do Nextsampa (a mesma de components/brand.tsx) */}
+        <rect x="286" y="244" width="68" height="52" rx="12" fill="#050b1c" stroke="#6aa5ff" strokeWidth="1.5" />
+        <svg x="293" y="252" width="54" height="38" viewBox="0 0 120 84">
+          <path d="M79 58 L98 4 H115 L96 58 Z" fill="url(#ta-mark-blue)" />
+          <path d="M26 96 L50 36 L84 78" fill="none" stroke="url(#ta-mark-blue)" strokeWidth="15" strokeLinejoin="round" />
+          <path d="M3 96 L36 14 Q40 5 49 11 L92 56" fill="none" stroke="#050b1c" strokeWidth="25" strokeLinejoin="round" />
+          <path d="M3 96 L36 14 Q40 5 49 11 L92 56" fill="none" stroke="#fff" strokeWidth="17" strokeLinejoin="round" />
+          <circle cx="92" cy="56" r="13.5" fill="#050b1c" />
+          <circle cx="92" cy="56" r="11" fill="#fff" />
+          <circle className="ta-node" cx="92" cy="56" r="7.5" fill="none" stroke="#1f6bff" strokeWidth="3" />
+          <circle cx="92" cy="56" r="4.3" fill="#050b1c" />
+        </svg>
 
         {/* Faróis */}
-        <ellipse cx="236" cy="318" rx="40" ry="24" fill="url(#ta-lamp)" filter="url(#ta-blur)" />
-        <ellipse cx="404" cy="318" rx="40" ry="24" fill="url(#ta-lamp)" filter="url(#ta-blur)" />
+        <g className="ta-lamp">
+          <ellipse cx="236" cy="318" rx="40" ry="24" fill="url(#ta-lamp)" filter="url(#ta-blur)" />
+          <ellipse cx="404" cy="318" rx="40" ry="24" fill="url(#ta-lamp)" filter="url(#ta-blur)" />
+        </g>
         <rect x="214" y="308" width="44" height="18" rx="9" fill="#fff6dc" />
         <rect x="382" y="308" width="44" height="18" rx="9" fill="#fff6dc" />
         <rect x="222" y="312" width="28" height="10" rx="5" fill="#ffffff" />
@@ -165,6 +193,7 @@ export function TrainArt({ className = "" }: { className?: string }) {
         {[0, 1, 2, 3].map((i) => (
           <rect key={i} x={378 + i * 12} y="356" width="7" height="14" rx="2" fill="#0b1226" />
         ))}
+        </g>
         {/* Reflexo dos faróis no piso */}
         <ellipse cx="236" cy="420" rx="60" ry="10" fill="#ffd27a" opacity="0.18" filter="url(#ta-blur)" />
         <ellipse cx="404" cy="420" rx="60" ry="10" fill="#ffd27a" opacity="0.18" filter="url(#ta-blur)" />

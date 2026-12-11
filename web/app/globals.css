@@ -419,3 +419,50 @@ a.card:active {
   background: #1a5fe6;
   background-clip: padding-box;
 }
+
+/* Animação da ilustração do trem (página inicial). Só em telas largas, onde
+   ela aparece, e só para quem não pediu menos movimento. */
+@media (min-width: 1536px) and (prefers-reduced-motion: no-preference) {
+  .ta-train {
+    transform-box: view-box;
+    transform-origin: 320px 380px;
+    animation: ta-arrive 6s ease-in-out infinite alternate;
+  }
+  .ta-lamp {
+    animation: ta-glow 2.6s ease-in-out infinite;
+  }
+  .ta-beam {
+    animation: ta-glow 2.6s ease-in-out infinite;
+  }
+  .ta-sleepers {
+    animation: ta-run 0.7s linear infinite;
+  }
+  .ta-ceiling,
+  .ta-panel {
+    animation: ta-blink 2.8s ease-in-out infinite;
+  }
+  .ta-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ta-pulse 2s ease-in-out infinite;
+  }
+}
+@keyframes ta-arrive {
+  from { transform: translateY(2px) scale(0.975); }
+  to { transform: translateY(-2px) scale(1); }
+}
+@keyframes ta-glow {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+@keyframes ta-run {
+  to { stroke-dashoffset: -20; }
+}
+@keyframes ta-blink {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.6); }
+}
+@keyframes ta-pulse {
+  0%, 100% { transform: scale(1); stroke: #1f6bff; }
+  50% { transform: scale(1.18); stroke: #6aa5ff; }
+}
