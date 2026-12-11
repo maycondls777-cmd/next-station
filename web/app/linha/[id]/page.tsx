@@ -202,7 +202,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
 
           <Section title="Falhas por dia e horário" text={`Últimos ${HEATMAP_DAYS} dias, horário de São Paulo.`}>
             <div className="card p-4">
-              <Heatmap cells={heatmap} days={HEATMAP_DAYS} />
+              <Heatmap cells={heatmap} days={HEATMAP_DAYS} since={since} />
             </div>
           </Section>
         </div>

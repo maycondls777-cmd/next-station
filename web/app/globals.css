@@ -38,6 +38,14 @@
 
   --hatch: #1d2d58;
 
+  /* mapa de calor de falhas: verde = sem falha; âmbar a vermelho = mais falha */
+  --fail-0: #1d5c45;
+  --fail-1: #6b6a2c;
+  --fail-2: #b07a16;
+  --fail-3: #e0821f;
+  --fail-4: #f0553a;
+  --fail-5: #ff3b4a;
+
   --focus: #6aa5ff;
 }
 
@@ -82,6 +90,14 @@
   --seq-5: #123d8f;
 
   --hatch: #d3dbe7;
+
+  --fail-0: #c9ecd5;
+  --fail-1: #f6e7a6;
+  --fail-2: #f7c868;
+  --fail-3: #f2953f;
+  --fail-4: #e05a35;
+  --fail-5: #b3262c;
+
   --focus: #1a5fe6;
 }
 .theme-light,
