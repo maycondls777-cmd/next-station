@@ -42,6 +42,7 @@ function inkFor(hex: string): string {
 const BADGE_SIZE = {
   sm: "size-6 rounded text-xs",
   md: "size-9 rounded-md text-base",
+  hero: "size-9 rounded-lg text-base sm:size-10 sm:text-[17px] shadow-[0_6px_16px_-8px_rgb(0_0_0/0.8)]",
   lg: "size-14 rounded-xl text-2xl",
 };
 

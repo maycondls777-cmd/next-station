@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Pular para o conteúdo
         </a>
         <header className="sticky top-0 z-40 border-b border-rule bg-surface/92 backdrop-blur-xl backdrop-saturate-150">
-          <div className="relative mx-auto flex h-14 max-w-[1440px] items-center gap-4 px-4">
+          <div className="relative mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4">
             <Link href="/" aria-label="NextSampa, início" className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-focus">
               <Wordmark />
               <span className="hidden border-l border-rule pl-3 text-xs leading-tight text-ink-2 xl:block">

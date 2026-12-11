@@ -31,12 +31,12 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <RatingsProvider supabase={publicSupabase()}>
-      <PageHero>
+      <PageHero width="max-w-[1600px]">
         <Suspense fallback={<HeroSkeleton />}>
           <HeroData />
         </Suspense>
       </PageHero>
-      <Panel>
+      <Panel width="max-w-[1600px]">
       <div className="space-y-16 sm:space-y-20">
         <Suspense fallback={<TopSkeleton />}>
           <Top />

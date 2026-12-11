@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { brl } from "@/lib/fares";
-import { ArrowDownUp, Bookmark, BookmarkCheck, Footprints, Loader2, Route, Search, TriangleAlert } from "lucide-react";
+import { ArrowDownUp, ArrowLeftRight, Bookmark, BookmarkCheck, Footprints, Loader2, Route, Search, ShieldCheck, TriangleAlert, Zap } from "lucide-react";
 import type { Network } from "@/lib/network";
 import type { RouteSearchOption } from "@/lib/route-search";
 import { ROUTE_PREFERENCES, type RoutePreference } from "@/lib/routing";
@@ -13,6 +13,12 @@ import { useSavedRoutes } from "./saved-routes";
 import { RouteSteps } from "./route-steps";
 import { StationPicker } from "./station-picker";
 import { RouteStrip, transfersLabel } from "./route-ticket";
+
+const PREF_ICON: Record<RoutePreference, typeof Zap> = {
+  fastest: Zap,
+  fewer_transfers: ArrowLeftRight,
+  avoid_issues: ShieldCheck,
+};
 
 const SHORT_PREF: Record<RoutePreference, string> = {
   fastest: "Mais rápida",
@@ -58,7 +64,7 @@ export function RoutePlanner({ network }: { network: Network }) {
             {(Object.keys(ROUTE_PREFERENCES) as RoutePreference[]).map((k) => (
               <label
                 key={k}
-                className={`flex min-h-9 cursor-pointer items-center justify-center rounded-full px-2 text-center text-[11px] font-semibold leading-tight transition has-focus-visible:ring-2 has-focus-visible:ring-focus ${
+                className={`flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 text-center text-[11px] font-semibold leading-tight transition has-focus-visible:ring-2 has-focus-visible:ring-focus ${
                   p.preference === k ? "bg-brand text-white shadow-sm" : "text-ink-2 hover:text-ink"
                 }`}
               >
@@ -70,6 +76,10 @@ export function RoutePlanner({ network }: { network: Network }) {
                   onChange={() => p.setPreference(k)}
                   className="sr-only"
                 />
+                {(() => {
+                  const I = PREF_ICON[k];
+                  return <I className="hidden size-3.5 shrink-0 sm:block" aria-hidden="true" />;
+                })()}
                 {SHORT_PREF[k]}
               </label>
             ))}

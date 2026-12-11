@@ -45,12 +45,21 @@ export function SavedRoutesCard({ network, lines = [] }: { network: Network; lin
 
   return (
     <section className="card p-4" aria-labelledby="salvas-titulo">
-      <h2 id="salvas-titulo" className="flex items-center gap-2 text-base font-semibold text-strong">
-        <Star className="size-5 text-brand-2" aria-hidden="true" />
-        Rotas salvas
-      </h2>
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-2">
+          <Star className="size-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="salvas-titulo" className="text-base font-semibold text-strong">
+            Rotas salvas
+          </h2>
+          <p className="text-xs text-ink-2">
+            {valid.length === 0 ? "Seus trajetos favoritos, também offline." : `${valid.length} ${valid.length === 1 ? "trajeto salvo" : "trajetos salvos"} neste aparelho.`}
+          </p>
+        </div>
+      </div>
       {valid.length === 0 ? (
-        <p className="mt-2 text-sm text-ink-2">Busque uma rota e toque em “Salvar”. Fica guardada só neste aparelho e dá para consultar o trajeto mesmo sem internet.</p>
+        <p className="mt-3 border-t border-rule pt-3 text-xs text-ink-2">Busque uma rota e toque em “Salvar”. Fica guardada só neste aparelho e dá para consultar o trajeto mesmo sem internet.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {valid.map((r) => (

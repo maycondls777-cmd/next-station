@@ -374,3 +374,48 @@ a.card:active {
 @media (min-width: 1024px) {
   .panel { border-radius: 3rem 3rem 0 0; }
 }
+
+/* Barras de rolagem na identidade do Nextsampa: trilho azul-marinho, barra
+   azul da marca. Chrome, Edge e Safari usam ::-webkit-scrollbar (o Chrome
+   ignora esses estilos se houver scrollbar-color, por isso ela fica só para o Firefox). Nos painéis claros a barra fica sobre o cinza-claro. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: #2f5fd0 #060d22;
+  }
+  .theme-light {
+    scrollbar-color: #9fb4d8 transparent;
+  }
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: #060d22;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid #060d22;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4d8dff, #1a5fe6);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #6aa5ff, #1f6bff);
+}
+::-webkit-scrollbar-corner {
+  background: #060d22;
+}
+.theme-light ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.theme-light ::-webkit-scrollbar-thumb {
+  border-color: transparent;
+  background: #b9c8e2;
+  background-clip: padding-box;
+}
+.theme-light ::-webkit-scrollbar-thumb:hover {
+  background: #1a5fe6;
+  background-clip: padding-box;
+}

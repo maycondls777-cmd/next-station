@@ -8,6 +8,7 @@ import { usePlanner } from "@/components/planner/planner-context";
 import { LineList } from "./line-list";
 import { NetworkMap, type MapHandle } from "./network-map";
 import { Chip, NetworkSearch } from "./network-search";
+import { NetworkSummary } from "./network-summary";
 import { StationCard } from "./station-card";
 import type { PublicSupabase } from "@/lib/ratings";
 
@@ -90,6 +91,7 @@ export function NetworkExplorer({
   const map = (
     <div className="relative h-full">
       <ModeToggle mode={mode} onChange={setMode} />
+      {compact && <NetworkSummary live={live} total={network.lines.length} />}
       <NetworkMap
       network={network}
       layout={layout}
