@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { FareCalculator } from "@/components/fares/fare-calculator";
 import { PageHero, Panel } from "@/components/page-shell";
-import { FARE, FARE_SOURCES, FARE_TABLE, FARES_CHECKED, brl } from "@/lib/fares";
+import { FARE, FARE_SOURCES, FARE_TABLE, FARES_CHECKED, PURCHASE_CHANNELS, brl } from "@/lib/fares";
 
 export const metadata: Metadata = {
   title: "Tarifas e calculadora",
@@ -26,6 +26,36 @@ export default function FaresPage() {
       <Panel width="max-w-6xl">
         <div className="space-y-14">
           <FareCalculator />
+
+          <section id="comprar" aria-labelledby="comprar-titulo" className="scroll-mt-24 space-y-5">
+            <div>
+              <h2 id="comprar-titulo" className="text-3xl font-semibold tracking-[-0.03em] text-strong">
+                Onde comprar e recarregar
+              </h2>
+              <p className="mt-1 text-sm text-ink-2">Canais indicados pelo Metrô. Os links levam aos sites oficiais.</p>
+            </div>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {PURCHASE_CHANNELS.map((c) => (
+                <li key={c.id} className="card flex flex-col gap-3 p-5">
+                  <h3 className="text-base font-semibold text-strong">{c.title}</h3>
+                  <p className="text-sm leading-relaxed text-ink">{c.detail}</p>
+                  <a
+                    href={c.link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
+                  >
+                    {c.link.label}
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-ink-2">
+              Fonte: {FARE_SOURCES.metro.label} e página do Cartão Fidelidade (Metrô) · conferido em {checked}. O Nextsampa não vende
+              bilhetes nem recebe pela indicação.
+            </p>
+          </section>
 
           <section id="integracao" aria-labelledby="integracao-titulo" className="scroll-mt-24 space-y-5">
             <div>

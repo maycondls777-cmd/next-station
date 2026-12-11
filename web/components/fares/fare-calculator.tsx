@@ -1,8 +1,8 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { ArrowUpRight, Minus, Plus } from "lucide-react";
 import { useId, useState } from "react";
-import { brl, compareFares, type FareInput } from "@/lib/fares";
+import { brl, channelFor, compareFares, type FareInput } from "@/lib/fares";
 
 /** Calculadora de gasto mensal: compara os bilhetes para o uso informado. */
 export function FareCalculator() {
@@ -18,6 +18,7 @@ export function FareCalculator() {
   const best = fitting[0];
   const worst = Math.max(...fitting.map((o) => o.monthCents));
   const total = input.tripsPerDay * input.daysPerMonth;
+  const where = best ? channelFor(best.id) : undefined;
 
   return (
     <section className="card overflow-hidden" aria-labelledby="calc-titulo">
@@ -86,6 +87,22 @@ export function FareCalculator() {
                 {brl(Math.round(best.monthCents / total))} por viagem
                 {worst > best.monthCents && <> · economia de {brl(worst - best.monthCents)} sobre a opção mais cara</>}
               </p>
+              {where && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a
+                    href={where.link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-2"
+                  >
+                    {where.link.label}
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </a>
+                  <a href="#comprar" className="inline-flex h-10 items-center rounded-full border border-rule px-4 text-sm font-medium text-ink hover:border-rule-strong hover:bg-surface-1">
+                    Onde comprar e recarregar
+                  </a>
+                </div>
+              )}
             </div>
           )}
 

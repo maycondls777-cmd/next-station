@@ -242,9 +242,22 @@ function FareNote({ fare }: { fare: NonNullable<RouteSearchOption["fare"]> }) {
           {n}
         </p>
       ))}
-      <Link href="/tarifas" className="mt-1.5 inline-block font-medium text-brand hover:underline">
-        Calcular o gasto do mês
-      </Link>
+      <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+        <a
+          href="https://www.boradetop.com.br/compra-qr-code"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-brand hover:underline"
+        >
+          Comprar bilhete QR Code
+        </a>
+        <Link href="/tarifas#comprar" className="font-medium text-brand hover:underline">
+          Onde recarregar
+        </Link>
+        <Link href="/tarifas" className="font-medium text-brand hover:underline">
+          Calcular o gasto do mês
+        </Link>
+      </p>
     </div>
   );
 }

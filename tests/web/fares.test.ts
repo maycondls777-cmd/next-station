@@ -37,3 +37,22 @@ describe("tarifas", () => {
     expect(opts[opts.length - 1].fits).toBe(false);
   });
 });
+
+import { PURCHASE_CHANNELS, channelFor } from "../../web/lib/fares.ts";
+
+describe("onde comprar", () => {
+  it("links oficiais em https", () => {
+    const hosts = new Set(["www.boradetop.com.br", "bilheteunico.sptrans.com.br", "www.metro.sp.gov.br", "estudante.sptrans.com.br"]);
+    for (const c of PURCHASE_CHANNELS) {
+      const u = new URL(c.link.url);
+      expect(u.protocol).toBe("https:");
+      expect(hosts.has(u.host)).toBe(true);
+    }
+  });
+  it("cada opção da calculadora aponta para um canal", () => {
+    expect(channelFor("unitario")?.id).toBe("qr");
+    expect(channelFor("fidelidade")?.id).toBe("fidelidade");
+    expect(channelFor("mensal-integrado")?.id).toBe("bilhete-unico");
+    expect(channelFor("escolar")?.id).toBe("estudante");
+  });
+});

@@ -229,3 +229,65 @@ export function compareFares(raw: FareInput): FareOption[] {
 
   return opts.sort((a, b) => Number(b.fits) - Number(a.fits) || a.monthCents - b.monthCents);
 }
+
+// ---------------------------------------------------------------------------
+// Onde comprar e recarregar: só os canais que a página "Bilhetes e cartões"
+// e a do Cartão Fidelidade do Metrô indicam, com os links que elas usam.
+// ---------------------------------------------------------------------------
+
+export type PurchaseChannel = {
+  id: "qr" | "bilhete-unico" | "fidelidade" | "top" | "estudante";
+  title: string;
+  detail: string;
+  link: { label: string; url: string };
+};
+
+export const PURCHASE_CHANNELS: PurchaseChannel[] = [
+  {
+    id: "qr",
+    title: "Bilhete QR Code (unitário)",
+    detail:
+      "Vale uma viagem no Metrô e na CPTM. À venda no aplicativo TOP (Android e iOS), por WhatsApp, no Google Wallet, nas máquinas de autoatendimento e bilheterias das estações e em comércios credenciados. O desconto do Madrugador é só para o Bilhete Único Comum e o Vale-Transporte.",
+    link: { label: "Comprar QR Code no TOP", url: "https://www.boradetop.com.br/compra-qr-code" },
+  },
+  {
+    id: "bilhete-unico",
+    title: "Bilhete Único (SPTrans)",
+    detail: "Comum, Vale-Transporte, Mensal e 24 horas; é o cartão da integração com os ônibus municipais e do Madrugador.",
+    link: { label: "Bilhete Único no site da SPTrans", url: "https://bilheteunico.sptrans.com.br/comum/" },
+  },
+  {
+    id: "fidelidade",
+    title: "Cartão Fidelidade (M8, M20, M50)",
+    detail:
+      "Compra no Posto Fidelidade da estação Sé ou no Posto Central da SPTrans (Rua Boa Vista, 274), com documento com foto: R$ 2,00 mais a recarga inicial. Recarga nas bilheterias do Metrô e nas cabines de recarga do Bilhete Único das estações.",
+    link: { label: "Cartão Fidelidade no site do Metrô", url: "https://www.metro.sp.gov.br/sua-viagem/bilhetes-cartoes/cartao-fidelidade/" },
+  },
+  {
+    id: "top",
+    title: "Cartão TOP",
+    detail: "Para trilhos e ônibus intermunicipais da região metropolitana, com redução tarifária no segundo embarque.",
+    link: { label: "Cartão TOP", url: "https://www.boradetop.com.br/sobre-o-cartao" },
+  },
+  {
+    id: "estudante",
+    title: "Bilhete Único de Estudante",
+    detail: "Meia tarifa e gratuidade para estudantes, conforme as regras da SPTrans.",
+    link: { label: "Estudante no site da SPTrans", url: "https://estudante.sptrans.com.br/" },
+  },
+];
+
+/** Qual canal atende cada opção da calculadora. */
+export function channelFor(optionId: string): PurchaseChannel | undefined {
+  const id: PurchaseChannel["id"] | undefined =
+    optionId === "unitario"
+      ? "qr"
+      : optionId === "fidelidade"
+        ? "fidelidade"
+        : optionId === "escolar"
+          ? "estudante"
+          : ["mensal", "24h", "integrado", "mensal-integrado", "24h-integrado"].includes(optionId)
+            ? "bilhete-unico"
+            : undefined;
+  return PURCHASE_CHANNELS.find((c) => c.id === id);
+}
