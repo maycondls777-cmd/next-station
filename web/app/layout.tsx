@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { AlertsProvider } from "@/components/alerts/alerts-provider";
 import { InstallButton, ServiceWorkerRegister } from "@/components/pwa";
+import { publicSupabase } from "@/lib/supabase";
 import { ReportProblemButton } from "@/components/report-problem";
 import { REPORT_EMAIL } from "@/lib/contact";
 import { SiteNav } from "@/components/site-nav";
@@ -55,7 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SiteNav />
           </div>
         </header>
-        <main id="conteudo" className="w-full flex-1">{children}</main>
+        <AlertsProvider supabase={publicSupabase()}>
+          <main id="conteudo" className="w-full flex-1">{children}</main>
+        </AlertsProvider>
         <footer className="border-t border-rule bg-surface-1/40 pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-xs leading-relaxed text-ink-2 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
             <div className="space-y-2">

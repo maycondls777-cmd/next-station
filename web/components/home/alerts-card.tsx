@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { FollowedLines } from "@/components/alerts/followed-lines";
 import Link from "next/link";
 import { StatusPill } from "@/components/status";
 import { LineBadge } from "@/components/status";
@@ -19,6 +20,7 @@ export function AlertsCard({ lines }: { lines: CurrentLine[] }) {
           Histórico
         </Link>
       </div>
+      <FollowedLines lines={lines} />
       {active.length === 0 ? (
         <p className="mt-2 text-sm text-ink-2">Nenhuma ocorrência nas {lines.length - stale.length} linhas com leitura agora.</p>
       ) : (

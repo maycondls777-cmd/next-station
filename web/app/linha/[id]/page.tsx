@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { IncidentList } from "@/components/incident-list";
 import { Heatmap } from "@/components/heatmap";
 import { LineHoursPanel, SourceLink } from "@/components/line-hours";
+import { LineAlert } from "@/components/alerts/line-alert";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LineRatings } from "@/components/ratings/line-ratings";
 import { RatingsProvider } from "@/components/ratings/ratings-provider";
@@ -156,7 +157,10 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
               )}
             </div>
           </div>
-          <LiveRefresh every={60} />
+          <div className="flex flex-col items-start gap-3 sm:items-end sm:text-right">
+            <LiveRefresh every={60} />
+            <LineAlert lineId={line.line_id} />
+          </div>
         </div>
         <dl className="grid grid-cols-2 border-t border-rule sm:grid-cols-4">
           <Stat label="Normal nas últimas 24 h" value={d1 ? formatPercent(d1.normal_ratio!) : "—"} />
@@ -264,6 +268,9 @@ function UnmonitoredLine({ line }: { line: NetworkLine }) {
           </p>
           <p className="text-sm text-ink">
             A linha continua no mapa e no planejador de rotas, que a considera em operação normal.
+          </p>
+          <p className="text-sm text-ink">
+            Pelo mesmo motivo, ainda não há alerta por notificação para esta linha.
           </p>
           {cptm && <SourceLink source={SOURCES.cptm} />}
         </section>

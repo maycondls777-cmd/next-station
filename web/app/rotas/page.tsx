@@ -39,7 +39,7 @@ async function Planner({ searchParams }: { searchParams: PageProps<"/rotas">["se
       <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div className="space-y-4">
           <RoutePlanner network={network} />
-          <SavedRoutesCard network={network} />
+          <SavedRoutesCard network={network} lines={lines} />
         </div>
         <NetworkExplorer network={network} live={liveByLine(lines)} variant="compact" mapClassName="h-[480px] lg:h-[680px]" />
       </div>

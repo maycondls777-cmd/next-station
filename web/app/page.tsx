@@ -115,7 +115,7 @@ async function Top() {
         </div>
         <div className="order-1 space-y-5 lg:order-none">
           <RoutePlanner network={network} />
-          <SavedRoutesCard network={network} />
+          <SavedRoutesCard network={network} lines={lines} />
           <AlertsCard lines={lines} />
           <FareCard />
         </div>

@@ -4,8 +4,9 @@
 // - Arquivos estáticos do Next (/_next/static, com hash no nome): cache
 //   primeiro, para a página offline funcionar sem rede.
 // - Nada de dados da API em cache: situação velha não pode parecer atual.
-// - Push: pronto para receber, mas o envio ainda não está ligado (faltam as
-//   chaves VAPID; ver docs/PLANO.md).
+// - Push: alertas das linhas acompanhadas (enviados pelo coletor, ver
+//   supabase/functions/collect-live-status/push.ts). Mesmo "tag" por linha:
+//   o aviso novo substitui o anterior e toca de novo.
 
 const CACHE = "nextsampa-shell-v2";
 const STATIC = "nextsampa-static-v1";
@@ -86,6 +87,8 @@ self.addEventListener("push", (event) => {
       badge: "/icon-192.png",
       data: { url: data.url || "/" },
       tag: data.tag,
+      renotify: Boolean(data.tag),
+      lang: "pt-BR",
     }),
   );
 });

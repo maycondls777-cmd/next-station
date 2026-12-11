@@ -7,6 +7,7 @@
 
 import { collectOnce } from "../_shared/live/collect.ts";
 import { supabaseRpc, supabaseStore } from "../_shared/live/store.ts";
+import { runPush } from "./push.ts";
 
 function env(name: string): string {
   const value = Deno.env.get(name);
@@ -37,6 +38,17 @@ Deno.serve(async (request) => {
         error: payload.error,
       }),
     );
+    // Alertas por notificação. Uma falha aqui não derruba a coleta.
+    let push: unknown = null;
+    if (payload.ok) {
+      try {
+        push = await runPush(supabaseRpc(target));
+      } catch (error) {
+        console.error("push", String(error));
+        push = { error: "falha no envio dos alertas" };
+      }
+    }
+    console.log(JSON.stringify({ push }));
     // 200 mesmo quando a fonte falhou: a falha já foi registrada em
     // collector_runs. 5xx fica para quando nem o registro foi possível.
     return Response.json(result);

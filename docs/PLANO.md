@@ -88,7 +88,11 @@ o dado.
 - `app/manifest.ts`, ícones 192/512 e maskable, atalhos (Rotas, Ocorrências,
   Mapa).
 - `public/sw.js`: navegação sempre pela rede (situação velha não pode parecer
-  atual), página `/offline` sem conexão, handlers de push prontos.
+  atual), página `/offline` sem conexão, handlers de push.
+- **Alertas por notificação (feito em 11/12/2026):** sino na página da linha e em
+  cada rota salva; o coletor avisa quando a linha entra em falha, muda de falha ou
+  normaliza (só linhas com fonte oficial). Chaves VAPID geradas no servidor e
+  guardadas no Vault. Ver docs/SEGURANCA.md, seção 3.
 - Botão "Instalar app" só aparece quando o navegador oferece instalar.
 - Cabeçalhos de segurança (`nosniff`, `X-Frame-Options`, `Referrer-Policy`,
   `Permissions-Policy` sem câmera, microfone ou localização).
@@ -113,7 +117,6 @@ se funcionasse.
 | Item | Bloqueio | O que você precisa fazer |
 | --- | --- | --- |
 | **Contas de usuário** e rotas salvas no servidor | decisão de login | Ativar Supabase Auth (e-mail com link mágico ou Google) e configurar o provedor de e-mail. Depois: tabela `saved_routes` com RLS por `auth.uid()`; as rotas do `localStorage` migram no primeiro login. |
-| **Alertas por push** (sino, toggle "Receber alertas") | chaves VAPID | Gerar o par VAPID e salvar a chave privada como segredo (Vercel/Supabase), nunca no código. Depois: tabela `push_subscriptions`, assinatura por linha/rota, e o coletor dispara push quando uma linha muda para falha. O `sw.js` já mostra a notificação. |
 | **Alertas por e-mail** | provedor de e-mail | Conta num provedor (Resend, SES…) com chave em variável de ambiente. |
 | **Mapa geográfico com ruas** | provedor de mapa base | Escolher um provedor de tiles (MapTiler, Stadia, Mapbox) e a chave. Hoje o modo geográfico mostra as posições reais em escala, sem ruas. |
 | **CPTM 7, 10, 11, 12, 13 e Linha 6** | sem fonte utilizável | O quadro do site da CPTM é montado no navegador e bloqueia leitura automatizada (não contornamos). Alternativa avaliada: API do Direto dos Trens (`https://www.diretodostrens.com.br/api/status`), que exige token pedido ao autor (api@diretodostrens.com.br) e proíbe uso comercial sem autorização prévia. Com token e autorização: novo adaptador no coletor, token como secret da Edge Function. Até lá, a página `/linha/<id>` explica a falta e aponta o canal oficial; o roteador as trata como operação normal. |

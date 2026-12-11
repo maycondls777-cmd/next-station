@@ -146,7 +146,8 @@ escrita (S1), então o impacto é baixo. Ver seção 4.
 
 ## 3. Itens do pedido que dependem de funcionalidades ainda inexistentes
 
-Não há contas, painel administrativo, rotas salvas no servidor nem push.
+Não há contas, painel administrativo nem rotas salvas no servidor. Os alertas
+por push existem desde 11/12/2026, sem contas (ver "Push" abaixo).
 Logo, não existem hoje: login, senha, sessão, recuperação de senha, MFA,
 RBAC, endpoints administrativos ou dados privados de outros usuários a
 proteger. **Nada disso foi simulado.** Quando essas funcionalidades entrarem
@@ -165,11 +166,26 @@ proteger. **Nada disso foi simulado.** Quando essas funcionalidades entrarem
 - **Rotas salvas:** tabela `saved_routes(user_id uuid default auth.uid())` com
   RLS `using (user_id = auth.uid()) with check (user_id = auth.uid())` para
   select/insert/update/delete. Teste SQL com dois usuários garantindo que um não lê nem altera o outro.
-- **Push:** `push_subscriptions` com RLS por dono; chave VAPID privada só em
-  segredo do servidor; envio só por função do backend disparada pelo coletor
-  (`ingest_snapshot` abre ocorrência → fila), nunca por pedido de usuário;
-  deduplicação por (assinatura, ocorrência); no máximo 1 push por linha a cada
-  15 min; remoção da assinatura quando o push service responde 404/410; log de envios.
+- **Push (implementado, migration `20261211130000_push_alerts.sql`):**
+  - Sem contas: cada aparelho é uma inscrição (endpoint do serviço de push + chaves
+    públicas do navegador + linhas). Nada pessoal; o endpoint é uma URL secreta,
+    e quem a conhece é o dono (cancelar exige o endpoint).
+  - `push_subscriptions`, `push_line_state` e `push_subscribe_log` com RLS e sem
+    privilégio para `anon`/`authenticated`; escrita só por `push_subscribe` /
+    `push_unsubscribe` (SECURITY DEFINER, validação de formato).
+  - Endpoint só dos serviços de push dos navegadores (FCM, Mozilla, Apple, WNS),
+    conferido no banco e de novo antes de enviar: o envio não vira proxy para
+    URLs arbitrárias (SSRF).
+  - Limite: 20 inscrições novas ou alteradas por rede por hora (IP só como hash,
+    apagado em 1 h).
+  - Chave VAPID privada gerada no servidor (Edge Function) e guardada só no Vault;
+    nunca passou pelo código, pelo chat ou pelo navegador. Só `service_role` lê.
+  - Envio só pelo coletor (`push_due_alerts` + `push_report`, só `service_role`),
+    nunca por pedido de usuário. No máximo 1 aviso por linha a cada 10 min
+    (o seguinte leva a situação mais recente); `Topic` por linha no serviço de
+    push substitui aviso ainda não entregue. Inscrição removida com 404/410 ou
+    5 falhas seguidas.
+  - Testes: `tests/db/push_alerts.test.sql` e `tests/live/push.test.ts`.
 
 ## 4. O que você precisa configurar fora do código
 
