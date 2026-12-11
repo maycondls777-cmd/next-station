@@ -74,4 +74,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Edge Function (deno check)
-        run: deno check supabase/functions/collect-live-status/index.ts
+        run: deno check --config supabase/functions/collect-live-status/deno.json supabase/functions/collect-live-status/index.ts
