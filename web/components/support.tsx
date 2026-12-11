@@ -121,7 +121,7 @@ export function WelcomeDialog() {
   return (
     <Shell dialogRef={ref} labelledBy="boas-vindas-titulo" onClose={remember}>
       <div className="pr-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-2">Bem-vindo</p>
+        <p className="text-sm font-medium text-brand">Bem-vindo</p>
         <h2 id="boas-vindas-titulo" className="mt-1 text-xl font-bold tracking-tight text-strong">
           O que é o Nextsampa
         </h2>

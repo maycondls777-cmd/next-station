@@ -23,11 +23,11 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
     <section className="card overflow-hidden" aria-labelledby="comunidade-titulo">
       <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-8">
         <div className="space-y-3">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-2">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-brand">
             <HeartHandshake className="size-4" aria-hidden="true" />
             Precisamos de você
           </p>
-          <h2 id="comunidade-titulo" className="text-2xl font-bold tracking-tight text-balance text-strong">
+          <h2 id="comunidade-titulo" className="text-2xl font-semibold tracking-[-0.025em] text-balance text-strong sm:text-3xl">
             Está nas linhas {list}? Conte como está agora.
           </h2>
           <p className="text-sm text-ink-2">
@@ -39,7 +39,7 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
         </div>
 
         <div className="space-y-3">
-          <ul className="grid grid-cols-2 gap-2" aria-label="Linhas sem situação oficial ao vivo">
+          <ul className="grid gap-2 sm:grid-cols-2" aria-label="Linhas sem situação oficial ao vivo">
             {lines.map((l) => (
               <li key={l.id}>
                 <button
@@ -47,8 +47,8 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
                   onClick={() => setOpen(open === l.id ? null : l.id)}
                   aria-expanded={open === l.id}
                   aria-controls="comunidade-form"
-                  className={`flex h-full w-full flex-wrap items-start gap-x-3 gap-y-1 rounded-xl border px-3 py-2.5 text-left transition sm:flex-nowrap ${
-                    open === l.id ? "border-brand-2 bg-surface-2/60" : "border-rule hover:bg-surface-2/50"
+                  className={`flex h-full w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
+                    open === l.id ? "border-brand bg-surface-1" : "border-rule hover:border-rule-strong hover:bg-surface-1"
                   }`}
                 >
                   <LineBadge id={l.id} color={l.color} size="sm" />
@@ -56,9 +56,9 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
                     <span className="block text-sm font-medium text-strong">
                       Linha {l.id} – {l.name}
                     </span>
-                    <CrowdChip lineId={l.id} />
+                    <CrowdChip lineId={l.id} quiet />
                   </span>
-                  <span className="w-full shrink-0 pt-0.5 text-xs font-medium text-brand-2 sm:w-auto">{open === l.id ? "Fechar" : "Estou nela"}</span>
+                  <span className="shrink-0 text-xs font-medium text-brand">{open === l.id ? "Fechar" : "Estou nela"}</span>
                 </button>
               </li>
             ))}

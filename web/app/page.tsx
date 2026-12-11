@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { ShieldCheck, Timer, Users } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AlertsCard } from "@/components/home/alerts-card";
-import { Hero, NetworkStats } from "@/components/home/hero";
+import { HomeHero } from "@/components/home/hero";
 import { PageHero, Panel } from "@/components/page-shell";
 import { networkHeadline } from "@/components/home/network-headline";
 import { Panorama } from "@/components/home/panorama";
-import { LineCard } from "@/components/line-card";
+import { LineRow } from "@/components/line-card";
 import { NetworkExplorer } from "@/components/network/network-explorer";
 import { PlannerProvider } from "@/components/planner/planner-context";
 import { RoutePlanner } from "@/components/planner/route-planner";
@@ -31,17 +30,13 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <RatingsProvider supabase={publicSupabase()}>
-      <PageHero
-        kicker="Metrô e CPTM · São Paulo"
-        title="São Paulo em movimento."
-        sub="Acompanhe a operação, planeje seus trajetos e receba alertas da rede metropolitana."
-      >
-        <Suspense fallback={<div className="mt-6 h-[74px] w-80 animate-pulse rounded-2xl bg-white/5" />}>
-          <Stats />
+      <PageHero>
+        <Suspense fallback={<HeroSkeleton />}>
+          <HeroData />
         </Suspense>
       </PageHero>
       <Panel>
-      <div className="space-y-14">
+      <div className="space-y-16 sm:space-y-20">
         <Suspense fallback={<TopSkeleton />}>
           <Top />
         </Suspense>
@@ -57,18 +52,17 @@ export default function Home() {
         <section id="avaliar" className="scroll-mt-20" aria-labelledby="avaliar-titulo">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
             <div className="space-y-5 lg:pt-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-2">Avaliação dos passageiros</p>
-              <h2 id="avaliar-titulo" className="text-3xl font-bold tracking-tight text-balance text-strong">
+              <h2 id="avaliar-titulo" className="text-3xl font-semibold tracking-[-0.03em] text-balance text-strong sm:text-4xl">
                 Está no trem? Conte como está.
               </h2>
               <p className="text-ink-2">
                 Duas perguntas rápidas. O resultado aparece no cartão da linha, para quem vai embarcar depois de você.
               </p>
-              <ul className="space-y-3 text-sm">
-                <Point icon={<Timer className="size-4" />}>Vale pelos últimos {RATING_WINDOW_MIN} minutos e some depois.</Point>
-                <Point icon={<ShieldCheck className="size-4" />}>Anônimo, sem cadastro.</Point>
-                <Point icon={<Users className="size-4" />}>Percepção de passageiros, não informação oficial.</Point>
-              </ul>
+              <dl className="board border-y border-rule text-sm">
+                <Point term="Validade">Últimos {RATING_WINDOW_MIN} minutos; depois some.</Point>
+                <Point term="Privacidade">Anônimo, sem cadastro.</Point>
+                <Point term="Natureza">Percepção de passageiros, não informação oficial.</Point>
+              </dl>
             </div>
             <Suspense fallback={<div className="card h-96 animate-pulse" />}>
               <RatingForm />
@@ -81,28 +75,44 @@ export default function Home() {
   );
 }
 
-async function Stats() {
-  return <NetworkStats stats={networkStats(await getNetwork())} />;
-}
-
-/** Topo no formato do painel: apresentação, mapa e planejador lado a lado. */
-async function Top() {
+async function HeroData() {
   const [network, lines, health] = await Promise.all([getNetwork(), getCurrentLines(), getCollectorHealth()]);
   return (
+    <HomeHero
+      head={networkHeadline(lines, health)}
+      health={health}
+      lines={lines}
+      network={network.lines.map((l) => ({ id: l.id, name: l.name, color: l.color }))}
+      stats={networkStats(network)}
+    />
+  );
+}
+
+function HeroSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Carregando">
+      <div className="h-6 w-56 animate-pulse rounded-full bg-white/5" />
+      <div className="h-16 max-w-xl animate-pulse rounded-2xl bg-white/5" />
+      <div className="h-9 max-w-lg animate-pulse rounded-lg bg-white/5" />
+    </div>
+  );
+}
+
+/** Mapa da rede e, ao lado, planejador, "quando ir", rotas salvas e alertas. */
+async function Top() {
+  const [network, lines] = await Promise.all([getNetwork(), getCurrentLines()]);
+  return (
     <PlannerProvider network={network}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[300px_minmax(0,1fr)_340px]">
-        <div className="order-1 lg:order-none lg:col-span-2 xl:col-span-1">
-          <Hero head={networkHeadline(lines, health)} health={health} />
-        </div>
-        <div className="order-3 min-w-0 lg:order-none">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="order-2 min-w-0 lg:order-none">
           <NetworkExplorer
             network={network}
             live={liveByLine(lines)}
             variant="compact"
-            mapClassName="h-[460px] lg:h-[640px]"
+            mapClassName="h-[460px] lg:h-[720px]"
           />
         </div>
-        <div className="order-2 space-y-4 lg:order-none">
+        <div className="order-1 space-y-5 lg:order-none">
           <RoutePlanner network={network} />
           <SavedRoutesCard network={network} />
           <AlertsCard lines={lines} />
@@ -142,17 +152,17 @@ async function LinesSection() {
   return (
     <section id="linhas" className="scroll-mt-20 space-y-5" aria-labelledby="linhas-titulo">
       <div>
-        <h2 id="linhas-titulo" className="text-2xl font-bold tracking-tight text-strong">
+        <h2 id="linhas-titulo" className="text-3xl font-semibold tracking-[-0.03em] text-strong">
           Status das linhas
         </h2>
         <p className="mt-1 text-sm text-ink-2">Situação oficial das operadoras. Toque numa linha para ver horário, histórico e avisos.</p>
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
-          <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+          <ul className="card board overflow-hidden p-0!">
             {sorted.map((line) => (
               <li key={line.line_id}>
-                <LineCard
+                <LineRow
                   line={line}
                   periods={recent.periods.filter((p) => p.line_id === line.line_id)}
                   from={from}
@@ -162,9 +172,9 @@ async function LinesSection() {
               </li>
             ))}
           </ul>
-          <div className="space-y-3 border-t border-rule pt-4 text-xs text-ink-2">
+          <div className="space-y-3 pt-1 text-xs text-ink-2">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="hidden sm:inline">Barra de cada cartão: situação oficial nas últimas 24 h.</span>
+              <span className="hidden sm:inline">Faixa de cada linha: situação oficial nas últimas 24 h.</span>
               <span className="hidden sm:contents"><TimelineLegend /></span>
             </div>
             {unmonitored.length > 0 && (
@@ -192,14 +202,12 @@ async function LinesSection() {
   );
 }
 
-function Point({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+function Point({ term, children }: { term: string; children: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-3 text-ink">
-      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-brand-2" aria-hidden="true">
-        {icon}
-      </span>
-      {children}
-    </li>
+    <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4 py-3">
+      <dt className="text-ink-2">{term}</dt>
+      <dd className="text-ink">{children}</dd>
+    </div>
   );
 }
 
@@ -211,10 +219,9 @@ async function RatingForm() {
 
 function TopSkeleton() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[300px_minmax(0,1fr)_340px]" aria-busy="true" aria-label="Carregando">
-      <div className="h-80 animate-pulse rounded-2xl bg-surface-1 lg:col-span-2 xl:col-span-1" />
-      <div className="card h-[460px] animate-pulse lg:h-[640px]" />
-      <div className="card h-96 animate-pulse" />
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]" aria-busy="true" aria-label="Carregando">
+      <div className="card order-2 h-[460px] animate-pulse lg:order-none lg:h-[720px]" />
+      <div className="card order-1 h-96 animate-pulse lg:order-none" />
     </div>
   );
 }

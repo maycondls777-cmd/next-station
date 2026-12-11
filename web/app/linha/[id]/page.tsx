@@ -147,7 +147,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
           <div className="flex min-w-0 items-start gap-4">
             <LineBadge id={line.line_id} color={line.color_hex} size="lg" />
             <div className="min-w-0 space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-2">Linha {line.line_id}</p>
+              <p className="text-sm font-medium text-ink-2">Linha {line.line_id}</p>
               <h1 className="text-3xl font-bold tracking-tight text-strong sm:text-4xl">{line.line_name}</h1>
               <StatusPill status={status} size="lg" />
               {detail && <p className="max-w-2xl text-ink">{detail}</p>}
@@ -242,7 +242,7 @@ function UnmonitoredLine({ line }: { line: NetworkLine }) {
         <div className="flex items-start gap-4">
           <LineBadge id={line.id} color={line.color} size="lg" />
           <div className="min-w-0 space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-2">
+            <p className="text-sm font-medium text-ink-2">
               Linha {line.id}
               {line.operator && ` · ${line.operator}`}
             </p>

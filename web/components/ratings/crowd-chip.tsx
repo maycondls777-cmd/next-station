@@ -5,8 +5,10 @@ import { CROWDING, FLOW, RATING_MIN_SAMPLE, RATING_WINDOW_MIN, dominant } from "
 import { useRatings } from "./ratings-provider";
 
 /** Resumo de uma linha em uma frase: "Cheia · lento · 5 avaliações". */
-export function CrowdChip({ lineId }: { lineId: number }) {
+export function CrowdChip({ lineId, quiet = false }: { lineId: number; quiet?: boolean }) {
   const { summary } = useRatings();
+  // Em listas, "sem avaliações" em toda linha vira ruído: mostra só quando há relato.
+  if (quiet && (summary === null || !summary.get(lineId)?.total)) return null;
   if (summary === null) {
     return <span className="block h-5 w-40 animate-pulse rounded bg-surface-2" aria-hidden="true" />;
   }

@@ -10,17 +10,17 @@ export function PageHero({
   width = "max-w-[1440px]",
 }: {
   kicker?: string;
-  title: React.ReactNode;
+  title?: React.ReactNode;
   sub?: React.ReactNode;
   children?: React.ReactNode;
   width?: string;
 }) {
   return (
     <div className="dot-band theme-dark">
-      <div className={`relative mx-auto ${width} px-5 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-12`}>
-        {kicker && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-2">{kicker}</p>}
-        <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-tight text-balance text-strong sm:text-5xl">{title}</h1>
-        {sub && <p className="mt-3 max-w-2xl text-base text-ink-2">{sub}</p>}
+      <div className={`relative mx-auto ${width} px-5 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-16`}>
+        {kicker && <p className="text-sm font-medium text-ink-2">{kicker}</p>}
+        {title && <h1 className="mt-2 text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.035em] text-balance text-strong sm:text-6xl">{title}</h1>}
+        {sub && <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-2 sm:text-lg">{sub}</p>}
         {children}
       </div>
     </div>

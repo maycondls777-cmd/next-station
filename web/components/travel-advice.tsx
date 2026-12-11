@@ -71,7 +71,7 @@ export function TravelAdvice({ lineIds = [], variant = "card" }: { lineIds?: num
           ))}
         </div>
         <div className="relative h-4">
-          <span className="absolute top-0 -ml-px h-2 w-0.5 rounded bg-white" style={{ left: pct(d) }} />
+          <span className="absolute top-0 -ml-px h-2 w-0.5 rounded bg-strong" style={{ left: pct(d) }} />
           {[0, 6, 12, 18, 24].map((h) => (
             <span
               key={h}

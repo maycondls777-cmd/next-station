@@ -50,13 +50,17 @@
  */
 .theme-light {
   color-scheme: light;
-  --strong: #0f2552;
+  /* Neutros frios e discretos: o azul fica para a marca e para a ação, não
+     para pintar tudo. Cartões brancos com fio fino sobre um fundo quase branco. */
+  --strong: #0b1630;
+  --canvas: #f3f5f9;
   --surface: #ffffff;
-  --surface-1: #eaf1fc;
-  --surface-2: #dae6f9;
-  --ink: #1b3563;
-  --ink-2: #5a6f8f;
-  --rule: #d0ddf2;
+  --surface-1: #f1f4f8;
+  --surface-2: #e6ebf2;
+  --ink: #1d2940;
+  --ink-2: #5f6b80;
+  --rule: #e1e6ee;
+  --rule-strong: #cfd7e3;
 
   /* Azul da marca, um tom mais fechado para manter contraste sobre o branco. */
   --brand: #1a5fe6;
@@ -68,16 +72,16 @@
   --serious: #c0501b;
   --critical: #cf2e32;
   --neutral: #5b6b88;
-  --muted: #a9b9cc;
+  --muted: #b3bfcf;
 
-  --seq-0: #e5eefc;
+  --seq-0: #e8eef8;
   --seq-1: #bcd3f7;
   --seq-2: #86b0f0;
   --seq-3: #4a86e8;
   --seq-4: #1f5fcf;
   --seq-5: #123d8f;
 
-  --hatch: #c9d7ee;
+  --hatch: #d3dbe7;
   --focus: #1a5fe6;
 }
 .theme-light,
@@ -92,6 +96,8 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong, var(--rule));
+  --color-canvas: var(--canvas, var(--surface));
   --color-strong: var(--strong);
   --color-good: var(--good);
   --color-warning: var(--warning);
@@ -286,21 +292,21 @@ a.card:active {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgb(147 180 255 / 0.35) 1.1px, transparent 1.4px);
+  background-image: radial-gradient(rgb(147 180 255 / 0.22) 1px, transparent 1.3px);
   background-size: 9px 9px;
   -webkit-mask: radial-gradient(60% 90% at 72% 45%, #000 20%, transparent 75%);
   mask: radial-gradient(60% 90% at 72% 45%, #000 20%, transparent 75%);
   pointer-events: none;
 }
 
-/* No painel claro os cartões são azul-gelo, chapados, sem vidro. */
+/* No painel claro: cartão branco, fio de 1px e sombra mínima. Sem vidro. */
 .theme-light .card,
 .theme-light .glass {
-  --glass-fill: var(--surface-1);
-  background: var(--surface-1);
-  border-color: transparent;
-  border-radius: 1.25rem;
-  box-shadow: none;
+  --glass-fill: var(--surface);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(15 27 51 / 0.04);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -309,26 +315,44 @@ a.card:active {
   display: none;
 }
 .theme-light a.card:hover {
-  --glass-fill: var(--surface-2);
-  background: var(--surface-2);
+  --glass-fill: var(--surface);
+  background: var(--surface);
+  border-color: var(--rule-strong);
+  box-shadow: 0 4px 14px -6px rgb(15 27 51 / 0.12);
 }
 .theme-light .ticket {
-  background: var(--surface-1);
-  border-color: transparent;
-  box-shadow: none;
+  background: var(--surface);
+  border-color: var(--rule);
+  box-shadow: 0 1px 2px rgb(15 27 51 / 0.04);
 }
 .theme-light .ticket[data-selected="true"] {
-  background: #dde8fb;
+  background: #f3f7ff;
   border-color: var(--brand);
 }
 .theme-light .ticket-perf {
-  border-top-color: rgb(26 95 230 / 0.3);
+  border-top-color: var(--rule-strong);
+}
+
+/* Linha de quadro: lista com fios entre itens, no lugar de cartões soltos. */
+.board > * + * {
+  border-top: 1px solid var(--rule);
+}
+
+/* Faixa com as cores oficiais das linhas: a assinatura visual da marca. */
+.line-ribbon {
+  display: flex;
+  gap: 3px;
+  height: 4px;
+}
+.line-ribbon > span {
+  flex: 1;
+  border-radius: 9999px;
 }
 
 /* Painel claro que sobe sobre a faixa do topo, com a curva grande. */
 .panel {
   position: relative;
-  background: var(--surface);
+  background: var(--canvas, var(--surface));
   border-radius: 2.5rem 2.5rem 0 0;
 }
 @media (min-width: 1024px) {
