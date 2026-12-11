@@ -62,11 +62,11 @@ export function ReportProblemButton() {
           setCopied(false);
           ref.current?.showModal();
         }}
-        className="group fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] right-3 lg:bottom-4 lg:right-4 z-40 inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-surface-1/60 px-2.5 text-xs text-ink-2 opacity-70 shadow-sm backdrop-blur transition hover:opacity-100 hover:text-ink focus-visible:opacity-100 print:hidden"
+        className="group fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 z-40 lg:bottom-4 lg:right-4 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#4d8dff]/30 bg-[#0b1838]/95 px-3 text-xs font-medium text-[#dbe6ff] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.7),0_0_0_1px_rgb(255_255_255/0.04)_inset] backdrop-blur transition hover:-translate-y-0.5 hover:border-[#4d8dff]/70 hover:text-white focus-visible:border-[#4d8dff] print:hidden"
         aria-label="Reportar um problema"
         title="Reportar um problema"
       >
-        <Bug className="size-4" aria-hidden="true" />
+        <Bug className="size-4 text-[#7fb0ff]" aria-hidden="true" />
         <span className="hidden sm:group-hover:inline sm:group-focus-visible:inline">Reportar problema</span>
       </button>
 

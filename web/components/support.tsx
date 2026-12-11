@@ -162,11 +162,11 @@ export function DonateButton() {
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="group fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] right-3 z-40 inline-flex h-9 items-center gap-1.5 rounded-full border border-rule bg-surface-1/60 px-2.5 text-xs text-ink-2 opacity-80 shadow-sm backdrop-blur transition hover:text-ink hover:opacity-100 focus-visible:opacity-100 lg:bottom-16 lg:right-4 print:hidden"
+        className="group fixed bottom-[calc(7.75rem+env(safe-area-inset-bottom))] right-3 z-40 lg:bottom-[4.25rem] lg:right-4 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#4d8dff]/30 bg-[#0b1838]/95 px-3 text-xs font-medium text-[#dbe6ff] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.7),0_0_0_1px_rgb(255_255_255/0.04)_inset] backdrop-blur transition hover:-translate-y-0.5 hover:border-[#4d8dff]/70 hover:text-white focus-visible:border-[#4d8dff] print:hidden"
         aria-label="Apoiar o Nextsampa com Pix"
         title="Apoiar o Nextsampa"
       >
-        <Heart className="size-4 text-[#f0607a]" aria-hidden="true" />
+        <Heart className="size-4 fill-[#f0607a]/25 text-[#ff7a92]" aria-hidden="true" />
         <span className="hidden sm:group-hover:inline sm:group-focus-visible:inline">Apoiar</span>
       </button>
       <Shell dialogRef={ref} labelledBy="apoiar-titulo">
