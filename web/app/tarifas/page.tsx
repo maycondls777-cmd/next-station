@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
+import Link from "next/link";
 import { FareCalculator } from "@/components/fares/fare-calculator";
 import { PageHero, Panel } from "@/components/page-shell";
-import { FARE_SOURCES, FARE_TABLE, FARES_CHECKED, brl } from "@/lib/fares";
+import { FARE, FARE_SOURCES, FARE_TABLE, FARES_CHECKED, brl } from "@/lib/fares";
 
 export const metadata: Metadata = {
   title: "Tarifas e calculadora",
@@ -25,6 +26,45 @@ export default function FaresPage() {
       <Panel width="max-w-6xl">
         <div className="space-y-14">
           <FareCalculator />
+
+          <section id="integracao" aria-labelledby="integracao-titulo" className="scroll-mt-24 space-y-5">
+            <div>
+              <h2 id="integracao-titulo" className="text-3xl font-semibold tracking-[-0.03em] text-strong">
+                Integração com ônibus
+              </h2>
+              <p className="mt-1 text-sm text-ink-2">Como pagar menos ao combinar trilhos e ônibus.</p>
+            </div>
+            <dl className="card board overflow-hidden p-0! text-sm">
+              <div className="grid gap-1 px-5 py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6">
+                <dt className="font-medium text-strong">Bilhete Único Comum</dt>
+                <dd className="text-ink">
+                  1 embarque nos trilhos (Metrô ou CPTM) e até 3 embarques em ônibus municipais de São Paulo diferentes em 3 horas,
+                  pagando a tarifa de integração ({brl(FARE.integrado)}). O embarque nos trilhos tem de acontecer nas 2 primeiras horas.
+                </dd>
+              </div>
+              <div className="grid gap-1 px-5 py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6">
+                <dt className="font-medium text-strong">Bilhete Único Vale-Transporte</dt>
+                <dd className="text-ink">
+                  1 embarque nos trilhos e 1 em ônibus municipal de São Paulo em até 3 horas: {brl(FARE.integradoVt)}; no Madrugador
+                  (4h às 5h35), {brl(FARE.madrugadorIntegradoVt)}.
+                </dd>
+              </div>
+              <div className="grid gap-1 px-5 py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6">
+                <dt className="font-medium text-strong">Ônibus intermunicipais</dt>
+                <dd className="text-ink">
+                  Linhas metropolitanas (EMTU/ARTESP) têm regras e valores próprios, que variam conforme o terminal e o cartão (como o
+                  Cartão TOP, com redução no segundo embarque, ou o Bilhete Único, onde houver convênio).
+                </dd>
+              </div>
+            </dl>
+            <p className="text-xs text-ink-2">
+              Fonte: {FARE_SOURCES.metro.label} e {FARE_SOURCES.cptm.label} · conferido em {checked}. Veja as{" "}
+              <Link href="/estacoes" className="font-medium text-brand hover:underline">
+                estações com integração com ônibus
+              </Link>
+              .
+            </p>
+          </section>
 
           <section aria-labelledby="quadro-titulo" className="space-y-5">
             <div>

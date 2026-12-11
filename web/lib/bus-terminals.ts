@@ -5,11 +5,18 @@
 // valor de integração; veja /tarifas).
 //
 // Limite conhecido: o site da CPTM bloqueia leitura automática, então das
-// linhas 7, 10, 11, 12 e 13 só está aqui o que foi conferido (Mauá).
+// linhas 7, 10, 11, 12 e 13 só está aqui o que foi conferido (Mauá) e o que a
+// equipe informou, marcado como tal.
 
 export const BUS_CHECKED = "2026-12-11";
 
-export type BusTerminal = { text: string; source: { label: string; url: string } };
+/**
+ * `url: null` = informação passada pela equipe do Nextsampa, ainda sem página
+ * oficial conferida; o site mostra isso ao lado do texto.
+ */
+export type BusTerminal = { text: string; source: { label: string; url: string | null } };
+
+const TEAM = { label: "equipe Nextsampa (sem página oficial conferida)", url: null };
 
 export const BUS_TERMINALS: Record<string, BusTerminal[]> = {
   "ana-rosa": [
@@ -131,6 +138,14 @@ export const BUS_TERMINALS: Record<string, BusTerminal[]> = {
     { text: "Terminal Urbano de ônibus.", source: { label: "CPTM", url: "https://www.cptm.sp.gov.br/cptm/sua-viagem/linhas-e-estacoes/maua" } },
   ],
 };
+
+// Informados pela equipe do Nextsampa (11/12/2026). A página oficial da
+// Linha 5 sobre Capão Redondo fala só em pontos de ônibus próximos.
+Object.assign(BUS_TERMINALS, {
+  "capao-redondo": [{ text: "Terminal metropolitano, com ônibus intermunicipais e linhas municipais nas proximidades.", source: TEAM }],
+  "vila-prudente": [{ text: "Terminal de ônibus junto às linhas 2-Verde e 15-Prata.", source: TEAM }],
+  tamanduatei: [{ text: "Integração com linhas de ônibus da região.", source: TEAM }],
+} satisfies Record<string, BusTerminal[]>);
 
 export function busTerminalsAt(stationId: string): BusTerminal[] {
   return BUS_TERMINALS[stationId] ?? [];

@@ -9,6 +9,11 @@ describe("terminais de ônibus", () => {
       expect(items.length).toBeGreaterThan(0);
       for (const b of items) {
         expect(b.text.length).toBeGreaterThan(5);
+        // Sem link só o que a equipe informou, e o rótulo diz isso.
+        if (b.source.url === null) {
+          expect(b.source.label).toMatch(/sem página oficial/);
+          continue;
+        }
         const u = new URL(b.source.url);
         expect(u.protocol).toBe("https:");
         expect(hosts.has(u.host)).toBe(true);

@@ -116,16 +116,27 @@ export function StationCard({
               <li key={b.text}>{b.text}</li>
             ))}
           </ul>
-          {[...new Map(bus.map((b) => [b.source.url, b.source])).values()].map((src) => (
-            <p key={src.url} className="pl-6 text-xs text-ink-2">
+          {[...new Map(bus.map((b) => [b.source.url ?? b.source.label, b.source])).values()].map((src) => (
+            <p key={src.url ?? src.label} className="pl-6 text-xs text-ink-2">
               Fonte:{" "}
-              <a href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline-offset-2 hover:text-ink hover:underline">
-                {src.label}
-                <ExternalLink className="size-3" aria-hidden="true" />
-              </a>{" "}
-              · conferido em {BUS_CHECKED.split("-").reverse().join("/")}
+              {src.url ? (
+                <a href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline-offset-2 hover:text-ink hover:underline">
+                  {src.label}
+                  <ExternalLink className="size-3" aria-hidden="true" />
+                </a>
+              ) : (
+                src.label
+              )}{" "}
+              · {src.url ? "conferido" : "informado"} em {BUS_CHECKED.split("-").reverse().join("/")}
             </p>
           ))}
+          {bus.some((b) => b.text.includes("tarifada")) && (
+            <p className="pl-6 text-xs">
+              <Link href="/tarifas#integracao" className="font-medium text-brand hover:underline">
+                Como funciona a integração com ônibus
+              </Link>
+            </p>
+          )}
         </div>
       )}
 

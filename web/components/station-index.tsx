@@ -45,7 +45,7 @@ export function StationIndex({
         }`}
       >
         <Bus className="size-4" aria-hidden="true" />
-        Com terminal de ônibus
+        Integração com ônibus
       </button>
       </div>
       <p className="text-sm text-ink-2" aria-live="polite">
@@ -62,7 +62,7 @@ export function StationIndex({
               </span>
               <span className="truncate">{s.name}</span>
               <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-ink-2">
-                {s.bus && <Bus className="size-3.5 text-brand" aria-label="Terminal de ônibus" />}
+                {s.bus && <Bus className="size-3.5 text-brand" aria-label="Integração com ônibus" />}
                 {s.lines.length > 1 && <span>integração</span>}
               </span>
             </Link>
