@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/estacoes", label: "Estações" },
   { href: "/rotas", label: "Rotas" },
   { href: "/tarifas", label: "Tarifas" },
+  { href: "/guia", label: "Guia" },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -52,9 +53,9 @@ export function SiteNav() {
           className={
             mobile
               ? `block rounded-lg px-3 py-2.5 text-base ${active ? "bg-surface-2 text-strong" : "text-ink"}`
-              : `relative rounded-lg px-2.5 py-2 transition-colors ${
+              : `relative whitespace-nowrap rounded-lg px-2 py-2 transition-colors xl:px-2.5 ${
                   active
-                    ? "text-strong after:absolute after:inset-x-2.5 after:-bottom-[11px] after:h-0.5 after:rounded-full after:bg-brand-2"
+                    ? "text-strong after:absolute after:inset-x-2 after:-bottom-[11px] after:h-0.5 after:rounded-full after:bg-brand-2"
                     : "text-ink-2 hover:text-strong"
                 }`
           }
@@ -69,10 +70,10 @@ export function SiteNav() {
       <nav className="hidden items-center gap-0.5 text-sm font-medium lg:flex" aria-label="Principal">
         {link(false)}
       </nav>
-      <StationSearch className="ml-auto hidden w-56 md:block" />
+      <StationSearch className="ml-auto hidden w-56 md:block lg:w-44 lg:shrink-0 xl:w-56" />
       <Link
         href="/#alertas"
-        className="hidden size-9 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-surface-2 hover:text-strong md:grid"
+        className="hidden size-9 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-surface-2 hover:text-strong md:grid lg:hidden xl:grid"
         aria-label="Alertas da rede e linhas que você segue"
         title="Alertas da rede"
       >
