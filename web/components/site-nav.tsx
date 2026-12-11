@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Search, X } from "lucide-react";
+import { Bell, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -52,7 +52,11 @@ export function SiteNav() {
           className={
             mobile
               ? `block rounded-lg px-3 py-2.5 text-base ${active ? "bg-surface-2 text-strong" : "text-ink"}`
-              : `rounded-lg px-2.5 py-2 transition-colors ${active ? "text-strong" : "text-ink-2 hover:text-strong"}`
+              : `relative rounded-lg px-2.5 py-2 transition-colors ${
+                  active
+                    ? "text-strong after:absolute after:inset-x-2.5 after:-bottom-[11px] after:h-0.5 after:rounded-full after:bg-brand-2"
+                    : "text-ink-2 hover:text-strong"
+                }`
           }
         >
           {item.label}
@@ -66,6 +70,14 @@ export function SiteNav() {
         {link(false)}
       </nav>
       <StationSearch className="ml-auto hidden w-56 md:block" />
+      <Link
+        href="/#alertas"
+        className="hidden size-9 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-surface-2 hover:text-strong md:grid"
+        aria-label="Alertas da rede e linhas que você segue"
+        title="Alertas da rede"
+      >
+        <Bell className="size-5" aria-hidden="true" />
+      </Link>
       <button
         type="button"
         className="ml-auto grid size-10 place-items-center rounded-lg text-ink hover:bg-surface-2 md:ml-2 lg:hidden"

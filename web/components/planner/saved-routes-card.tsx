@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Trash2, TriangleAlert } from "lucide-react";
+import { CircleCheck, Star, Trash2, TriangleAlert } from "lucide-react";
 import { AlertToggle } from "@/components/alerts/alert-toggle";
 import { useAlerts } from "@/components/alerts/alerts-provider";
 import type { Network } from "@/lib/network";
@@ -45,7 +45,8 @@ export function SavedRoutesCard({ network, lines = [] }: { network: Network; lin
 
   return (
     <section className="card p-4" aria-labelledby="salvas-titulo">
-      <h2 id="salvas-titulo" className="text-base font-semibold text-strong">
+      <h2 id="salvas-titulo" className="flex items-center gap-2 text-base font-semibold text-strong">
+        <Star className="size-5 text-brand-2" aria-hidden="true" />
         Rotas salvas
       </h2>
       {valid.length === 0 ? (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { brl } from "@/lib/fares";
-import { ArrowDownUp, Bookmark, BookmarkCheck, Footprints, Loader2, Search, TriangleAlert } from "lucide-react";
+import { ArrowDownUp, Bookmark, BookmarkCheck, Footprints, Loader2, Route, Search, TriangleAlert } from "lucide-react";
 import type { Network } from "@/lib/network";
 import type { RouteSearchOption } from "@/lib/route-search";
 import { ROUTE_PREFERENCES, type RoutePreference } from "@/lib/routing";
@@ -27,7 +27,8 @@ export function RoutePlanner({ network }: { network: Network }) {
 
   return (
     <section className="card p-4" aria-labelledby="planejar-titulo">
-      <h2 id="planejar-titulo" className="text-base font-semibold text-strong">
+      <h2 id="planejar-titulo" className="flex items-center gap-2 text-base font-semibold text-strong">
+        <Route className="size-5 text-brand-2" aria-hidden="true" />
         Planejar rota
       </h2>
       <form
