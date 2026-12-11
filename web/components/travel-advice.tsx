@@ -58,7 +58,7 @@ export function TravelAdvice({ lineIds = [], variant = "card" }: { lineIds?: num
       <div className="flex items-start gap-2.5">
         <Clock className={`mt-0.5 size-4 shrink-0 ${TEXT[a.level]}`} aria-hidden="true" />
         <div className="min-w-0" role="status">
-          <p className="text-sm font-semibold text-white">{a.headline}</p>
+          <p className="text-sm font-semibold text-strong">{a.headline}</p>
           <p className="mt-0.5 text-xs leading-snug text-ink-2">{a.detail}</p>
         </div>
       </div>

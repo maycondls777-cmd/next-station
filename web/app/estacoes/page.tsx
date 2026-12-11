@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHero, Panel } from "@/components/page-shell";
 import { StationIndex } from "@/components/station-index";
 import { getNetwork } from "@/lib/data";
 
@@ -11,12 +12,19 @@ export const metadata: Metadata = {
 
 export default function StationsPage({ searchParams }: PageProps<"/estacoes">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6">
-      <h1 className="text-2xl font-bold tracking-tight text-white">Estações</h1>
-      <Suspense fallback={<div className="card mt-6 h-96 animate-pulse" />}>
-        <Content searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <>
+      <PageHero
+        width="max-w-6xl"
+        kicker="Metrô e CPTM"
+        title="Estações"
+        sub="Todas as estações da rede, com as linhas e as integrações de cada uma."
+      />
+      <Panel width="max-w-6xl">
+        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+          <Content searchParams={searchParams} />
+        </Suspense>
+      </Panel>
+    </>
   );
 }
 

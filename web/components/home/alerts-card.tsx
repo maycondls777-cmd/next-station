@@ -12,7 +12,7 @@ export function AlertsCard({ lines }: { lines: CurrentLine[] }) {
   return (
     <section id="alertas" className="card scroll-mt-20 p-4" aria-labelledby="alertas-titulo">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="alertas-titulo" className="text-base font-semibold text-white">
+        <h2 id="alertas-titulo" className="text-base font-semibold text-strong">
           Alertas da rede
         </h2>
         <Link href="/ocorrencias" className="text-xs font-medium text-brand-2 hover:underline">

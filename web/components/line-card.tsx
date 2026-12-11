@@ -40,7 +40,7 @@ export function LineCard({
         <LineBadge id={line.line_id} color={line.color_hex} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="truncate text-[15px] font-semibold text-white">{line.line_name}</h3>
+            <h3 className="truncate text-[15px] font-semibold text-strong">{line.line_name}</h3>
             <ChevronRight className="size-4 shrink-0 text-ink-2 transition group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:block">

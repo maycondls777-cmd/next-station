@@ -108,7 +108,7 @@ export function LineRatings({
       {withSummary && (
         <section className="card p-5 sm:p-6" aria-label={`Avaliações dos últimos ${RATING_WINDOW_MIN} minutos`}>
           <div className="mb-4 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-strong">
               <Users className="size-4 text-brand-2" aria-hidden="true" />
               Últimos {RATING_WINDOW_MIN} minutos
             </h3>
@@ -144,7 +144,7 @@ export function LineRatings({
                   title={`Linha ${l.id} – ${l.name}`}
                   className={`rounded-lg p-0.5 transition ${
                     selected === l.id
-                      ? "ring-2 ring-white ring-offset-2 ring-offset-surface-1"
+                      ? "ring-2 ring-strong ring-offset-2 ring-offset-surface-1"
                       : selected === null
                         ? "hover:scale-105"
                         : "opacity-45 hover:opacity-100"
@@ -216,7 +216,7 @@ export function LineRatings({
 
 function Legend({ n, children }: { n: number; children: React.ReactNode }) {
   return (
-    <legend className="mb-3 flex items-center gap-2.5 text-[15px] font-semibold text-white">
+    <legend className="mb-3 flex items-center gap-2.5 text-[15px] font-semibold text-strong">
       <span className="inline-flex size-6 items-center justify-center rounded-full bg-surface-2 text-xs tabular-nums text-ink-2" aria-hidden="true">
         {n}
       </span>
@@ -250,7 +250,7 @@ function Question({
             aria-pressed={value === o.value}
             className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm transition ${
               value === o.value
-                ? "border-white/70 bg-white/10 font-semibold text-white"
+                ? "border-brand bg-brand/10 font-semibold text-strong"
                 : "border-rule bg-surface text-ink-2 hover:border-ink-2/60 hover:text-ink"
             }`}
           >

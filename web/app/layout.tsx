@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-white">
           Pular para o conteúdo
         </a>
-        <header className="sticky top-0 z-40 border-b border-rule bg-surface/65 backdrop-blur-xl backdrop-saturate-150">
+        <header className="sticky top-0 z-40 border-b border-rule bg-surface/92 backdrop-blur-xl backdrop-saturate-150">
           <div className="relative mx-auto flex h-14 max-w-[1440px] items-center gap-4 px-4">
             <Link href="/" aria-label="NextSampa, início" className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-focus">
               <Wordmark />

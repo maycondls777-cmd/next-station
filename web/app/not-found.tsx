@@ -1,13 +1,15 @@
 import Link from "next/link";
+import { PageHero, Panel } from "@/components/page-shell";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-5xl space-y-3 px-4 py-20">
-      <h1 className="text-2xl font-semibold">Página não encontrada</h1>
-      <p className="text-ink-2">Essa linha ou página não existe no NextSampa.</p>
-      <Link href="/" className="text-sm text-ink-2 underline hover:text-ink">
-        Ver todas as linhas
-      </Link>
-    </div>
+    <>
+      <PageHero width="max-w-5xl" title="Página não encontrada" sub="Essa linha ou página não existe no Nextsampa." />
+      <Panel width="max-w-5xl">
+        <Link href="/" className="text-sm font-medium text-brand-2 underline-offset-2 hover:underline">
+          Voltar para o início
+        </Link>
+      </Panel>
+    </>
   );
 }

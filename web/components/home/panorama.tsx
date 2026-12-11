@@ -16,7 +16,7 @@ export function Panorama({ availability, colors }: { availability: Availability[
 
   return (
     <section className="card p-4" aria-labelledby="panorama-titulo">
-      <h2 id="panorama-titulo" className="text-base font-semibold text-white">
+      <h2 id="panorama-titulo" className="text-base font-semibold text-strong">
         Panorama da rede
       </h2>
       {rows.length === 0 ? (
@@ -24,7 +24,7 @@ export function Panorama({ availability, colors }: { availability: Availability[
       ) : (
         <>
           <p className="mt-2">
-            <span className="text-3xl font-bold tabular-nums text-white">{formatPercent(ok / service)}</span>
+            <span className="text-3xl font-bold tabular-nums text-strong">{formatPercent(ok / service)}</span>
             <span className="ml-2 text-sm text-ink-2">do tempo sem falhas nas últimas 24 h</span>
           </p>
           <ul className="mt-3 space-y-1.5">

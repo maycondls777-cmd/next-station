@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHero, Panel } from "@/components/page-shell";
 import { AlertsCard } from "@/components/home/alerts-card";
 import { IncidentList } from "@/components/incident-list";
 import { getCurrentLines, getNetwork, getRecentIncidents } from "@/lib/data";
@@ -12,15 +13,19 @@ export const metadata: Metadata = {
 
 export default function IncidentsPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6">
-      <h1 className="text-2xl font-bold tracking-tight text-white">Ocorrências</h1>
-      <p className="mt-1 max-w-2xl text-sm text-ink-2">
-        Situação oficial informada pelas operadoras, registrada pelo NextSampa a cada 2 minutos.
-      </p>
-      <Suspense fallback={<div className="card mt-6 h-96 animate-pulse" />}>
-        <Content />
-      </Suspense>
-    </div>
+    <>
+      <PageHero
+        width="max-w-6xl"
+        kicker="Metrô e CPTM"
+        title="Ocorrências"
+        sub="Situação oficial informada pelas operadoras, registrada pelo Nextsampa a cada 2 minutos."
+      />
+      <Panel width="max-w-6xl">
+        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+          <Content />
+        </Suspense>
+      </Panel>
+    </>
   );
 }
 
@@ -28,12 +33,12 @@ async function Content() {
   const [lines, network, incidents] = await Promise.all([getCurrentLines(), getNetwork(), getRecentIncidents(60)]);
   const byId = Object.fromEntries(network.lines.map((l) => [l.id, { name: l.name, color: l.color }]));
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
       <div className="lg:sticky lg:top-20 lg:self-start">
         <AlertsCard lines={lines} />
       </div>
       <section aria-labelledby="hist-titulo" className="min-w-0 space-y-3">
-        <h2 id="hist-titulo" className="text-lg font-semibold text-white">
+        <h2 id="hist-titulo" className="text-lg font-semibold text-strong">
           Histórico recente
         </h2>
         {incidents.length === 0 ? (

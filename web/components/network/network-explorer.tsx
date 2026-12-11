@@ -116,7 +116,7 @@ export function NetworkExplorer({
   if (compact) {
     return (
       <section className="card overflow-hidden" aria-label="Mapa da rede metropolitana">
-        <div className={`${mapClassName} border-b border-rule`}>{map}</div>
+        <div className={`theme-dark ${mapClassName}`}>{map}</div>
         <div className="min-h-14 px-4 py-3 text-sm" aria-live="polite">
           {selected ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -159,7 +159,7 @@ export function NetworkExplorer({
       <aside className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:border-r lg:border-rule lg:bg-surface-1 lg:p-5">
         <div className="order-1 space-y-4 px-4 pt-6 lg:order-none lg:p-0">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Mapa da rede</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-strong">Mapa da rede</h1>
             <p className="mt-1 text-sm text-ink-2">
               Metrô e CPTM · {stats.lines} linhas · {stats.stations} estações · {stats.interchanges} integrações
             </p>
@@ -193,7 +193,7 @@ export function NetworkExplorer({
       </aside>
 
       <section className="order-2 flex min-h-0 flex-col lg:order-none" aria-label="Mapa da rede">
-        <div className="mx-4 mt-4 h-[62vh] min-h-[380px] overflow-hidden rounded-xl border border-rule lg:m-0 lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-none lg:border-0">
+        <div className="theme-dark mx-4 mt-4 h-[62vh] min-h-[380px] overflow-hidden rounded-2xl lg:m-0 lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-none lg:border-0">
           {map}
         </div>
       </section>
@@ -219,7 +219,7 @@ function ModeToggle({ mode, onChange }: { mode: MapMode; onChange: (m: MapMode) 
           role="radio"
           aria-checked={mode === m}
           onClick={() => onChange(m)}
-          className={`rounded-md px-2.5 py-1.5 transition-colors ${mode === m ? "bg-surface-2 text-white" : "text-ink-2 hover:text-ink"}`}
+          className={`rounded-md px-2.5 py-1.5 transition-colors ${mode === m ? "bg-surface-2 text-strong" : "text-ink-2 hover:text-ink"}`}
           title={m === "geographic" ? "Posições reais, em escala" : "Diagrama: centro ampliado, pontas comprimidas"}
         >
           {label}

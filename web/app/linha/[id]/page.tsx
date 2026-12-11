@@ -9,6 +9,7 @@ import { LineHoursPanel, SourceLink } from "@/components/line-hours";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LineRatings } from "@/components/ratings/line-ratings";
 import { RatingsProvider } from "@/components/ratings/ratings-provider";
+import { Panel } from "@/components/page-shell";
 import { LineBadge, StatusPill } from "@/components/status";
 import { Timeline, TimelineLegend } from "@/components/timeline";
 import {
@@ -49,11 +50,14 @@ export async function generateMetadata({ params }: PageProps<"/linha/[id]">): Pr
 export default function LinePage({ params }: PageProps<"/linha/[id]">) {
   return (
     <RatingsProvider supabase={publicSupabase()}>
-      <div className="mx-auto max-w-6xl space-y-6 px-4 pb-20 pt-6">
-        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
-          <LineDetail params={params} />
-        </Suspense>
-      </div>
+      <div className="dot-band theme-dark h-20 sm:h-24" aria-hidden="true" />
+      <Panel width="max-w-6xl">
+        <div className="space-y-6">
+          <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+            <LineDetail params={params} />
+          </Suspense>
+        </div>
+      </Panel>
     </RatingsProvider>
   );
 }
@@ -67,7 +71,7 @@ function Section({ title, text, children }: { title: string; text?: string; chil
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold tracking-tight text-white">{title}</h2>
+        <h2 className="text-lg font-semibold tracking-tight text-strong">{title}</h2>
         {text && <p className="mt-0.5 text-sm text-ink-2">{text}</p>}
       </div>
       {children}
@@ -109,7 +113,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
   return (
     <>
       <nav aria-label="Outras linhas" className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <Link href="/#linhas" className="inline-flex items-center gap-1 text-sm text-ink-2 transition hover:text-white">
+        <Link href="/#linhas" className="inline-flex items-center gap-1 text-sm text-ink-2 transition hover:text-strong">
           <ArrowLeft className="size-4" aria-hidden="true" /> Todas as linhas
         </Link>
         <ul className="flex flex-wrap gap-1.5">
@@ -120,7 +124,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
                 aria-current={l.line_id === id ? "page" : undefined}
                 aria-label={`Linha ${l.line_id} – ${l.line_name}`}
                 className={`block rounded-md transition ${
-                  l.line_id === id ? "ring-2 ring-white ring-offset-2 ring-offset-surface" : "opacity-50 hover:opacity-100"
+                  l.line_id === id ? "ring-2 ring-strong ring-offset-2 ring-offset-surface" : "opacity-50 hover:opacity-100"
                 }`}
               >
                 <LineBadge id={l.line_id} color={l.color_hex} size="sm" />
@@ -144,7 +148,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
             <LineBadge id={line.line_id} color={line.color_hex} size="lg" />
             <div className="min-w-0 space-y-1.5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-2">Linha {line.line_id}</p>
-              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{line.line_name}</h1>
+              <h1 className="text-3xl font-bold tracking-tight text-strong sm:text-4xl">{line.line_name}</h1>
               <StatusPill status={status} size="lg" />
               {detail && <p className="max-w-2xl text-ink">{detail}</p>}
               {line.status_since && !line.is_stale && (
@@ -218,7 +222,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="border-rule px-5 py-4 even:border-l sm:border-l sm:first:border-l-0 [&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-t-0">
       <dt className="text-xs text-ink-2">{label}</dt>
-      <dd className="mt-1 text-2xl font-bold tabular-nums text-white">{value}</dd>
+      <dd className="mt-1 text-2xl font-bold tabular-nums text-strong">{value}</dd>
       {hint && <dd className="mt-0.5 text-xs text-ink-2">{hint}</dd>}
     </div>
   );
@@ -230,7 +234,7 @@ function UnmonitoredLine({ line }: { line: NetworkLine }) {
   return (
     <>
       <nav aria-label="Voltar">
-        <Link href="/#linhas" className="inline-flex items-center gap-1 text-sm text-ink-2 transition hover:text-white">
+        <Link href="/#linhas" className="inline-flex items-center gap-1 text-sm text-ink-2 transition hover:text-strong">
           <ArrowLeft className="size-4" aria-hidden="true" /> Todas as linhas
         </Link>
       </nav>
@@ -242,14 +246,14 @@ function UnmonitoredLine({ line }: { line: NetworkLine }) {
               Linha {line.id}
               {line.operator && ` · ${line.operator}`}
             </p>
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{line.name}</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-strong sm:text-4xl">{line.name}</h1>
             <StatusPill status={null} size="lg" />
           </div>
         </div>
       </header>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card space-y-3 p-4" aria-labelledby="sem-fonte">
-          <h2 id="sem-fonte" className="text-sm font-semibold text-white">
+          <h2 id="sem-fonte" className="text-sm font-semibold text-strong">
             Por que não há situação ao vivo
           </h2>
           <p className="text-sm text-ink">
@@ -267,7 +271,7 @@ function UnmonitoredLine({ line }: { line: NetworkLine }) {
       </div>
       <section className="space-y-4" aria-labelledby="relatos-titulo">
         <div>
-          <h2 id="relatos-titulo" className="text-lg font-semibold tracking-tight text-white">
+          <h2 id="relatos-titulo" className="text-lg font-semibold tracking-tight text-strong">
             Está na Linha {line.id} agora? Conte como está.
           </h2>
           <p className="mt-0.5 text-sm text-ink-2">

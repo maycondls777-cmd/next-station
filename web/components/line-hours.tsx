@@ -50,7 +50,7 @@ export function LineHoursPanel({ lineId }: { lineId: number }) {
           <Clock className="size-4" />
         </span>
         <div className="min-w-0 space-y-1">
-          <h2 id={`horario-${lineId}`} className="text-sm font-semibold text-white">
+          <h2 id={`horario-${lineId}`} className="text-sm font-semibold text-strong">
             Horário de funcionamento
           </h2>
           <p className="text-sm text-ink">{hours.summary}</p>

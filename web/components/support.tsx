@@ -20,7 +20,7 @@ function PixBox() {
           <Heart className="size-4" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">Ajude a manter o Nextsampa no ar</p>
+          <p className="text-sm font-semibold text-strong">Ajude a manter o Nextsampa no ar</p>
           <p className="mt-0.5 text-sm text-ink-2">
             É gratuito e sem anúncios, mas servidor e domínio custam todo mês. Qualquer valor ajuda.
           </p>
@@ -122,7 +122,7 @@ export function WelcomeDialog() {
     <Shell dialogRef={ref} labelledBy="boas-vindas-titulo" onClose={remember}>
       <div className="pr-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-2">Bem-vindo</p>
-        <h2 id="boas-vindas-titulo" className="mt-1 text-xl font-bold tracking-tight text-white">
+        <h2 id="boas-vindas-titulo" className="mt-1 text-xl font-bold tracking-tight text-strong">
           O que é o Nextsampa
         </h2>
         <p className="mt-1 text-sm text-ink-2">
@@ -144,7 +144,7 @@ export function WelcomeDialog() {
       <button
         type="button"
         onClick={() => ref.current?.close()}
-        className="h-11 w-full rounded-lg border border-rule text-sm font-semibold text-white transition hover:bg-surface-2"
+        className="h-11 w-full rounded-lg border border-rule text-sm font-semibold text-strong transition hover:bg-surface-2"
       >
         Começar a usar
       </button>
@@ -168,7 +168,7 @@ export function DonateButton() {
         <span className="hidden sm:group-hover:inline sm:group-focus-visible:inline">Apoiar</span>
       </button>
       <Shell dialogRef={ref} labelledBy="apoiar-titulo">
-        <h2 id="apoiar-titulo" className="pr-8 text-lg font-semibold text-white">
+        <h2 id="apoiar-titulo" className="pr-8 text-lg font-semibold text-strong">
           Apoie o Nextsampa
         </h2>
         <PixBox />

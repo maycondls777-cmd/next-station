@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 
 export default function NetworkPage({ searchParams }: PageProps<"/rede">) {
   return (
-    <Suspense fallback={<NetworkSkeleton />}>
-      <Network searchParams={searchParams} />
-    </Suspense>
+    <div className="theme-light bg-surface">
+      <Suspense fallback={<NetworkSkeleton />}>
+        <Network searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }
 

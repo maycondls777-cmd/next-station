@@ -3,7 +3,8 @@ import { ShieldCheck, Timer, Users } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AlertsCard } from "@/components/home/alerts-card";
-import { Hero } from "@/components/home/hero";
+import { Hero, NetworkStats } from "@/components/home/hero";
+import { PageHero, Panel } from "@/components/page-shell";
 import { networkHeadline } from "@/components/home/network-headline";
 import { Panorama } from "@/components/home/panorama";
 import { LineCard } from "@/components/line-card";
@@ -30,7 +31,17 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <RatingsProvider supabase={publicSupabase()}>
-      <div className="mx-auto max-w-[1440px] space-y-14 px-4 pb-20 pt-6 sm:pt-8">
+      <PageHero
+        kicker="Metrô e CPTM · São Paulo"
+        title="São Paulo em movimento."
+        sub="Acompanhe a operação, planeje seus trajetos e receba alertas da rede metropolitana."
+      >
+        <Suspense fallback={<div className="mt-6 h-[74px] w-80 animate-pulse rounded-2xl bg-white/5" />}>
+          <Stats />
+        </Suspense>
+      </PageHero>
+      <Panel>
+      <div className="space-y-14">
         <Suspense fallback={<TopSkeleton />}>
           <Top />
         </Suspense>
@@ -47,7 +58,7 @@ export default function Home() {
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
             <div className="space-y-5 lg:pt-2">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-2">Avaliação dos passageiros</p>
-              <h2 id="avaliar-titulo" className="text-3xl font-bold tracking-tight text-balance text-white">
+              <h2 id="avaliar-titulo" className="text-3xl font-bold tracking-tight text-balance text-strong">
                 Está no trem? Conte como está.
               </h2>
               <p className="text-ink-2">
@@ -65,8 +76,13 @@ export default function Home() {
           </div>
         </section>
       </div>
+      </Panel>
     </RatingsProvider>
   );
+}
+
+async function Stats() {
+  return <NetworkStats stats={networkStats(await getNetwork())} />;
 }
 
 /** Topo no formato do painel: apresentação, mapa e planejador lado a lado. */
@@ -76,7 +92,7 @@ async function Top() {
     <PlannerProvider network={network}>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[300px_minmax(0,1fr)_340px]">
         <div className="order-1 lg:order-none lg:col-span-2 xl:col-span-1">
-          <Hero stats={networkStats(network)} head={networkHeadline(lines, health)} health={health} />
+          <Hero head={networkHeadline(lines, health)} health={health} />
         </div>
         <div className="order-3 min-w-0 lg:order-none">
           <NetworkExplorer
@@ -126,7 +142,7 @@ async function LinesSection() {
   return (
     <section id="linhas" className="scroll-mt-20 space-y-5" aria-labelledby="linhas-titulo">
       <div>
-        <h2 id="linhas-titulo" className="text-2xl font-bold tracking-tight text-white">
+        <h2 id="linhas-titulo" className="text-2xl font-bold tracking-tight text-strong">
           Status das linhas
         </h2>
         <p className="mt-1 text-sm text-ink-2">Situação oficial das operadoras. Toque numa linha para ver horário, histórico e avisos.</p>

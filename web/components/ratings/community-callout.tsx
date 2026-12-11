@@ -27,7 +27,7 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
             <HeartHandshake className="size-4" aria-hidden="true" />
             Precisamos de você
           </p>
-          <h2 id="comunidade-titulo" className="text-2xl font-bold tracking-tight text-balance text-white">
+          <h2 id="comunidade-titulo" className="text-2xl font-bold tracking-tight text-balance text-strong">
             Está nas linhas {list}? Conte como está agora.
           </h2>
           <p className="text-sm text-ink-2">
@@ -53,7 +53,7 @@ export function CommunityCallout({ lines }: { lines: RatableLine[] }) {
                 >
                   <LineBadge id={l.id} color={l.color} size="sm" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-white">
+                    <span className="block text-sm font-medium text-strong">
                       Linha {l.id} – {l.name}
                     </span>
                     <CrowdChip lineId={l.id} />

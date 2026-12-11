@@ -28,7 +28,7 @@ export function IncidentList({
             <StatusIcon icon={meta.icon} className={`mt-0.5 size-5 shrink-0 ${TONE_TEXT[meta.tone]}`} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <span className="font-semibold text-white">
+                <span className="font-semibold text-strong">
                   {meta.label}
                   {line && <span className="font-normal text-ink-2"> · {line.name}</span>}
                 </span>

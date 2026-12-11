@@ -39,7 +39,7 @@ export function OfflineRoutes() {
               className="flex w-full items-center gap-3 px-4 py-3 text-left"
             >
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-white">
+                <span className="flex items-center gap-1.5 text-sm font-medium text-strong">
                   <span className="truncate">{s.originName}</span>
                   <ArrowRight className="size-3.5 shrink-0 text-ink-2" aria-hidden="true" />
                   <span className="truncate">{s.destinationName}</span>

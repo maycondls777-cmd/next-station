@@ -85,7 +85,7 @@ export function ReportProblemButton() {
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <h2 id="reportar-titulo" className="text-lg font-semibold text-white">
+              <h2 id="reportar-titulo" className="text-lg font-semibold text-strong">
                 Reportar um problema
               </h2>
               <p className="mt-0.5 text-sm text-ink-2">Viu um erro, algo quebrado ou uma informação errada? Conte para a gente.</p>
@@ -101,12 +101,12 @@ export function ReportProblemButton() {
           </div>
 
           <fieldset className="flex flex-wrap gap-2">
-            <legend className="mb-2 text-sm font-medium text-white">O que aconteceu?</legend>
+            <legend className="mb-2 text-sm font-medium text-strong">O que aconteceu?</legend>
             {KINDS.map((k) => (
               <label
                 key={k.value}
                 className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-brand-2 ${
-                  kind === k.value ? "border-brand-2 bg-surface-2 text-white" : "border-rule text-ink-2 hover:bg-surface-2"
+                  kind === k.value ? "border-brand-2 bg-surface-2 text-strong" : "border-rule text-ink-2 hover:bg-surface-2"
                 }`}
               >
                 <input type="radio" name="kind" value={k.value} checked={kind === k.value} onChange={() => setKind(k.value)} className="sr-only" />
@@ -116,7 +116,7 @@ export function ReportProblemButton() {
           </fieldset>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-white">Descreva</span>
+            <span className="mb-1.5 block text-sm font-medium text-strong">Descreva</span>
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, MAX))}

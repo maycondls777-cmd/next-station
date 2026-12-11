@@ -32,7 +32,7 @@ export function Wordmark({ size = "md" }: { size?: "md" | "xl" }) {
   return (
     <span className={`inline-flex items-center ${xl ? "gap-3 sm:gap-4" : "gap-2.5"}`}>
       <LogoMark className={xl ? "h-10 w-auto sm:h-20" : "h-7 w-auto"} />
-      <span className={`font-bold tracking-tight text-white ${xl ? "text-[1.9rem] sm:text-6xl" : "text-lg"}`}>
+      <span className={`font-bold tracking-tight text-strong ${xl ? "text-[1.9rem] sm:text-6xl" : "text-lg"}`}>
         Nextsampa<span className={`text-brand-2 ${xl ? "" : "hidden sm:inline"}`}>.online</span>
       </span>
     </span>

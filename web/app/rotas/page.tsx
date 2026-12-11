@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHero, Panel } from "@/components/page-shell";
 import { NetworkExplorer } from "@/components/network/network-explorer";
 import { PlannerProvider } from "@/components/planner/planner-context";
 import { RoutePlanner } from "@/components/planner/route-planner";
@@ -15,16 +16,18 @@ export const metadata: Metadata = {
 
 export default function RoutesPage({ searchParams }: PageProps<"/rotas">) {
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-6">
-      <h1 className="text-2xl font-bold tracking-tight text-white">Rotas</h1>
-      <p className="mt-1 max-w-2xl text-sm text-ink-2">
-        Até três opções de trajeto entre estações do Metrô e da CPTM. Linhas paralisadas ficam fora do cálculo e linhas com
-        ocorrência aparecem sinalizadas.
-      </p>
-      <Suspense fallback={<div className="card mt-6 h-[640px] animate-pulse" />}>
-        <Planner searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <>
+      <PageHero
+        kicker="Metrô e CPTM"
+        title="Planeje sua viagem"
+        sub="Até três opções de trajeto entre estações. Linhas paralisadas ficam fora do cálculo e linhas com ocorrência aparecem sinalizadas."
+      />
+      <Panel>
+        <Suspense fallback={<div className="card h-[640px] animate-pulse" />}>
+          <Planner searchParams={searchParams} />
+        </Suspense>
+      </Panel>
+    </>
   );
 }
 
@@ -33,7 +36,7 @@ async function Planner({ searchParams }: { searchParams: PageProps<"/rotas">["se
   const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : null);
   return (
     <PlannerProvider network={network} initial={{ origin: one(params.origem), destination: one(params.destino) }}>
-      <div className="mt-6 grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div className="space-y-4">
           <RoutePlanner network={network} />
           <SavedRoutesCard network={network} />

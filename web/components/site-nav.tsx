@@ -50,8 +50,8 @@ export function SiteNav() {
           aria-current={active ? "page" : undefined}
           className={
             mobile
-              ? `block rounded-lg px-3 py-2.5 text-base ${active ? "bg-surface-2 text-white" : "text-ink"}`
-              : `rounded-lg px-2.5 py-2 transition-colors ${active ? "text-white" : "text-ink-2 hover:text-white"}`
+              ? `block rounded-lg px-3 py-2.5 text-base ${active ? "bg-surface-2 text-strong" : "text-ink"}`
+              : `rounded-lg px-2.5 py-2 transition-colors ${active ? "text-strong" : "text-ink-2 hover:text-strong"}`
           }
         >
           {item.label}

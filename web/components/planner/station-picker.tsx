@@ -55,7 +55,7 @@ export function StationPicker({
         {label}
       </label>
       <span
-        className={`pointer-events-none absolute left-2.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full text-[10px] font-bold ${
+        className={`pointer-events-none absolute left-3.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full text-[10px] font-bold ${
           marker === "A" ? "border-2 border-brand-2 text-ink" : "bg-brand-2 text-surface"
         }`}
         aria-hidden="true"
@@ -81,7 +81,7 @@ export function StationPicker({
         }}
         onBlur={() => setQuery(null)}
         onKeyDown={onKeyDown}
-        className="h-11 w-full rounded-lg border border-rule bg-surface pl-10 pr-9 text-sm outline-none transition-colors placeholder:text-ink-2 focus:border-brand-2 focus:ring-2 focus:ring-brand/30"
+        className="h-12 w-full rounded-2xl border border-rule bg-surface/70 pl-11 pr-9 text-sm outline-none transition-colors placeholder:text-ink-2 focus:border-brand-2 focus:ring-2 focus:ring-brand/30"
       />
       {value && query === null && (
         <button

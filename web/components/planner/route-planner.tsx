@@ -10,7 +10,14 @@ import { usePlanner } from "./planner-context";
 import { useSavedRoutes } from "./saved-routes";
 import { RouteSteps } from "./route-steps";
 import { StationPicker } from "./station-picker";
+import { RouteStrip, transfersLabel } from "./route-ticket";
 
+
+const SHORT_PREF: Record<RoutePreference, string> = {
+  fastest: "Mais rápida",
+  fewer_transfers: "Menos baldeações",
+  avoid_issues: "Evitar ocorrências",
+};
 
 export function RoutePlanner({ network }: { network: Network }) {
   const p = usePlanner()!;
@@ -19,7 +26,7 @@ export function RoutePlanner({ network }: { network: Network }) {
 
   return (
     <section className="card p-4" aria-labelledby="planejar-titulo">
-      <h2 id="planejar-titulo" className="text-base font-semibold text-white">
+      <h2 id="planejar-titulo" className="text-base font-semibold text-strong">
         Planejar rota
       </h2>
       <form
@@ -36,31 +43,40 @@ export function RoutePlanner({ network }: { network: Network }) {
             type="button"
             onClick={p.swap}
             disabled={!p.origin && !p.destination}
-            className="absolute -right-1 top-1/2 z-10 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-rule bg-surface-1 text-ink-2 hover:text-white disabled:opacity-40"
+            className="absolute -right-1 top-1/2 z-10 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-rule bg-surface-1 text-ink-2 hover:text-strong disabled:opacity-40"
             aria-label="Inverter origem e destino"
             title="Inverter origem e destino"
           >
             <ArrowDownUp className="size-4" />
           </button>
         </div>
-        <label className="flex items-center gap-2 text-sm text-ink-2">
-          <span className="shrink-0">Preferência</span>
-          <select
-            value={p.preference}
-            onChange={(e) => p.setPreference(e.target.value as RoutePreference)}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-rule bg-surface px-2 text-sm text-ink outline-none focus:border-brand-2"
-          >
+        <fieldset>
+          <legend className="mb-1.5 text-xs font-medium text-ink-2">Preferência</legend>
+          <div className="grid grid-cols-3 gap-1 rounded-full border border-rule bg-surface/70 p-1">
             {(Object.keys(ROUTE_PREFERENCES) as RoutePreference[]).map((k) => (
-              <option key={k} value={k}>
-                {ROUTE_PREFERENCES[k]}
-              </option>
+              <label
+                key={k}
+                className={`flex min-h-9 cursor-pointer items-center justify-center rounded-full px-2 text-center text-[11px] font-semibold leading-tight transition has-focus-visible:ring-2 has-focus-visible:ring-focus ${
+                  p.preference === k ? "bg-brand text-white shadow-sm" : "text-ink-2 hover:text-ink"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="preferencia"
+                  value={k}
+                  checked={p.preference === k}
+                  onChange={() => p.setPreference(k)}
+                  className="sr-only"
+                />
+                {SHORT_PREF[k]}
+              </label>
             ))}
-          </select>
-        </label>
+          </div>
+        </fieldset>
         <button
           type="submit"
           disabled={!canSearch}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand text-sm font-semibold text-white transition hover:bg-brand-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-sm font-semibold text-white transition hover:bg-brand-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {p.status === "loading" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Search className="size-4" aria-hidden="true" />}
           Buscar rota
@@ -85,10 +101,10 @@ export function RoutePlanner({ network }: { network: Network }) {
               </p>
             ) : (
               <>
-                <ul className="space-y-2" aria-label="Opções de trajeto">
+                <ul className="space-y-3" aria-label="Opções de trajeto">
                   {p.result.options.map((o, i) => (
                     <li key={i}>
-                      <OptionCard option={o} network={network} selected={i === p.selected} onSelect={() => p.select(i)} />
+                      <OptionCard option={o} network={network} from={p.result!.origin.name} to={p.result!.destination.name} selected={i === p.selected} onSelect={() => p.select(i)} />
                     </li>
                   ))}
                 </ul>
@@ -145,48 +161,63 @@ export function RoutePlanner({ network }: { network: Network }) {
 function OptionCard({
   option,
   network,
+  from,
+  to,
   selected,
   onSelect,
 }: {
   option: RouteSearchOption;
   network: Network;
+  from: string;
+  to: string;
   selected: boolean;
   onSelect: () => void;
 }) {
+  const stops = option.steps.reduce((n, s) => n + (s.kind === "ride" ? s.stops : 0), 0);
   return (
-    <div className={`rounded-xl border ${selected ? "border-brand-2 bg-surface-2/60" : "border-rule"}`}>
-      <button type="button" onClick={onSelect} aria-pressed={selected} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
-        <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-medium uppercase tracking-wider text-brand-2">{option.labels.join(" · ")}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-1">
-            {option.lines.map((l) => (
-              <Chip key={l.id} id={l.id} color={l.color} />
-            ))}
-            {option.lines.length === 0 && <Footprints className="size-4 text-ink-2" aria-label="A pé" />}
+    <div className="ticket" data-selected={selected} style={{ "--cut": "116px" } as React.CSSProperties}>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={selected}
+        aria-label={`${option.labels.join(", ")}: ${option.minutes} minutos, ${transfersLabel(option.transfers)}`}
+        className="block h-[116px] w-full rounded-t-2xl px-4 pt-3 text-left"
+      >
+        <span className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-2">
+          <span className="truncate">{option.labels.join(" · ")}</span>
+          <span className="shrink-0 font-medium normal-case tracking-normal text-ink-2">
+            {stops} {stops === 1 ? "parada" : "paradas"}
           </span>
         </span>
-        <span className="shrink-0 text-right">
-          <span className="block text-lg font-semibold tabular-nums text-white">{option.minutes} min</span>
-          <span className="block text-xs text-ink-2">
-            {option.transfers === 0 ? "sem baldeação" : option.transfers === 1 ? "1 baldeação" : `${option.transfers} baldeações`}
-          </span>
+        <span className="mt-1.5 block">
+          <RouteStrip from={from} to={to} caption={`${option.minutes} min`} sub={transfersLabel(option.transfers)} />
         </span>
       </button>
-      {selected && (
-        <div className="space-y-2 border-t border-rule px-3 py-2.5">
-          <RouteSteps steps={option.steps} colorOf={(id) => network.lines.find((l) => l.id === id)?.color ?? "#888"} />
-          {option.warnings.length > 0 && (
-            <ul className="space-y-1 text-xs text-warning">
-              {option.warnings.map((w) => (
-                <li key={w} className="flex gap-1.5">
-                  <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-                  {w}
-                </li>
-              ))}
-            </ul>
-          )}
+      <span className="ticket-perf" aria-hidden="true" />
+      <div className="space-y-2.5 px-4 pb-3 pt-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[11px] font-medium text-ink-2">Linhas</span>
+          {option.lines.map((l) => (
+            <Chip key={l.id} id={l.id} color={l.color} />
+          ))}
+          {option.lines.length === 0 && <Footprints className="size-4 text-ink-2" aria-label="A pé" />}
         </div>
-      )}
+        {selected && (
+          <>
+            <RouteSteps steps={option.steps} colorOf={(id) => network.lines.find((l) => l.id === id)?.color ?? "#888"} />
+            {option.warnings.length > 0 && (
+              <ul className="space-y-1 text-xs text-warning">
+                {option.warnings.map((w) => (
+                  <li key={w} className="flex gap-1.5">
+                    <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+                    {w}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

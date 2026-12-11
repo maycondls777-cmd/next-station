@@ -18,7 +18,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Atalhos"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-surface/70 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-surface/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden print:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {ITEMS.map(({ href, label, icon: Icon, match }) => {
@@ -29,7 +29,7 @@ export function BottomNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                  active ? "text-white" : "text-ink-2 hover:text-ink"
+                  active ? "text-strong" : "text-ink-2 hover:text-ink"
                 }`}
               >
                 <Icon className={`size-5 ${active ? "text-brand-2" : ""}`} aria-hidden="true" />

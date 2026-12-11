@@ -40,7 +40,7 @@ export function StationIndex({
       <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((s) => (
           <li key={s.id} className="border-b border-rule">
-            <Link href={`/rede?estacao=${s.id}`} className="flex items-center gap-2 py-2.5 text-sm hover:text-white">
+            <Link href={`/rede?estacao=${s.id}`} className="flex items-center gap-2 py-2.5 text-sm hover:text-strong">
               <span className="flex shrink-0 gap-0.5">
                 {s.lines.map((l) => (
                   <Chip key={l} id={l} color={colors[l]} small />

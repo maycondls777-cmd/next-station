@@ -48,7 +48,7 @@ const BADGE_SIZE = {
 export function LineBadge({ id, color, size = "md" }: { id: number; color: string; size?: keyof typeof BADGE_SIZE }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center font-bold tabular-nums ring-1 ring-inset ring-white/15 ${BADGE_SIZE[size]}`}
+      className={`inline-flex shrink-0 items-center justify-center font-bold tabular-nums ring-1 ring-inset ring-black/10 ${BADGE_SIZE[size]}`}
       style={{ backgroundColor: color, color: inkFor(color) }}
       aria-label={`Linha ${id}`}
     >
