@@ -9,6 +9,7 @@ import { ReportProblemButton } from "@/components/report-problem";
 import { REPORT_EMAIL } from "@/lib/contact";
 import { SiteNav } from "@/components/site-nav";
 import { BottomNav } from "@/components/bottom-nav";
+import { AgendaPopup } from "@/components/agenda-popup";
 import { DonateButton, WelcomeDialog } from "@/components/support";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -95,6 +96,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <DonateButton />
         <ReportProblemButton />
         <WelcomeDialog />
+        <AgendaPopup />
         <BottomNav />
         <ServiceWorkerRegister />
       </body>

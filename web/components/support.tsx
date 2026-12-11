@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 // do banco da pessoa, o site não processa nada.
 
 export const PIX_KEY = "bef7de5d-bc94-4d59-a771-263e82f2d568";
-const SEEN_KEY = "nextsampa:boas-vindas";
+export const SEEN_KEY = "nextsampa:boas-vindas";
 
 function PixBox() {
   const [copied, setCopied] = useState(false);
@@ -58,21 +58,23 @@ function PixBox() {
   );
 }
 
-function Shell({
+export function Shell({
   dialogRef,
   labelledBy,
   onClose,
+  width = "w-[min(32rem,calc(100%-2rem))]",
   children,
 }: {
   dialogRef: React.RefObject<HTMLDialogElement | null>;
   labelledBy: string;
   onClose?: () => void;
+  width?: string;
   children: React.ReactNode;
 }) {
   return (
     <dialog
       ref={dialogRef}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-rule bg-surface-1 p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      className={`m-auto max-h-[calc(100dvh-2rem)] ${width} overflow-y-auto rounded-2xl border border-rule bg-surface-1 p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm`}
       aria-labelledby={labelledBy}
       onClose={onClose}
     >
