@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Heart, MapPinned, Radio, Route, Users, X } from "lucide-react";
+import { Check, Copy, Heart, MapPinned, Radio, Route, ShieldCheck, Users, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 // Boas-vindas no primeiro acesso (o que é o Nextsampa e pedido de apoio) e o
@@ -11,47 +11,87 @@ import { useEffect, useRef, useState } from "react";
 export const PIX_KEY = "bef7de5d-bc94-4d59-a771-263e82f2d568";
 export const SEEN_KEY = "nextsampa:boas-vindas";
 
+const PIX_STEPS = ["Copie a chave", "No app do banco, vá em Pix › Pagar com chave", "Cole, confira o destinatário e escolha o valor"];
+
 function PixBox() {
   const [copied, setCopied] = useState(false);
+  const [shown, setShown] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(PIX_KEY);
+      setCopied(true);
+    } catch {
+      // sem acesso à área de transferência: mostra a chave para copiar à mão
+      setShown(true);
+    }
+  };
+
   return (
-    <div className="space-y-3 rounded-xl border border-rule bg-surface/60 p-3.5 sm:p-4">
-      <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-brand-2" aria-hidden="true">
-          <Heart className="size-4" />
+    <div className="overflow-hidden rounded-xl border border-rule bg-surface/60">
+      <div className="flex items-start gap-3 p-4">
+        <span
+          className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#ff7a92] to-[#e0466a] text-white shadow-[0_8px_18px_-10px_#ff5c7c]"
+          aria-hidden="true"
+        >
+          <Heart className="size-[18px] fill-white/25" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-strong">Ajude a manter o Nextsampa no ar</p>
+          <p className="text-[15px] font-semibold text-strong">Ajude a manter o Nextsampa no ar</p>
           <p className="mt-0.5 text-sm text-ink-2">
             É gratuito e sem anúncios, mas servidor e domínio custam todo mês. Qualquer valor ajuda.
           </p>
         </div>
       </div>
-      <div>
-        <p className="mb-1.5 text-xs font-medium text-ink-2">Chave Pix (aleatória)</p>
-        <div className="flex items-stretch gap-2">
-          <code className="min-w-0 flex-1 select-all truncate rounded-lg border border-rule bg-surface px-3 py-2.5 font-mono text-[13px] text-ink">
-            {PIX_KEY}
-          </code>
+
+      <div className="space-y-3 border-t border-rule bg-surface-1/40 p-4">
+        <ol className="space-y-1.5">
+          {PIX_STEPS.map((step, i) => (
+            <li key={step} className="flex items-center gap-2.5 text-[13px] text-ink">
+              <span
+                className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold tabular-nums ${
+                  copied && i === 0 ? "bg-good text-white" : "bg-surface-2 text-ink-2"
+                }`}
+                aria-hidden="true"
+              >
+                {copied && i === 0 ? <Check className="size-3" /> : i + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+
+        <button
+          type="button"
+          onClick={copy}
+          className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white transition ${
+            copied ? "bg-good/90 hover:bg-good" : "bg-brand hover:bg-brand-2"
+          }`}
+        >
+          {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+          {copied ? "Chave Pix copiada" : "Copiar chave Pix"}
+        </button>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="size-3.5 text-good" aria-hidden="true" />
+            O pagamento é feito no app do seu banco.
+          </span>
           <button
             type="button"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(PIX_KEY);
-                setCopied(true);
-              } catch {
-                setCopied(false);
-              }
-            }}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-2"
+            onClick={() => setShown((v) => !v)}
+            aria-expanded={shown}
+            className="font-medium text-brand-2 underline-offset-2 hover:underline"
           >
-            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-            {copied ? "Copiada" : "Copiar"}
+            {shown ? "Ocultar chave" : "Ver chave"}
           </button>
         </div>
-        <p className="mt-2 text-xs text-ink-2" aria-live="polite">
-          {copied
-            ? "Chave copiada. Abra o app do seu banco, escolha Pix › Pagar com chave e cole."
-            : "No app do seu banco: Pix › Pagar com chave. Confira o destinatário antes de confirmar."}
+        {shown && (
+          <code className="block select-all break-all rounded-lg border border-rule bg-surface px-3 py-2 text-center font-mono text-[12px] text-ink">
+            {PIX_KEY}
+          </code>
+        )}
+        <p className="sr-only" aria-live="polite">
+          {copied ? "Chave Pix copiada para a área de transferência." : ""}
         </p>
       </div>
     </div>
