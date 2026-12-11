@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { brl } from "@/lib/fares";
 import { ArrowDownUp, Bookmark, BookmarkCheck, Footprints, Loader2, Search, TriangleAlert } from "lucide-react";
 import type { Network } from "@/lib/network";
 import type { RouteSearchOption } from "@/lib/route-search";
@@ -11,7 +13,6 @@ import { useSavedRoutes } from "./saved-routes";
 import { RouteSteps } from "./route-steps";
 import { StationPicker } from "./station-picker";
 import { RouteStrip, transfersLabel } from "./route-ticket";
-
 
 const SHORT_PREF: Record<RoutePreference, string> = {
   fastest: "Mais rápida",
@@ -187,6 +188,7 @@ function OptionCard({
           <span className="truncate">{option.labels.join(" · ")}</span>
           <span className="shrink-0 font-medium normal-case tracking-normal text-ink-2">
             {stops} {stops === 1 ? "parada" : "paradas"}
+            {option.fare && <span className="ml-1.5 font-semibold tabular-nums text-strong">· {brl(option.fare.cents)}</span>}
           </span>
         </span>
         <span className="mt-1.5 block">
@@ -205,6 +207,7 @@ function OptionCard({
         {selected && (
           <>
             <RouteSteps steps={option.steps} colorOf={(id) => network.lines.find((l) => l.id === id)?.color ?? "#888"} />
+            {option.fare && <FareNote fare={option.fare} />}
             {option.warnings.length > 0 && (
               <ul className="space-y-1 text-xs text-warning">
                 {option.warnings.map((w) => (
@@ -218,6 +221,30 @@ function OptionCard({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Valor da passagem do trajeto, com o Madrugador e as regras de horário. */
+function FareNote({ fare }: { fare: NonNullable<RouteSearchOption["fare"]> }) {
+  return (
+    <div className="rounded-xl border border-rule bg-surface-1/60 px-3 py-2.5 text-xs">
+      <p className="flex items-baseline justify-between gap-2">
+        <span className="font-medium text-ink">Passagem</span>
+        <span className="text-sm font-semibold tabular-nums text-strong">{brl(fare.cents)}</span>
+      </p>
+      <p className="mt-0.5 text-ink-2">
+        Uma tarifa para o trajeto todo nos trilhos. Com Bilhete Único entre 4h e 5h35: {brl(fare.earlyCents)}.
+      </p>
+      {fare.notes.map((n) => (
+        <p key={n} className="mt-1 flex gap-1.5 text-warning">
+          <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+          {n}
+        </p>
+      ))}
+      <Link href="/tarifas" className="mt-1.5 inline-block font-medium text-brand hover:underline">
+        Calcular o gasto do mês
+      </Link>
     </div>
   );
 }

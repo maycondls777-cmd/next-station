@@ -3,6 +3,8 @@
 
 import { ROUTE_PREFERENCES, type LineCondition, type RoutePlan, type RoutePreference } from "./routing.ts";
 import type { Network } from "./network.ts";
+import { FARE } from "./fares.ts";
+import { transfersAt } from "./operating-hours.ts";
 
 export interface RouteSearchInput {
   origin: string;
@@ -70,6 +72,17 @@ export interface RouteSearchOption {
   lines: RouteSearchLine[];
   steps: RouteSearchStep[];
   warnings: string[];
+  /** Tarifa do trajeto nos trilhos; null quando não há trecho de trem. */
+  fare: RouteFare | null;
+}
+
+export interface RouteFare {
+  /** Tarifa unitária, em centavos: uma por viagem nas integrações gratuitas. */
+  cents: number;
+  /** Com Bilhete Único, entre 4h e 5h35 (Madrugador). */
+  earlyCents: number;
+  /** Baldeações em que a transferência gratuita tem horário restrito. */
+  notes: string[];
 }
 
 export interface RouteSearchResult {
@@ -131,7 +144,29 @@ export function describePlan(
     if (unknown.length) warnings.push(`Sem situação oficial agora: ${unknown.join(", ")}.`);
     if (r.changes.some((c) => c.kind === "walk")) warnings.push("Inclui trecho a pé entre estações (tempo estimado).");
 
+    // Nas integrações dentro dos trilhos paga-se uma tarifa só. Onde a
+    // transferência gratuita tem horário (ex.: Tatuapé), mostra a regra.
+    const notes: string[] = [];
+    for (const c of r.changes) {
+      for (const rule of transfersAt(c.at, [c.fromLine, c.toLine])) {
+        if (!rule.limited) continue;
+        // As regras de horário são da passagem Metrô ↔ linha da regra: um lado
+        // tem de ser a linha da regra e o outro, uma linha de metrô.
+        const other = rule.lines.includes(c.fromLine) ? c.toLine : rule.lines.includes(c.toLine) ? c.fromLine : null;
+        if (other === null || network.lines.find((l) => l.id === other)?.mode !== "metro") continue;
+        // "Bloqueio de transferência gratuita Metrô ↔ Linha 11: seg. a sex. ..." →
+        // "Tatuapé: transferência gratuita Metrô ↔ Linha 11 só seg. a sex. ..."
+        const m = rule.text.match(/^Bloqueio de transferência gratuita (.+?): (.+)$/);
+        const name = network.stations[c.at]?.name ?? c.at;
+        const note = m ? `${name}: transferência gratuita ${m[1]} só ${m[2]} Fora disso, confira a cobrança no local.` : `${name}: ${rule.text}`;
+        if (!notes.includes(note)) notes.push(note);
+      }
+    }
+    const fare: RouteFare | null =
+      r.legs.length > 0 ? { cents: FARE.unitario, earlyCents: FARE.madrugador, notes } : null;
+
     return {
+      fare,
       labels: r.labels,
       minutes: Math.round(r.seconds / 60),
       seconds: Math.round(r.seconds),

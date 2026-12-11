@@ -79,3 +79,45 @@ describe("describePlan", () => {
     expect(out.excludedLines.map((l) => [l.id, l.status])).toEqual([[2, "Paralisada"]]);
   });
 });
+
+describe("tarifa do trajeto", () => {
+  it("uma tarifa unitária para o trajeto todo, com o Madrugador", () => {
+    const plan = planRoutes(network, "a", "d", { conditions });
+    const out = describePlan(plan, { origin: "a", destination: "d", preference: "fastest" }, network, conditions);
+    expect(out.options[0].fare).toEqual({ cents: 540, earlyCents: 478, notes: [] });
+  });
+
+  it("avisa quando a transferência gratuita tem horário (Tatuapé, 3 ↔ 11)", () => {
+    const sp: Network = {
+      stations: Object.fromEntries(
+        [station("carrao", 0, [3]), station("tatuape", 1, [3, 11]), station("engenheiro-goulart", 2, [11])].map((s) => [s.id, s]),
+      ),
+      lines: [
+        { id: 3, name: "Vermelha", color: "#f00", operator: null, mode: "metro", stations: ["carrao", "tatuape"] },
+        { id: 11, name: "Coral", color: "#f80", operator: null, mode: "train", stations: ["tatuape", "engenheiro-goulart"] },
+      ],
+    };
+    const plan = planRoutes(sp, "carrao", "engenheiro-goulart", {});
+    const fare = describePlan(plan, { origin: "carrao", destination: "engenheiro-goulart", preference: "fastest" }, sp, {}).options[0].fare!;
+    expect(fare.cents).toBe(540);
+    expect(fare.notes).toHaveLength(1);
+    expect(fare.notes[0]).toMatch(/^TATUAPE: transferência gratuita Metrô ↔ Linha 11 só seg\. a sex\. 10h às 17h e 20h à 0h/);
+  });
+});
+
+describe("tarifa: baldeação só entre trens", () => {
+  it("não aplica a regra Metrô ↔ linha numa troca 12 → 11", () => {
+    const sp: Network = {
+      stations: Object.fromEntries(
+        [station("bras", 0, [12]), station("tatuape", 1, [11, 12]), station("guaianases", 2, [11])].map((s) => [s.id, s]),
+      ),
+      lines: [
+        { id: 12, name: "Safira", color: "#00f", operator: null, mode: "train", stations: ["bras", "tatuape"] },
+        { id: 11, name: "Coral", color: "#f80", operator: null, mode: "train", stations: ["tatuape", "guaianases"] },
+      ],
+    };
+    const plan = planRoutes(sp, "bras", "guaianases", {});
+    const fare = describePlan(plan, { origin: "bras", destination: "guaianases", preference: "fastest" }, sp, {}).options[0].fare!;
+    expect(fare.notes).toEqual([]);
+  });
+});

@@ -228,6 +228,8 @@ export interface TransferRule {
   lines: number[];
   text: string;
   source: Source;
+  /** A transferência gratuita não vale em todo o horário de operação. */
+  limited?: boolean;
 }
 
 const window = (weekday: string, saturday: string, sunday: string) =>
@@ -275,6 +277,7 @@ export const TRANSFERS: TransferRule[] = [
     lines: [line],
     text: `Bloqueio de transferência gratuita Metrô ↔ Linha ${line}: ${window(wd, sat, sun)}.`,
     source: SOURCES.metroHorarios,
+    limited: wd !== STD || sat !== STD || sun !== STD,
   })),
   {
     stations: [],
