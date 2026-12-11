@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Bike, Dog, HandHeart, Info, PackageSearch, ParkingSquare, Scooter, UsersRound, type LucideIcon } from "lucide-react";
 import { PageHero, Panel } from "@/components/page-shell";
+import { NotchedCard } from "@/components/ui/notched-card";
 import { LineBadge } from "@/components/status";
 import { getNetwork } from "@/lib/data";
 import { GUIDE, GUIDE_CHECKED, GUIDE_SOURCES } from "@/lib/passenger-guide";
@@ -37,18 +38,29 @@ export default async function GuidePage() {
         sub="Bicicleta, patinete, animais, achados e perdidos e atendimento preferencial: as regras de cada operadora, resumidas e com o link da fonte oficial."
       >
         <nav aria-label="Assuntos do guia" className="mt-8">
-          <ul className="flex flex-wrap gap-2">
+          <ul className="-mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4 xl:grid-cols-7">
             {GUIDE.map((s) => {
               const Icon = ICONS[s.id] ?? Info;
               return (
-                <li key={s.id}>
-                  <a
+                <li key={s.id} className="w-40 shrink-0 snap-start sm:w-auto">
+                  <NotchedCard
                     href={`#${s.id}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0b1838]/70 px-3.5 py-2 text-sm font-medium text-strong backdrop-blur transition hover:border-white/25 hover:bg-[#0e1d45]"
-                  >
-                    <Icon className="size-4 text-brand-2" aria-hidden="true" />
-                    {s.title}
-                  </a>
+                    title={s.title}
+                    size="sm"
+                    coverClassName="bg-gradient-to-br from-[#13265a] to-[#0a1430] ring-1 ring-inset ring-white/10"
+                    cover={
+                      <>
+                        <Icon
+                          aria-hidden="true"
+                          strokeWidth={1.5}
+                          className="absolute -left-3 -top-3 size-24 text-[#4d8dff] opacity-[0.12] transition-transform duration-500 group-hover:scale-110"
+                        />
+                        <span className="absolute left-3 top-3 grid size-10 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15 backdrop-blur-sm">
+                          <Icon className="size-5 text-[#7fb0ff]" aria-hidden="true" />
+                        </span>
+                      </>
+                    }
+                  />
                 </li>
               );
             })}
