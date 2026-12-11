@@ -72,7 +72,7 @@ export function ReportProblemButton() {
 
       <dialog
         ref={ref}
-        className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl border border-rule bg-surface-1 p-0 text-ink backdrop:bg-black/60"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-rule bg-surface-1 p-0 text-ink backdrop:bg-black/60"
         aria-labelledby="reportar-titulo"
         onClose={() => setCopied(false)}
       >
@@ -93,10 +93,10 @@ export function ReportProblemButton() {
             <button
               type="button"
               onClick={() => ref.current?.close()}
-              className="grid size-8 shrink-0 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink"
+              className="grid size-8 shrink-0 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
               aria-label="Fechar"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -118,12 +118,13 @@ export function ReportProblemButton() {
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium text-strong">Descreva</span>
             <textarea
+              name="descricao"
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, MAX))}
               rows={5}
               required
-              placeholder="Ex.: no planejador, a rota de Tatuapé para Luz não aparece."
-              className="w-full resize-y rounded-lg border border-rule bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-2/70 focus:border-brand-2 focus:outline-none"
+              placeholder="Ex.: no planejador, a rota de Tatuapé para Luz não aparece…"
+              className="w-full resize-y rounded-lg border border-rule bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-2/70 focus:outline-none focus-visible:border-brand-2 focus-visible:ring-2 focus-visible:ring-brand-2/40"
             />
             <span className="mt-1 block text-right text-[11px] text-ink-2">
               {text.length}/{MAX}
@@ -137,19 +138,24 @@ export function ReportProblemButton() {
 
           <div className="space-y-2 border-t border-rule pt-4">
             <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={ready ? mailto() : undefined}
-                aria-disabled={!ready}
-                onClick={(e) => {
-                  if (!ready) e.preventDefault();
-                }}
-                className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition ${
-                  ready ? "bg-brand text-white hover:bg-brand-2" : "cursor-not-allowed bg-surface-2 text-ink-2"
-                }`}
-              >
-                <Mail className="size-4" aria-hidden="true" />
-                Enviar por e-mail
-              </a>
+              {ready ? (
+                <a
+                  href={mailto()}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1"
+                >
+                  <Mail className="size-4" aria-hidden="true" />
+                  Enviar por e-mail
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-lg bg-surface-2 px-4 text-sm font-semibold text-ink-2"
+                >
+                  <Mail className="size-4" aria-hidden="true" />
+                  Enviar por e-mail
+                </button>
+              )}
               <button
                 type="button"
                 disabled={!ready}
@@ -162,7 +168,7 @@ export function ReportProblemButton() {
                     setCopied(false);
                   }
                 }}
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-rule px-3 text-sm text-ink hover:bg-surface-2 disabled:cursor-not-allowed disabled:text-ink-2"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-rule px-3 text-sm text-ink hover:bg-surface-2 disabled:cursor-not-allowed disabled:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
               >
                 <Copy className="size-4" aria-hidden="true" />
                 {copied ? "Copiado" : "Copiar texto"}

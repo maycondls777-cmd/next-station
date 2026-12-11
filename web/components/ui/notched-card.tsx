@@ -56,18 +56,18 @@ export function NotchedCard({ href, title, sub, cover, size = "md", coverClassNa
         </div>
         <span
           aria-hidden
-          className="absolute bottom-0 right-0 flex items-center justify-center rounded-full bg-secondary text-secondary-foreground ring-1 ring-white/10 transition-[background-color,color,scale] duration-300 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:bg-primary group-focus-visible:text-primary-foreground"
+          className="absolute bottom-0 right-0 flex items-center justify-center rounded-full bg-secondary text-secondary-foreground ring-1 ring-white/10 transition-[background-color,color,scale] duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:bg-primary group-focus-visible:text-primary-foreground"
           style={{ width: disc, height: disc }}
         >
           <ArrowUpRight
             className={cn(
-              "transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5",
+              "transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0",
               size === "sm" ? "size-4" : "size-5",
             )}
           />
         </span>
       </div>
-      <span className={cn("block font-semibold tracking-tight text-strong", size === "sm" ? "mt-3 text-[15px]" : "mt-4 text-xl")}>
+      <span className={cn("block text-balance font-semibold tracking-tight text-strong", size === "sm" ? "mt-3 text-[15px]" : "mt-4 text-xl")}>
         {title}
       </span>
       {sub && <span className="mt-0.5 block text-xs leading-relaxed text-ink-2">{sub}</span>}

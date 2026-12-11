@@ -3,7 +3,7 @@
 import { Bell, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const ITEMS = [
   { href: "/", label: "Início" },
@@ -29,10 +29,12 @@ function StationSearch({ className = "" }: { className?: string }) {
       <input
         type="search"
         name="q"
-        placeholder="Buscar estação"
+        placeholder="Buscar estação…"
+        autoComplete="off"
+        spellCheck={false}
         aria-label="Buscar estação"
         maxLength={60}
-        className="h-9 w-full rounded-lg border border-rule bg-surface-1 pl-9 pr-3 text-sm outline-none placeholder:text-ink-2 focus:border-brand-2"
+        className="h-9 w-full rounded-lg border border-rule bg-surface-1 pl-9 pr-3 text-sm outline-none placeholder:text-ink-2 focus-visible:border-brand-2 focus-visible:ring-2 focus-visible:ring-brand-2/40"
       />
     </form>
   );
@@ -41,6 +43,19 @@ function StationSearch({ className = "" }: { className?: string }) {
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Esc fecha o menu móvel e devolve o foco ao botão que o abriu.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   const link = (mobile: boolean) =>
     ITEMS.map((item) => {
       const active = isActive(pathname, item.href);
@@ -80,14 +95,15 @@ export function SiteNav() {
         <Bell className="size-5" aria-hidden="true" />
       </Link>
       <button
+        ref={toggleRef}
         type="button"
-        className="ml-auto grid size-10 place-items-center rounded-lg text-ink hover:bg-surface-2 md:ml-2 lg:hidden"
+        className="ml-auto grid size-10 place-items-center rounded-lg text-ink hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2 md:ml-2 lg:hidden"
         aria-expanded={open}
         aria-controls="menu-movel"
         aria-label={open ? "Fechar menu" : "Abrir menu"}
         onClick={() => setOpen((v) => !v)}
       >
-        {open ? <X className="size-5" /> : <Menu className="size-5" />}
+        {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
       </button>
       {open && (
         <div id="menu-movel" className="absolute inset-x-0 top-full border-b border-rule bg-surface px-4 pb-4 pt-2 lg:hidden">

@@ -131,6 +131,7 @@
   --color-muted-foreground: var(--ink-2);
   --color-border: var(--rule);
   --color-ring: var(--focus);
+  --color-focus: var(--focus);
   --color-primary: var(--brand);
   --color-primary-foreground: #ffffff;
   --color-secondary: var(--surface-2);

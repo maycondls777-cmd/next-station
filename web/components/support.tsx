@@ -65,7 +65,7 @@ function PixBox() {
           onClick={copy}
           className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white transition ${
             copied ? "bg-good/90 hover:bg-good" : "bg-brand hover:bg-brand-2"
-          }`}
+          } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1`}
         >
           {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
           {copied ? "Chave Pix copiada" : "Copiar chave Pix"}
@@ -80,7 +80,7 @@ function PixBox() {
             type="button"
             onClick={() => setShown((v) => !v)}
             aria-expanded={shown}
-            className="font-medium text-brand-2 underline-offset-2 hover:underline"
+            className="rounded-sm font-medium text-brand-2 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
           >
             {shown ? "Ocultar chave" : "Ver chave"}
           </button>
@@ -114,7 +114,7 @@ export function Shell({
   return (
     <dialog
       ref={dialogRef}
-      className={`m-auto max-h-[calc(100dvh-2rem)] ${width} overflow-y-auto rounded-2xl border border-rule bg-surface-1 p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] ${width} overflow-y-auto overscroll-contain rounded-2xl border border-rule bg-surface-1 p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm`}
       aria-labelledby={labelledBy}
       onClose={onClose}
     >
@@ -122,10 +122,10 @@ export function Shell({
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
-          className="absolute right-3 top-3 grid size-8 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink"
+          className="absolute right-3 top-3 grid size-8 place-items-center rounded-md text-ink-2 hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
           aria-label="Fechar"
         >
-          <X className="size-4" />
+          <X className="size-4" aria-hidden="true" />
         </button>
         {children}
       </div>
@@ -137,7 +137,7 @@ const FEATURES = [
   { icon: Radio, text: "Situação oficial do Metrô e da Motiva, atualizada a cada 2 minutos." },
   { icon: Route, text: "Rotas com baldeações e horários, que dá para salvar e ver sem internet." },
   { icon: Users, text: "Relatos anônimos de lotação, feitos pelos passageiros." },
-  { icon: MapPinned, text: "Mapa com as 185 estações e as integrações." },
+  { icon: MapPinned, text: "Mapa com todas as estações e as integrações." },
 ];
 
 /** Aparece uma vez, no primeiro acesso. */
@@ -186,7 +186,7 @@ export function WelcomeDialog() {
       <button
         type="button"
         onClick={() => ref.current?.close()}
-        className="h-11 w-full rounded-lg border border-rule text-sm font-semibold text-strong transition hover:bg-surface-2"
+        className="h-11 w-full rounded-lg border border-rule text-sm font-semibold text-strong transition hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
       >
         Começar a usar
       </button>

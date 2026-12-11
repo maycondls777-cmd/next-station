@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Nextsampa", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#060d22", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#050b1c", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

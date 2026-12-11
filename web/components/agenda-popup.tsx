@@ -11,6 +11,18 @@ import { SEEN_KEY, Shell } from "./support";
 // agenda (a chave muda junto com AGENDA.id), só dentro do período e nunca por
 // cima das boas-vindas: quem chega pela primeira vez vê as boas-vindas antes.
 
+const TZ = "America/Sao_Paulo";
+const fmtDay = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: TZ });
+
+/** "11 a 13 de dezembro", a partir das datas da agenda. */
+function agendaRange() {
+  const start = new Date(AGENDA.startsAt);
+  const end = new Date(AGENDA.endsAt);
+  const day = new Intl.DateTimeFormat("pt-BR", { day: "numeric", timeZone: TZ });
+  const full = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: TZ });
+  return `${day.format(start)} a ${full.format(end)}`;
+}
+
 function Item({ item, onNavigate }: { item: AgendaItem; onNavigate: () => void }) {
   return (
     <li className="rounded-xl border border-rule bg-surface/60 p-3.5">
@@ -44,7 +56,7 @@ function Item({ item, onNavigate }: { item: AgendaItem; onNavigate: () => void }
                 href={`/rede?estacao=${s.id}`}
                 onClick={onNavigate}
                 title={`Ver ${s.name} no mapa`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-surface-1 py-1 pl-1 pr-2 text-xs font-medium text-strong transition hover:border-brand-2"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-surface-1 py-1 pl-1 pr-2 text-xs font-medium text-strong transition hover:border-brand-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
               >
                 <span className="flex gap-0.5">
                   {s.lines.map((l) => (
@@ -65,7 +77,7 @@ function Item({ item, onNavigate }: { item: AgendaItem; onNavigate: () => void }
                 href={AGENDA_SOURCES[k].url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 underline decoration-rule underline-offset-2 hover:text-brand-2"
+                className="inline-flex items-center gap-0.5 rounded-sm underline decoration-rule underline-offset-2 hover:text-brand-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
               >
                 {AGENDA_SOURCES[k].label}
                 <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -116,9 +128,9 @@ export function AgendaPopup() {
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm font-medium text-brand-2">
             <CalendarDays className="size-4" aria-hidden="true" />
-            Agenda · 11 a 13 de dezembro
+            Agenda · {agendaRange()}
           </p>
-          <h2 id="agenda-titulo" className="mt-0.5 text-xl font-bold tracking-tight text-strong">
+          <h2 id="agenda-titulo" className="mt-0.5 text-balance text-xl font-bold tracking-tight text-strong">
             {AGENDA.title}
           </h2>
           <p className="mt-0.5 text-sm text-ink-2">{AGENDA.subtitle}</p>
@@ -139,13 +151,13 @@ export function AgendaPopup() {
       ))}
 
       <p className="text-xs text-ink-2">
-        Programação divulgada pela Prefeitura e pelos organizadores, conferida em 11/12. Pode mudar: confira a fonte antes de
+        Programação divulgada pela Prefeitura e pelos organizadores, conferida em {fmtDay.format(new Date(AGENDA.checked + "T12:00:00-03:00"))}. Pode mudar: confira a fonte antes de
         sair. O Nextsampa não organiza nem tem ligação com os eventos.
       </p>
       <button
         type="button"
         onClick={() => ref.current?.close()}
-        className="h-11 w-full rounded-lg bg-brand text-sm font-semibold text-white transition hover:bg-brand-2"
+        className="h-11 w-full rounded-lg bg-brand text-sm font-semibold text-white transition hover:bg-brand-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1"
       >
         Entendi
       </button>

@@ -23,7 +23,7 @@ const ICONS: Record<string, LucideIcon> = {
   "apoio-a-mulher": HandHeart,
 };
 
-const checked = GUIDE_CHECKED.split("-").reverse().join("/");
+const checked = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "UTC" }).format(new Date(GUIDE_CHECKED));
 
 export default async function GuidePage() {
   const network = await getNetwork();
@@ -53,9 +53,9 @@ export default async function GuidePage() {
                         <Icon
                           aria-hidden="true"
                           strokeWidth={1.5}
-                          className="absolute -left-3 -top-3 size-24 text-[#4d8dff] opacity-[0.12] transition-transform duration-500 group-hover:scale-110"
+                          className="absolute -left-3 -top-3 size-24 text-[#4d8dff] opacity-[0.12] transition-transform duration-500 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         />
-                        <span className="absolute left-3 top-3 grid size-10 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15 backdrop-blur-sm">
+                        <span aria-hidden="true" className="absolute left-3 top-3 grid size-10 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15 backdrop-blur-sm">
                           <Icon className="size-5 text-[#7fb0ff]" aria-hidden="true" />
                         </span>
                       </>
@@ -78,7 +78,7 @@ export default async function GuidePage() {
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <h2 id={`${section.id}-titulo`} className="text-3xl font-semibold tracking-[-0.03em] text-strong">
+                    <h2 id={`${section.id}-titulo`} className="text-balance text-3xl font-semibold tracking-[-0.03em] text-strong">
                       {section.title}
                     </h2>
                     <p className="mt-1 text-sm text-ink-2">{section.sub}</p>
