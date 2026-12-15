@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildLayout, formatLinesParam, networkStats, parseLinesParam, type LiveLine, type MapMode, type Network } from "@/lib/network";
@@ -11,6 +12,14 @@ import { Chip, NetworkSearch } from "./network-search";
 import { NetworkSummary } from "./network-summary";
 import { StationCard } from "./station-card";
 import type { PublicSupabase } from "@/lib/ratings";
+
+// O 3D (MapLibre) só é baixado quando a pessoa escolhe "3D".
+const NetworkMap3D = dynamic(() => import("./network-map-3d"), {
+  ssr: false,
+  loading: () => <div className="grid h-full place-items-center text-sm text-ink-2">Carregando mapa 3D…</div>,
+});
+
+type ViewMode = MapMode | "3d";
 
 /**
  * Explorador da rede metropolitana.
@@ -36,8 +45,9 @@ export function NetworkExplorer({
   supabase?: PublicSupabase;
 }) {
   const compact = variant === "compact";
-  const [mode, setMode] = useState<MapMode>("schematic");
-  const layout = useMemo(() => buildLayout(network, mode), [network, mode]);
+  const [mode, setMode] = useState<ViewMode>("schematic");
+  const layoutMode: MapMode = mode === "schematic" ? "schematic" : "geographic";
+  const layout = useMemo(() => buildLayout(network, layoutMode), [network, layoutMode]);
   const planner = usePlanner();
   const stats = useMemo(() => networkStats(network), [network]);
   const initial = initialStation && network.stations[initialStation] ? initialStation : null;
@@ -114,18 +124,30 @@ export function NetworkExplorer({
     <div className="relative h-full">
       <ModeToggle mode={mode} onChange={setMode} />
       {compact && <NetworkSummary live={live} total={network.lines.length} />}
-      <NetworkMap
-      network={network}
-      layout={layout}
-      selectedId={selectedId}
-      activeLines={activeLines}
-      onSelect={(id) => select(id)}
-      initialFocus={initial}
-      ref={mapRef}
-      compact={compact}
-      route={route}
-      live={live}
-    />
+      {mode === "3d" ? (
+        <NetworkMap3D
+          network={network}
+          live={live}
+          activeLines={activeLines}
+          selectedId={selectedId}
+          onSelect={(id) => select(id)}
+          route={route}
+          ref={mapRef}
+        />
+      ) : (
+        <NetworkMap
+          network={network}
+          layout={layout}
+          selectedId={selectedId}
+          activeLines={activeLines}
+          onSelect={(id) => select(id)}
+          initialFocus={initial}
+          ref={mapRef}
+          compact={compact}
+          route={route}
+          live={live}
+        />
+      )}
     </div>
   );
 
@@ -231,10 +253,17 @@ export function NetworkExplorer({
   );
 }
 
-function ModeToggle({ mode, onChange }: { mode: MapMode; onChange: (m: MapMode) => void }) {
-  const opts: [MapMode, string][] = [
+const MODE_TITLE: Record<ViewMode, string> = {
+  schematic: "Diagrama: centro ampliado, pontas comprimidas",
+  geographic: "Posições reais, em escala",
+  "3d": "Mapa 3D com ruas e prédios, posições reais",
+};
+
+function ModeToggle({ mode, onChange }: { mode: ViewMode; onChange: (m: ViewMode) => void }) {
+  const opts: [ViewMode, string][] = [
     ["schematic", "Esquemático"],
     ["geographic", "Geográfico"],
+    ["3d", "3D"],
   ];
   return (
     <div
@@ -250,7 +279,7 @@ function ModeToggle({ mode, onChange }: { mode: MapMode; onChange: (m: MapMode) 
           aria-checked={mode === m}
           onClick={() => onChange(m)}
           className={`rounded-md px-2.5 py-1.5 transition-colors ${mode === m ? "bg-surface-2 text-strong" : "text-ink-2 hover:text-ink"}`}
-          title={m === "geographic" ? "Posições reais, em escala" : "Diagrama: centro ampliado, pontas comprimidas"}
+          title={MODE_TITLE[m]}
         >
           {label}
         </button>
