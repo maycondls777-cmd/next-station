@@ -120,3 +120,16 @@ describe("coletor com a TIC Trens", () => {
     expect(payload.source).toBe("metro-sp:direto-metro+motiva:ccrvm8e9+tic-trens:line-statuses+tic-trens:linha-7");
   });
 });
+
+describe("tempo da rodada", () => {
+  it("a fonte lenta cabe no tempo que o agendamento espera, com folga para gravar", async () => {
+    const { COLLECTOR_BUDGET_MS, TIC_LINES_TIMEOUT_MS } = await import("../../supabase/functions/_shared/live/sources/tic-trens.ts");
+    expect(TIC_LINES_TIMEOUT_MS).toBeGreaterThanOrEqual(45_000);
+    expect(COLLECTOR_BUDGET_MS - TIC_LINES_TIMEOUT_MS).toBeGreaterThanOrEqual(10_000);
+  });
+  it("o agendamento usa o mesmo orçamento", async () => {
+    const sql = readFileSync(new URL("../../supabase/migrations/20261215190000_collector_timeout.sql", import.meta.url), "utf8");
+    const { COLLECTOR_BUDGET_MS } = await import("../../supabase/functions/_shared/live/sources/tic-trens.ts");
+    expect(sql).toContain(`timeout_milliseconds := ${COLLECTOR_BUDGET_MS}`);
+  });
+});
