@@ -23,6 +23,7 @@ import {
   getRecentPeriods,
 } from "@/lib/data";
 import type { NetworkLine } from "@/lib/network";
+import { liveSourceForLine } from "@/lib/live-sources";
 import { SOURCES } from "@/lib/operating-hours";
 import { publicSupabase } from "@/lib/supabase";
 import { formatDateTime, formatDay, formatDuration, formatPercent } from "@/lib/format";
@@ -108,6 +109,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
   const since = health.firstRunAt;
   const status = line.is_stale ? null : line.status;
   const detail = usefulDetail(line.detail_text, line.status_text);
+  const source = liveSourceForLine(line.line_id);
   const weekFrom = clampFrom(week.from, since);
   const short = new Date(week.to).getTime() - new Date(weekFrom).getTime() < 6.5 * 24 * 3_600_000;
 
@@ -155,6 +157,12 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
               {line.status_since && !line.is_stale && (
                 <p className="text-sm text-ink-2">Assim desde {formatDateTime(line.status_since)}</p>
               )}
+              <p className="text-xs text-ink-2">
+                Fonte:{" "}
+                <a href={source.url} rel="noopener" className="text-ink underline-offset-2 hover:underline">
+                  {source.name}
+                </a>
+              </p>
             </div>
           </div>
           <div className="flex flex-col items-start gap-3 sm:items-end sm:text-right">

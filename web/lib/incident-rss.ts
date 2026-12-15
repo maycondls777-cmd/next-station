@@ -61,7 +61,7 @@ export function buildIncidentRss(opts: {
     "    <title>Ocorrências no Metrô de São Paulo · Nextsampa</title>",
     `    <link>${escapeXml(link)}</link>`,
     `    <atom:link href="${escapeXml(`${link}/feed.xml`)}" rel="self" type="application/rss+xml" />`,
-    "    <description>Falhas informadas pelas operadoras (Metrô de São Paulo e Motiva), registradas a cada 2 minutos.</description>",
+    "    <description>Falhas informadas pelas operadoras (Direto do Metrô, Motiva e TIC Trens), registradas a cada 2 minutos.</description>",
     "    <language>pt-BR</language>",
     `    <lastBuildDate>${new Date(builtAt).toUTCString()}</lastBuildDate>`,
     "    <ttl>2</ttl>",

@@ -76,7 +76,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="space-y-2">
               <p>
                 <span className="font-semibold text-ink">Fontes.</span> Situação oficial: quadro &ldquo;Direto do Metrô&rdquo; do Metrô
-                de São Paulo (linhas 1, 2, 3, 4, 5, 15 e 17) e Motiva (8 e 9), lidos a cada 2 minutos. Estações e traçados:
+                de São Paulo (linhas 1, 2, 3, 4, 5, 15 e 17), Motiva (8 e 9) e site da{" "}
+                <a href="https://www.tictrens.com.br/" className="text-ink underline-offset-2 hover:underline" rel="noopener">
+                  TIC Trens
+                </a>{" "}
+                (6, 7, 10, 11, 12 e 13), lidos a cada 2 minutos. Estações e traçados:
                 Wikidata (CC0). Mapas de entorno: © colaboradores do OpenStreetMap.
               </p>
               <p>

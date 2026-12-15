@@ -134,7 +134,7 @@ export function Shell({
 }
 
 const FEATURES = [
-  { icon: Radio, text: "Situação oficial do Metrô e da Motiva, atualizada a cada 2 minutos." },
+  { icon: Radio, text: "Situação oficial do Metrô, da Motiva e da TIC Trens, atualizada a cada 2 minutos." },
   { icon: Route, text: "Rotas com baldeações e horários, que dá para salvar e ver sem internet." },
   { icon: Users, text: "Relatos anônimos de lotação, feitos pelos passageiros." },
   { icon: MapPinned, text: "Mapa com todas as estações e as integrações." },

@@ -13,7 +13,7 @@ import { buildIncidentFeed, countByLine } from "@/lib/incident-feed";
 export const metadata: Metadata = {
   title: "Ocorrências",
   description:
-    "Registro de ocorrências nas linhas do Metrô e da Motiva: falhas em andamento, atualizações da operadora e quanto tempo cada uma durou.",
+    "Registro de ocorrências nas linhas do Metrô e dos trens metropolitanos: falhas em andamento, atualizações da operadora e quanto tempo cada uma durou.",
   alternates: {
     canonical: "/ocorrencias",
     types: { "application/rss+xml": [{ url: "/ocorrencias/feed.xml", title: "Ocorrências · Nextsampa" }] },
@@ -111,7 +111,11 @@ async function Content() {
         )}
         <p className="text-xs leading-relaxed text-ink-2">
           Textos e situações reproduzem o que a operadora publicou no momento da leitura (quadro &ldquo;Direto do Metrô&rdquo; do Metrô de São
-          Paulo e Motiva). Início e fim são a primeira leitura com e sem falha; com a coleta a cada 2 minutos, os horários podem variar em até
+          Paulo, Motiva e site da{" "}
+          <a href="https://www.tictrens.com.br/" rel="noopener" className="text-ink underline-offset-2 hover:underline">
+            TIC Trens
+          </a>
+          ). Início e fim são a primeira leitura com e sem falha; com a coleta a cada 2 minutos, os horários podem variar em até
           2 minutos.
         </p>
       </section>

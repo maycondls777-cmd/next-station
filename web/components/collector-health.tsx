@@ -8,6 +8,8 @@ const STALE_MS = 10 * 60_000;
 function sourceName(error: string): string {
   if (error.startsWith("metro-sp")) return "o quadro do Metrô";
   if (error.startsWith("motiva")) return "a fonte da Motiva (linhas 8 e 9)";
+  if (error.startsWith("tic-trens:linha-7")) return "a fonte da TIC Trens (linha 7)";
+  if (error.startsWith("tic-trens")) return "a fonte da TIC Trens (linhas 6, 10, 11, 12 e 13)";
   return "uma das fontes";
 }
 

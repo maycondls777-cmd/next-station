@@ -2,6 +2,7 @@
 // períodos de estado gravados durante ela (line_status_periods), que são as
 // atualizações que a operadora publicou. Lógica pura, sem rede.
 
+import { liveSourceForLine } from "./live-sources";
 import type { Incident, LineStatus } from "./types";
 
 const TZ = "America/Sao_Paulo";
@@ -39,13 +40,9 @@ export interface FeedDay {
   incidents: FeedIncident[];
 }
 
-/**
- * Fonte de cada linha, igual aos adaptadores do coletor
- * (supabase/functions/_shared/live/sources): Motiva para 8 e 9, quadro
- * "Direto do Metrô" para as demais.
- */
+/** Nome da fonte de cada linha (ver lib/live-sources.ts). */
 export function sourceForLine(lineId: number): string {
-  return lineId === 8 || lineId === 9 ? "Motiva" : "Direto do Metrô";
+  return liveSourceForLine(lineId).name;
 }
 
 const dayKeyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });

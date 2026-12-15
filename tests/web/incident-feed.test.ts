@@ -93,6 +93,8 @@ describe("auxiliares", () => {
     expect(countByLine([{ line_id: 1 }, { line_id: 1 }, { line_id: 9 }])).toEqual({ 1: 2, 9: 1 });
     expect(sourceForLine(8)).toBe("Motiva");
     expect(sourceForLine(15)).toBe("Direto do Metrô");
+    expect(sourceForLine(7)).toBe("TIC Trens");
+    expect(sourceForLine(10)).toBe("TIC Trens");
   });
 });
 

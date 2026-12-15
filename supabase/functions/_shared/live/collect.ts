@@ -11,6 +11,14 @@ import {
   type FetchResult,
 } from "./sources/metro-sp.ts";
 import { fetchMotiva, MOTIVA_8E9, motivaSourceId, parseMotiva } from "./sources/motiva.ts";
+import {
+  fetchTicLine7,
+  fetchTicLines,
+  parseTicLine7,
+  parseTicLines,
+  TIC_LINE7_SOURCE,
+  TIC_LINES_SOURCE,
+} from "./sources/tic-trens.ts";
 import type { LineReport, Snapshot } from "./types.ts";
 
 /** Uma fonte de situação: como baixar e como interpretar. */
@@ -23,7 +31,8 @@ export interface LiveSource {
 /**
  * Fontes lidas a cada rodada, em ordem de prioridade: se duas trazem a mesma
  * linha, vale a primeira. O "Direto do Metrô" vem antes e continua dono das
- * linhas 4 e 5, que a Motiva também publica.
+ * linhas 4 e 5, que a Motiva também publica. A TIC Trens vem por último e
+ * só traz as linhas sem outra fonte (6, 7, 10, 11, 12 e 13).
  */
 export const DEFAULT_SOURCES: LiveSource[] = [
   { id: METRO_SP_SOURCE, fetch: () => fetchMetroSp(), parse: parseMetroSp },
@@ -32,6 +41,8 @@ export const DEFAULT_SOURCES: LiveSource[] = [
     fetch: () => fetchMotiva(MOTIVA_8E9),
     parse: (body, at) => parseMotiva(body, MOTIVA_8E9, at),
   },
+  { id: TIC_LINES_SOURCE, fetch: () => fetchTicLines(), parse: parseTicLines },
+  { id: TIC_LINE7_SOURCE, fetch: () => fetchTicLine7(), parse: parseTicLine7 },
 ];
 
 /** O que vai para a função `ingest_snapshot` do banco (JSON em snake_case). */

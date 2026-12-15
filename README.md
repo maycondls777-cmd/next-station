@@ -57,8 +57,13 @@ para a vertente Route.
 - a API pública de situação da Motiva, a mesma que o site
   `trilhos.motiva.com.br` usa, para a 8-Diamante e a 9-Esmeralda
   (ViaMobilidade 8 e 9). A ideia de usar o site da concessionária veio do
-  [metro-sp-api](https://github.com/ale-jr/metro-sp-api) (MIT).
-Respostas reais das duas estão em `tests/fixtures/`.
+  [metro-sp-api](https://github.com/ale-jr/metro-sp-api) (MIT);
+- o JSON público do site da [TIC Trens](https://www.tictrens.com.br/)
+  (`/helper/line-statuses` e `/helper/owner-line-statuses`), para a 6-Laranja,
+  a 7-Rubi, a 10-Turquesa, a 11-Coral, a 12-Safira e a 13-Jade, sempre com
+  "Fonte: TIC Trens" e link no site. A permissão de uso foi pedida à TIC Trens
+  (ver [docs/PLANO.md](docs/PLANO.md)).
+Respostas reais de todas estão em `tests/fixtures/`.
 
 Estações e traçados (208 posições em 14 linhas, 180 estações) vêm do
 [Wikidata](https://www.wikidata.org/) (CC0), por
