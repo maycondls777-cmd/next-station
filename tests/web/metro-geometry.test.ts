@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMetroGeometry, METRO_DEFAULTS, pickActiveIndex, stationX } from "../../web/lib/metro-geometry";
+import { buildMetroGeometry, METRO_DEFAULTS, stationX } from "../../web/lib/metro-geometry";
 
 describe("buildMetroGeometry", () => {
   it("linha reta: distâncias iguais às diferenças de altura", () => {
@@ -38,12 +38,21 @@ describe("buildMetroGeometry", () => {
   });
 });
 
-describe("pickActiveIndex", () => {
-  it("escolhe a última seção que já passou do deslocamento", () => {
-    expect(pickActiveIndex([-300, -20, 400], 120, false)).toBe(1);
-    expect(pickActiveIndex([300, 600], 120, false)).toBe(0);
+describe("medidas inválidas", () => {
+  it("NaN e Infinity não chegam ao atributo d", () => {
+    const g = buildMetroGeometry([
+      { y: 10, depth: 0 },
+      { y: Number.NaN, depth: 0 },
+      { y: Infinity, depth: 1 },
+      { y: 60, depth: 0 },
+    ]);
+    expect(g.d).not.toMatch(/NaN|Infinity/);
+    expect(g.lengths.every(Number.isFinite)).toBe(true);
+    expect(Number.isFinite(g.total)).toBe(true);
   });
-  it("no fim da página, a última seção existente", () => {
-    expect(pickActiveIndex([-900, -500, 600, null], 120, true)).toBe(2);
+  it("profundidade negativa, fracionária ou NaN vira nível válido", () => {
+    expect(stationX(-3)).toBe(METRO_DEFAULTS.baseX);
+    expect(stationX(1.7)).toBe(METRO_DEFAULTS.baseX + METRO_DEFAULTS.step);
+    expect(stationX(Number.NaN)).toBe(METRO_DEFAULTS.baseX);
   });
 });

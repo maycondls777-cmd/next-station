@@ -64,12 +64,20 @@ function quadLength(p0: MetroPoint, c: MetroPoint, p1: MetroPoint, samples = 16)
 
 export function stationX(depth: number, opts: MetroGeometryOptions = {}) {
   const { baseX, step } = { ...METRO_DEFAULTS, ...opts };
-  return baseX + Math.max(0, depth) * step;
+  const level = Number.isFinite(depth) ? Math.max(0, Math.trunc(depth)) : 0;
+  return baseX + level * step;
 }
 
 export function buildMetroGeometry(input: MetroStationInput[], opts: MetroGeometryOptions = {}): MetroGeometry {
   const { radius } = { ...METRO_DEFAULTS, ...opts };
-  const stations = input.map((s) => ({ x: stationX(s.depth, opts), y: s.y }));
+  // Medidas inválidas (NaN, Infinity, elemento ainda sem layout) viram a
+  // altura da estação anterior: o SVG nunca recebe "NaN" no atributo d.
+  let lastY = 0;
+  const stations = input.map((s) => {
+    const y = Number.isFinite(s.y) ? s.y : lastY;
+    lastY = y;
+    return { x: stationX(s.depth, opts), y };
+  });
   if (stations.length === 0) return { d: "", stations, lengths: [], total: 0 };
 
   // Vértices do traçado. Estações ficam sempre em trechos verticais; entre duas
@@ -124,16 +132,4 @@ export function buildMetroGeometry(input: MetroStationInput[], opts: MetroGeomet
   }
 
   return { d, stations, lengths, total: len };
-}
-
-/** Índice da estação ativa a partir das posições das seções na tela. */
-export function pickActiveIndex(tops: (number | null)[], offset: number, atBottom: boolean) {
-  if (atBottom) {
-    for (let i = tops.length - 1; i >= 0; i--) if (tops[i] !== null) return i;
-  }
-  let active = 0;
-  tops.forEach((top, i) => {
-    if (top !== null && top <= offset) active = i;
-  });
-  return active;
 }

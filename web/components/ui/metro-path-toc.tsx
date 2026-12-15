@@ -1,26 +1,47 @@
 "use client";
 
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { TrainFront } from "lucide-react";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { buildMetroGeometry, METRO_DEFAULTS, pickActiveIndex, stationX, type MetroGeometry } from "@/lib/metro-geometry";
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ErrorInfo,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { buildMetroGeometry, METRO_DEFAULTS, stationX, type MetroGeometry } from "@/lib/metro-geometry";
+import {
+  createScrollLock,
+  hashFor,
+  idFromHash,
+  indexOfId,
+  metroItemsKey,
+  nextFocusIndex,
+  normalizeMetroItems,
+  resolveActiveIndex,
+  type MetroTocItem,
+  type MetroTocItemInput,
+} from "@/lib/metro-toc";
 import { cn } from "@/lib/utils";
+import { devWarn, useLatest, useScrollSpy, useStationLayout, useTrainMotion } from "./metro-path-toc-hooks";
 
-export interface MetroPathTocItem {
-  /** id do elemento de destino na página (sem #). */
-  id: string;
-  label: string;
-  /** 0 = linha principal; 1 ou 2 = estação de ramificação. */
-  depth?: number;
-}
+export type MetroPathTocItem = MetroTocItemInput;
 
 export type MetroSelectSource = "click" | "keyboard" | "scroll";
 
 export interface MetroPathTocProps {
-  items: MetroPathTocItem[];
-  /** Estação ativa controlada. */
+  /** Estações, na ordem da página. Itens sem id, sem texto ou com id repetido são ignorados. */
+  items: readonly MetroPathTocItem[];
+  /** Estação ativa controlada. Se o id não estiver na lista, vale a primeira estação. */
   activeId?: string;
-  /** Estação inicial quando não controlado. */
+  /** Estação inicial quando não controlado (senão: o #hash da URL, senão a primeira). */
   defaultActiveId?: string;
   onSelect?: (id: string, source: MetroSelectSource) => void;
   title?: string;
@@ -45,7 +66,6 @@ export interface MetroPathTocProps {
 const pad = (n: number) => String(n).padStart(2, "0");
 const TRAIN_W = 18;
 const TRAIN_H = 22;
-const SPRING = { stiffness: 140, damping: 24, mass: 0.9 };
 
 /** Trem de metrô em vista frontal: corpo, para-brisa, faixa da linha, faróis e truque. */
 function MetroTrain() {
@@ -156,8 +176,47 @@ function MetroSvgLayer({
   );
 }
 
-export function MetroPathToc({
-  items,
+/** Lê o #hash da URL sem causar diferença entre servidor e navegador. */
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+const readHash = () => window.location.hash;
+const readHashOnServer = () => "";
+
+/** Normaliza os itens e só troca a referência quando o conteúdo muda. */
+function useMetroItems(input: readonly MetroPathTocItem[]) {
+  const normalized = normalizeMetroItems(input);
+  const key = metroItemsKey(normalized.items);
+  const [stable, setStable] = useState({ key, items: normalized.items });
+  if (stable.key !== key) setStable({ key, items: normalized.items });
+
+  const issues = normalized.issues.join("; ");
+  useEffect(() => {
+    if (issues) devWarn(issues);
+  }, [issues]);
+  return { items: stable.items, key: stable.key };
+}
+
+function themeVars(lineColor: string, theme: MetroPathTocProps["theme"]) {
+  return {
+    "--metro-line": lineColor,
+    "--metro-bg": theme === "auto" ? "var(--canvas, var(--surface))" : "var(--surface)",
+    "--metro-train": "var(--strong)",
+    "--metro-train-dark": "color-mix(in srgb, var(--strong) 70%, var(--ink-2))",
+    "--metro-glass": "var(--surface-2)",
+  } as React.CSSProperties;
+}
+
+function themeClass(theme: MetroPathTocProps["theme"]) {
+  return cn(
+    theme === "light" && "theme-light rounded-2xl border border-rule bg-surface p-4",
+    theme === "dark" && "theme-dark rounded-2xl border border-rule bg-surface p-4",
+  );
+}
+
+function MetroPathTocView({
+  items: inputItems,
   activeId,
   defaultActiveId,
   onSelect,
@@ -173,193 +232,135 @@ export function MetroPathToc({
   className,
 }: MetroPathTocProps) {
   const uid = useId();
-  const reduceMotion = useReducedMotion();
-  const controlled = activeId !== undefined;
-  const [innerId, setInnerId] = useState(defaultActiveId ?? items[0]?.id);
-  const currentId = controlled ? activeId : innerId;
-  const activeIndex = Math.max(
-    0,
-    items.findIndex((it) => it.id === currentId),
-  );
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const reduceMotion = useReducedMotion() ?? false;
+  const { items } = useMetroItems(inputItems);
 
-  // Medidas das estações (centro de cada linha da lista).
+  // Estação ativa: controlada, ou interna (padrão → #hash → primeira).
+  const controlled = activeId !== undefined;
+  const hash = useSyncExternalStore(subscribeHash, readHash, readHashOnServer);
+  const [innerId, setInnerId] = useState<string | null>(defaultActiveId ?? null);
+  const currentId = controlled ? activeId : (innerId ?? idFromHash(hash, items) ?? items[0]?.id);
+  const activeIndex = resolveActiveIndex(items, currentId);
+
+  useEffect(() => {
+    if (controlled && activeId && items.length && indexOfId(items, activeId) < 0) devWarn(`activeId "${activeId}" não está nos itens`);
+    if (!controlled && defaultActiveId && items.length && indexOfId(items, defaultActiveId) < 0)
+      devWarn(`defaultActiveId "${defaultActiveId}" não está nos itens`);
+  }, [controlled, activeId, defaultActiveId, items]);
+
+  // Voltar/avançar do navegador entre #seções também move o trem.
+  useEffect(() => {
+    if (controlled) return;
+    const onHash = () => {
+      const id = idFromHash(window.location.hash, items);
+      if (id) setInnerId(id);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [controlled, items]);
+
+  // Seleção.
+  const onSelectRef = useLatest(onSelect);
+  const currentIdRef = useLatest(currentId);
+  const select = useCallback(
+    (id: string, source: MetroSelectSource) => {
+      if (!controlled) setInnerId(id);
+      try {
+        onSelectRef.current?.(id, source);
+      } catch (err) {
+        console.error("[MetroPathToc] erro em onSelect", err);
+      }
+    },
+    [controlled, onSelectRef],
+  );
+
+  // Scroll spy: avisa só quando a seção muda, mesmo que o pai não atualize activeId.
+  const lastSpyId = useRef<string | null>(null);
+  const onSpy = useLatest((id: string) => {
+    if (id === currentIdRef.current) {
+      lastSpyId.current = null;
+      return;
+    }
+    if (id === lastSpyId.current) return;
+    lastSpyId.current = id;
+    select(id, "scroll");
+  });
+  const [lock] = useState(createScrollLock);
+  const navRef = useRef<HTMLElement>(null);
+  useScrollSpy({ enabled: enableScrollSpy, items, offset: scrollOffset, navRef, lock, onActive: onSpy });
+
+  const go = (id: string, source: MetroSelectSource, at: number) => {
+    select(id, source);
+    const el = document.getElementById(id);
+    if (!el) {
+      devWarn(`seção "${id}" não encontrada para rolar`);
+      return;
+    }
+    // Enquanto a rolagem suave acontece, o scroll spy não muda a estação.
+    lock.lock(at);
+    try {
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    } catch {
+      el.scrollIntoView();
+    }
+    try {
+      history.replaceState(history.state, "", hashFor(id));
+    } catch {
+      // iframe com sandbox: segue sem atualizar o endereço.
+    }
+  };
+
+  const onLinkClick = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
+    // Ctrl/⌘/Shift/botão do meio: deixa o navegador abrir em nova aba.
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(id, e.detail === 0 ? "keyboard" : "click", e.timeStamp);
+  };
+
+  // Medidas, geometria e trem.
   const listRef = useRef<HTMLOListElement>(null);
   const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const [rows, setRows] = useState<{ y: number; depth: number }[]>([]);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const { rows, height, ready } = useStationLayout(listRef, rowRefs, items);
+  const geometry = useMemo(() => (ready ? buildMetroGeometry(rows) : null), [ready, rows]);
 
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const measure = () => {
-      const next = items.map((it, i) => {
-        const el = rowRefs.current[i];
-        return {
-          y: el ? el.offsetTop + el.offsetHeight / 2 : 0,
-          depth: it.depth ?? 0,
-        };
-      });
-      setRows((prev) =>
-        prev.length === next.length && prev.every((r, i) => r.y === next[i].y && r.depth === next[i].depth) ? prev : next,
-      );
-      setSize((s) => (s.w === list.offsetWidth && s.h === list.offsetHeight ? s : { w: list.offsetWidth, h: list.offsetHeight }));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(list);
-    return () => ro.disconnect();
-  }, [items]);
-
-  const geometry = useMemo(() => buildMetroGeometry(rows), [rows]);
-
-  // Trem: a posição é uma distância ao longo da linha, animada por mola, e
-  // aplicada direto no DOM (sem re-render a cada quadro).
   const trackRef = useRef<SVGPathElement>(null);
   const traveledRef = useRef<SVGPathElement>(null);
   const trainGroupRef = useRef<SVGGElement>(null);
   const trainCutoutRef = useRef<SVGRectElement>(null);
   const stationRefs = useRef<(SVGCircleElement | null)[]>([]);
-  const target = useMotionValue(0);
-  const distance = useSpring(target, SPRING);
-  const placed = useRef(false);
+  useTrainMotion(geometry ?? EMPTY_GEOMETRY, activeIndex, reduceMotion, {
+    trackRef,
+    traveledRef,
+    trainRef: trainGroupRef,
+    stationsRef: stationRefs,
+  });
 
-  const draw = useCallback(
-    (at: number) => {
-      const path = trackRef.current;
-      const train = trainGroupRef.current;
-      if (!path || !train || geometry.total === 0) return;
-      const l = Math.min(Math.max(at, 0), geometry.total);
-      const p = path.getPointAtLength(l);
-      // Inclinação leve nos trechos diagonais; na vertical o trem fica de frente.
-      const ahead = path.getPointAtLength(Math.min(l + 2, geometry.total));
-      const behind = path.getPointAtLength(Math.max(l - 2, 0));
-      const tilt = (Math.atan2(ahead.x - behind.x, Math.abs(ahead.y - behind.y) || 1) * 180) / Math.PI;
-      train.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${(tilt * 0.35).toFixed(2)})`);
-      traveledRef.current?.setAttribute("stroke-dashoffset", String(geometry.total - l));
-      geometry.lengths.forEach((len, i) => {
-        stationRefs.current[i]?.setAttribute("data-reached", String(len <= l + 0.5));
-      });
-    },
-    [geometry],
-  );
-
-  useMotionValueEvent(distance, "change", draw);
-
-  useEffect(() => {
-    if (geometry.total === 0) return;
-    const goal = geometry.lengths[activeIndex] ?? 0;
-    if (!placed.current || reduceMotion) {
-      // Primeira medida (ou movimento reduzido): o trem já aparece na estação.
-      target.jump(goal);
-      distance.jump(goal);
-      placed.current = true;
-      draw(goal);
-    } else {
-      target.set(goal);
-    }
-  }, [geometry, activeIndex, reduceMotion, target, distance, draw]);
-
-  // Seleção e rolagem.
-  const currentIdRef = useRef(currentId);
-  useEffect(() => {
-    currentIdRef.current = currentId;
-  }, [currentId]);
-
-  const scrollLock = useRef(0);
-  const select = useCallback(
-    (id: string, source: MetroSelectSource) => {
-      if (!controlled) setInnerId(id);
-      onSelect?.(id, source);
-    },
-    [controlled, onSelect],
-  );
-
-  const go = (id: string, source: MetroSelectSource, at: number) => {
-    select(id, source);
-    const el = document.getElementById(id);
-    if (!el) return;
-    // Enquanto a rolagem suave acontece, o scroll spy não muda a estação.
-    scrollLock.current = at + 900;
-    el.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
-    });
-    history.replaceState(null, "", `#${id}`);
-  };
-
-  useEffect(() => {
-    if (!enableScrollSpy) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      if (performance.now() < scrollLock.current) return;
-      const tops = items.map((it) => document.getElementById(it.id)?.getBoundingClientRect().top ?? null);
-      const doc = document.documentElement;
-      const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
-      const next = items[pickActiveIndex(tops, scrollOffset, atBottom)]?.id;
-      if (next && next !== currentIdRef.current) select(next, "scroll");
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    const onEnd = () => {
-      scrollLock.current = 0;
-      onScroll();
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("scrollend", onEnd);
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("scrollend", onEnd);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [enableScrollSpy, items, scrollOffset, select]);
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   // Setas, Home e End movem o foco entre as estações.
   const onKeyDown = (e: KeyboardEvent<HTMLOListElement>) => {
     const i = linkRefs.current.findIndex((el) => el === document.activeElement);
-    if (i < 0) return;
-    let to = -1;
-    if (e.key === "ArrowDown") to = Math.min(i + 1, items.length - 1);
-    else if (e.key === "ArrowUp") to = Math.max(i - 1, 0);
-    else if (e.key === "Home") to = 0;
-    else if (e.key === "End") to = items.length - 1;
-    if (to < 0) return;
+    const to = nextFocusIndex(e.key, i, items.length);
+    if (to === null) return;
     e.preventDefault();
     linkRefs.current[to]?.focus();
   };
 
-  const maxDepth = Math.max(0, ...items.map((it) => it.depth ?? 0));
+  if (items.length === 0) return null;
+
+  const maxDepth = Math.max(0, ...items.map((it) => it.depth));
   const svgWidth = stationX(maxDepth) + TRAIN_W;
 
   return (
-    <nav
-      aria-label={title}
-      className={cn(
-        theme === "light" && "theme-light rounded-2xl border border-rule bg-surface p-4",
-        theme === "dark" && "theme-dark rounded-2xl border border-rule bg-surface p-4",
-        className,
-      )}
-      style={
-        {
-          "--metro-line": lineColor,
-          "--metro-bg": theme === "auto" ? "var(--canvas, var(--surface))" : "var(--surface)",
-          "--metro-train": "var(--strong)",
-          "--metro-train-dark": "color-mix(in srgb, var(--strong) 70%, var(--ink-2))",
-          "--metro-glass": "var(--surface-2)",
-        } as React.CSSProperties
-      }
-    >
+    <nav ref={navRef} aria-label={title} className={cn(themeClass(theme), className)} style={themeVars(lineColor, theme)}>
       {showHeader && (
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-2">
             <TrainFront className="size-4 text-[var(--metro-line)]" aria-hidden="true" />
             {title}
           </p>
-          {showProgress && items.length > 0 && (
+          {showProgress && (
             <p className="font-mono text-xs tabular-nums text-ink-2">
               <span aria-hidden="true">
                 <span className="font-semibold text-strong">{pad(activeIndex + 1)}</span> / {pad(items.length)}
@@ -373,11 +374,11 @@ export function MetroPathToc({
       )}
 
       <div className="relative">
-        {rows.length === items.length && size.h > 0 && (
+        {geometry && (
           <MetroSvgLayer
             geometry={geometry}
             width={svgWidth}
-            height={size.h}
+            height={height}
             activeIndex={activeIndex}
             hoverIndex={hoverIndex}
             showMetroLineHighlight={showMetroLineHighlight}
@@ -392,7 +393,7 @@ export function MetroPathToc({
           {items.map((it, i) => {
             const active = i === activeIndex;
             const visited = i < activeIndex;
-            const indent = stationX(it.depth ?? 0) + METRO_DEFAULTS.step + 6;
+            const indent = stationX(it.depth) + METRO_DEFAULTS.step + 6;
             return (
               <li
                 key={it.id}
@@ -404,12 +405,9 @@ export function MetroPathToc({
                   ref={(el) => {
                     linkRefs.current[i] = el;
                   }}
-                  href={`#${it.id}`}
+                  href={hashFor(it.id)}
                   aria-current={active ? "location" : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    go(it.id, e.detail === 0 ? "keyboard" : "click", e.timeStamp);
-                  }}
+                  onClick={(e) => onLinkClick(e, it.id)}
                   onMouseEnter={() => setHoverIndex(i)}
                   onMouseLeave={() => setHoverIndex(null)}
                   onFocus={() => setHoverIndex(i)}
@@ -418,7 +416,7 @@ export function MetroPathToc({
                   className={cn(
                     "relative block rounded-lg py-2 pr-3 text-sm leading-snug transition-colors duration-150 motion-reduce:transition-none",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2",
-                    (it.depth ?? 0) > 0 && "text-[13px]",
+                    it.depth > 0 && "text-[13px]",
                     active ? "font-semibold text-strong" : visited ? "text-ink hover:text-strong" : "text-ink-2 hover:text-strong",
                   )}
                 >
@@ -426,7 +424,7 @@ export function MetroPathToc({
                     <motion.span
                       layoutId={`${uid}-metro-active`}
                       aria-hidden="true"
-                      className="absolute inset-y-0 right-0 -z-0 rounded-lg bg-[color-mix(in_srgb,var(--metro-line)_9%,transparent)]"
+                      className="absolute inset-y-0 right-0 rounded-lg bg-[color-mix(in_srgb,var(--metro-line)_9%,transparent)]"
                       style={{ left: indent - 8 }}
                       transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 34 }}
                     />
@@ -439,5 +437,64 @@ export function MetroPathToc({
         </ol>
       </div>
     </nav>
+  );
+}
+
+const EMPTY_GEOMETRY: MetroGeometry = { d: "", stations: [], lengths: [], total: 0 };
+
+/**
+ * Versão sem animação, usada se algo no sumário animado falhar: a navegação
+ * continua funcionando como uma lista simples de links.
+ */
+function MetroTocFallback({ items, title = "Nesta página", theme = "auto", lineColor = "var(--brand)", className }: MetroPathTocProps) {
+  const list: MetroTocItem[] = normalizeMetroItems(items).items;
+  if (list.length === 0) return null;
+  return (
+    <nav aria-label={title} className={cn(themeClass(theme), className)} style={themeVars(lineColor, theme)}>
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-2">{title}</p>
+      <ol className="space-y-0.5 border-l-[3px] border-[var(--metro-line)]">
+        {list.map((it) => (
+          <li key={it.id}>
+            <a
+              href={hashFor(it.id)}
+              style={{ paddingLeft: 12 + it.depth * METRO_DEFAULTS.step }}
+              className="block rounded-r-lg py-2 pr-3 text-sm text-ink hover:text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-2"
+            >
+              {it.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+class MetroTocBoundary extends Component<{ resetKey: string; fallback: ReactNode; children: ReactNode }, { failedKey: string | null }> {
+  state = { failedKey: null as string | null };
+  static getDerivedStateFromError() {
+    return { failedKey: "__pending__" };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    this.setState({ failedKey: this.props.resetKey });
+    console.error("[MetroPathToc] falha ao desenhar; usando a lista simples.", error, info.componentStack);
+  }
+  render() {
+    const { failedKey } = this.state;
+    // Uma lista de itens diferente dá nova chance à versão animada.
+    const failed = failedKey === "__pending__" || failedKey === this.props.resetKey;
+    return failed ? this.props.fallback : this.props.children;
+  }
+}
+
+/**
+ * Sumário em forma de linha de metrô: cada tópico é uma estação e um trem
+ * percorre a linha até a estação ativa.
+ */
+export function MetroPathToc(props: MetroPathTocProps) {
+  const resetKey = metroItemsKey(normalizeMetroItems(props.items).items);
+  return (
+    <MetroTocBoundary resetKey={resetKey} fallback={<MetroTocFallback {...props} />}>
+      <MetroPathTocView {...props} />
+    </MetroTocBoundary>
   );
 }
