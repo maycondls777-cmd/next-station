@@ -1,5 +1,5 @@
 /** Legenda sobre o mapa: só os símbolos (as linhas estão listadas ao lado). */
-export function LineLegend({ compact, trains }: { compact?: boolean; trains?: boolean }) {
+export function LineLegend({ compact, trains, health }: { compact?: boolean; trains?: boolean; health?: boolean }) {
   // No celular deixa livre a faixa da direita, onde ficam os botões Apoiar e Reportar.
   return (
     <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-4.75rem)] lg:max-w-[calc(100%-1.5rem)]">
@@ -16,6 +16,22 @@ export function LineLegend({ compact, trains }: { compact?: boolean; trains?: bo
           </svg>
           Integração
         </span>
+        {health && (
+          <>
+            <span className="inline-flex items-center gap-1.5">
+              <svg width="12" height="12" aria-hidden="true">
+                <circle cx="6" cy="6" r="4" fill="#2fd06a" stroke="#060d22" strokeWidth="1.25" />
+              </svg>
+              Funcionando
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <svg width="12" height="12" aria-hidden="true">
+                <circle cx="6" cy="6" r="4" fill="#ff5c5f" stroke="#060d22" strokeWidth="1.25" />
+              </svg>
+              Com problema
+            </span>
+          </>
+        )}
         {trains && (
           <span className="inline-flex items-center gap-1.5">
             <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true">

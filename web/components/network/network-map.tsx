@@ -4,6 +4,7 @@ import { LocateFixed, Maximize2, Minus, Plus, TrainFront } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { useNow } from "@/components/line-hours";
 import { isInterchange, type Layout, type LiveLine, type Network, type Point } from "@/lib/network";
+import { stationHealth } from "@/lib/network-live";
 import { openAt } from "@/lib/operating-hours";
 import type { LineStatus } from "@/lib/types";
 import { Basemap, BASEMAP_CREDIT, basemapPaths } from "./basemap";
@@ -35,6 +36,8 @@ const INK = "#eaf1ff";
 const BG = "#060d22";
 const CASING = "rgb(214 226 255 / 0.32)";
 const FOCUS = "#4d8dff";
+/** Estações pela situação oficial das linhas (as linhas mantêm a cor oficial). */
+const HEALTH_FILL = { ok: "#2fd06a", problem: "#ff5c5f" } as const;
 
 /** Trajeto em destaque: trechos de trem (linha + estações) e trechos a pé. */
 export interface MapRoute {
@@ -565,14 +568,15 @@ export function NetworkMap({
                 const isSel = s.id === selectedId;
                 const isHover = s.id === hovered;
                 const r = interchange ? (small ? 4 : 5.5) : small ? 2.2 : 3.2;
+                const health = isSel ? null : stationHealth(s.lines, live);
                 return (
                   <circle
                     key={s.id}
                     cx={p.x}
                     cy={p.y}
-                    r={isSel || isHover ? r + 1.5 : r}
-                    fill={interchange || isSel ? "#ffffff" : BG}
-                    stroke={interchange || isSel ? BG : "#ffffff"}
+                    r={isSel || isHover ? r + 1.5 : health && !interchange ? r + 0.6 : r}
+                    fill={health ? HEALTH_FILL[health] : interchange || isSel ? "#ffffff" : BG}
+                    stroke={health ? BG : interchange || isSel ? BG : "#ffffff"}
                     strokeWidth={interchange ? 2 : 1.25}
                     opacity={dim ? 0.15 : 1}
                   />
@@ -670,7 +674,7 @@ export function NetworkMap({
         <span className="block text-[9px] font-normal opacity-70">{BASEMAP_CREDIT}</span>
       </div>
 
-      <LineLegend compact={compact} trains={trainsOn} />
+      <LineLegend compact={compact} trains={trainsOn} health={Object.keys(live).length > 0} />
     </div>
   );
 }
