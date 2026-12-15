@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { rpc, select } from "./supabase";
 import type { Network, NetworkLine, NetworkStation } from "./network";
+import type { FeedPeriod } from "./incident-feed";
 import type { Availability, CollectorHealth, CurrentLine, HeatmapCell, Incident, Period } from "./types";
 
 // O coletor grava a cada 2 minutos. Um minuto de cache no servidor é fresco
@@ -80,6 +81,29 @@ export async function getRecentIncidents(limit = 50): Promise<Incident[]> {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
   return select<Incident[]>(`line_incident_timeline?select=*&order=started_at.desc&limit=${limit}`);
+}
+
+/** Ocorrências iniciadas nos últimos `days` dias, mais recentes primeiro. */
+export async function getIncidentsSince(days: number): Promise<Incident[]> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  const from = new Date(Date.now() - days * 24 * HOUR).toISOString();
+  return select<Incident[]>(`line_incident_timeline?select=*&started_at=gte.${from}&order=started_at.desc&limit=500`);
+}
+
+/**
+ * Períodos de estado das linhas dadas a partir de `fromIso`: as atualizações
+ * da operadora durante cada ocorrência e o estado que a encerrou.
+ */
+export async function getPeriodsForFeed(lineIds: number[], fromIso: string): Promise<FeedPeriod[]> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  const ids = [...new Set(lineIds)].filter((id) => Number.isInteger(id) && id > 0);
+  if (ids.length === 0 || !Number.isFinite(Date.parse(fromIso))) return [];
+  return select<FeedPeriod[]>(
+    `line_status_periods?select=line_id,status,status_text,detail_text,started_at&line_id=in.(${ids.join(",")})` +
+      `&started_at=gte.${new Date(fromIso).toISOString()}&order=started_at&limit=1000`,
+  );
 }
 
 export async function getHeatmap(lineId: number, days: number): Promise<HeatmapCell[]> {

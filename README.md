@@ -23,6 +23,12 @@ filtros por linha, painel da estação com integrações e situação ao vivo,
 zoom e navegação por teclado. Estações e traçados vêm do Wikidata; o mapa é
 um diagrama, sem precisão geográfica. Mockup em `docs/rede-desktop-16x9.png`.
 
+Em `/ocorrencias`, o **registro de ocorrências** dos últimos 30 dias, por dia:
+cada falha com início, fim, duração, as atualizações que a operadora publicou
+enquanto ela durou (lidas de `line_status_periods`) e como terminou
+(normalizada ou encerrada pelo horário). A contagem por linha aparece também no
+quadro da página inicial. O mesmo registro sai em RSS em `/ocorrencias/feed.xml`.
+
 Também tem o **módulo de avaliação dos passageiros**: qualquer pessoa diz como
 está a linha agora (lotação e circulação), e o site mostra o resumo dos últimos
 30 minutos, separado da situação oficial e rotulado como não oficial. A escrita

@@ -17,7 +17,9 @@ import { LineRatings } from "@/components/ratings/line-ratings";
 import { RatingsProvider } from "@/components/ratings/ratings-provider";
 import { LineBadge } from "@/components/status";
 import { TimelineLegend } from "@/components/timeline";
-import { getAvailability, getCollectorHealth, getCurrentLines, getNetwork, getRecentPeriods } from "@/lib/data";
+import { getAvailability, getCollectorHealth, getCurrentLines, getIncidentsSince, getNetwork, getRecentPeriods } from "@/lib/data";
+import { formatDay } from "@/lib/format";
+import { countByLine } from "@/lib/incident-feed";
 import { liveByLine } from "@/lib/network-live";
 import { networkStats } from "@/lib/network";
 import { RATING_WINDOW_MIN } from "@/lib/ratings";
@@ -135,13 +137,20 @@ async function CommunitySection() {
 }
 
 async function LinesSection() {
-  const [lines, health, recent, network, availability] = await Promise.all([
+  const [lines, health, recent, network, availability, incidents30] = await Promise.all([
     getCurrentLines(),
     getCollectorHealth(),
     getRecentPeriods(24),
     getNetwork(),
     getAvailability(24),
+    getIncidentsSince(30),
   ]);
+  const incidentCounts = countByLine(incidents30);
+  // Coleta mais nova que a janela: diz desde quando conta.
+  const countLabel =
+    health.firstRunAt && Date.parse(health.firstRunAt) > Date.parse(health.checkedAt) - 30 * 86_400_000
+      ? `desde ${formatDay(health.firstRunAt)}`
+      : "em 30 dias";
   const from = clampFrom(recent.from, health.firstRunAt);
   // Problemas primeiro; o resto na ordem das linhas.
   const sorted = [...lines].sort(
@@ -170,6 +179,7 @@ async function LinesSection() {
                   from={from}
                   to={recent.to}
                   now={health.checkedAt}
+                  incidents={{ count: incidentCounts[line.line_id] ?? 0, label: countLabel }}
                 />
               </li>
             ))}

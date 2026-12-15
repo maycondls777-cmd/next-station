@@ -59,6 +59,8 @@ export interface Availability {
 export interface Incident {
   incident_id: number;
   line_id: number;
+  line_name?: string;
+  color_hex?: string;
   started_at: string;
   ended_at: string | null;
   is_ongoing: boolean;

@@ -18,12 +18,15 @@ export function LineRow({
   from,
   to,
   now,
+  incidents,
 }: {
   line: CurrentLine;
   periods: Period[];
   from: string;
   to: string;
   now: string;
+  /** Ocorrências na janela recente, com o rótulo da janela ("em 30 dias", "desde 10/12"). */
+  incidents?: { count: number; label: string };
 }) {
   const status = line.is_stale ? null : line.status;
   const tone = status ? STATUS[status].tone : "muted";
@@ -49,6 +52,12 @@ export function LineRow({
           <p className={`line-clamp-3 max-w-prose text-sm leading-snug ${tone === "good" ? "text-ink-2" : "text-ink"}`}>{detail}</p>
         )}
         <CrowdChip lineId={line.line_id} quiet />
+        {incidents && (
+          <p className="text-xs tabular-nums text-ink-2">
+            {incidents.count === 0 ? "Nenhuma ocorrência" : `${incidents.count} ${incidents.count === 1 ? "ocorrência" : "ocorrências"}`}{" "}
+            {incidents.label}
+          </p>
+        )}
       </div>
       {/* A faixa de 24 h só aparece em telas largas; no celular ela fica na página da linha. */}
       <div className="col-span-3 hidden lg:col-span-1 lg:block">
