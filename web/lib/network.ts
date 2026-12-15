@@ -195,3 +195,20 @@ export function inkFor(hex: string): string {
   const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
   return luminance > 0.35 ? "#191919" : "#ffffff";
 }
+
+/** Lê `?linhas=4,12` mantendo só linhas que existem, sem repetir. */
+export function parseLinesParam(value: string | null, validIds: Iterable<number>): number[] {
+  if (!value) return [];
+  const valid = new Set(validIds);
+  const out: number[] = [];
+  for (const part of value.split(",")) {
+    const id = Number(part.trim());
+    if (Number.isInteger(id) && valid.has(id) && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/** Valor de `?linhas=` em ordem crescente; vazio quando nenhuma linha foi escolhida. */
+export function formatLinesParam(ids: Iterable<number>): string {
+  return [...ids].sort((a, b) => a - b).join(",");
+}

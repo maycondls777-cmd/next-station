@@ -3,9 +3,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { buildLayout, networkStats, type LiveLine, type MapMode, type Network } from "@/lib/network";
+import { buildLayout, formatLinesParam, networkStats, parseLinesParam, type LiveLine, type MapMode, type Network } from "@/lib/network";
 import { usePlanner } from "@/components/planner/planner-context";
-import { LineList } from "./line-list";
+import { LineChips, LineList } from "./line-list";
 import { NetworkMap, type MapHandle } from "./network-map";
 import { Chip, NetworkSearch } from "./network-search";
 import { NetworkSummary } from "./network-summary";
@@ -59,23 +59,45 @@ export function NetworkExplorer({
     [compact],
   );
 
+  // Linhas escolhidas: enquadra todas juntas e guarda em ?linhas= (página completa),
+  // para o link abrir o mesmo recorte.
+  const applyLines = useCallback(
+    (next: ReadonlySet<number>) => {
+      setActiveLines(next);
+      const ids = network.lines.filter((l) => next.has(l.id)).flatMap((l) => l.stations);
+      if (ids.length) mapRef.current?.focusStations(ids);
+      else mapRef.current?.reset();
+      if (!compact) {
+        const url = new URL(window.location.href);
+        const value = formatLinesParam(next);
+        if (value) url.searchParams.set("linhas", value);
+        else url.searchParams.delete("linhas");
+        window.history.replaceState(null, "", url);
+      }
+    },
+    [compact, network.lines],
+  );
+
+  useEffect(() => {
+    if (compact) return;
+    const ids = parseLinesParam(new URL(window.location.href).searchParams.get("linhas"), network.lines.map((l) => l.id));
+    if (!ids.length) return;
+    const t = setTimeout(() => applyLines(new Set(ids)), 0);
+    return () => clearTimeout(t);
+    // Só ao abrir a página.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const toggleLine = (id: number) => {
     const next = new Set(activeLines);
     if (next.has(id)) next.delete(id);
     else next.add(id);
-    setActiveLines(next);
-    if (next.has(id)) mapRef.current?.focusLine(id);
+    applyLines(next);
   };
 
-  const showLine = (id: number) => {
-    setActiveLines(new Set([id]));
-    mapRef.current?.focusLine(id);
-  };
+  const showLine = (id: number) => applyLines(new Set([id]));
 
-  const showAll = () => {
-    setActiveLines(new Set());
-    mapRef.current?.reset();
-  };
+  const showAll = () => applyLines(new Set());
 
   const selected = selectedId ? network.stations[selectedId] : null;
 
@@ -203,6 +225,7 @@ export function NetworkExplorer({
         <div className="theme-dark mx-4 mt-4 h-[62vh] min-h-[380px] overflow-hidden rounded-2xl lg:m-0 lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-none lg:border-0">
           {map}
         </div>
+        <LineChips network={network} activeLines={activeLines} onToggle={toggleLine} onClear={showAll} />
       </section>
     </div>
   );

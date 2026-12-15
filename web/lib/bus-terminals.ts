@@ -147,6 +147,14 @@ Object.assign(BUS_TERMINALS, {
   tamanduatei: [{ text: "Integração com linhas de ônibus da região.", source: TEAM }],
 } satisfies Record<string, BusTerminal[]>);
 
+// Informados pela equipe do Nextsampa (15/12/2026). As páginas oficiais das
+// estações (Metrô e ViaMobilidade) não citam terminal; o site da SPTrans bloqueia
+// leitura automática, então seguem marcados como da equipe.
+Object.assign(BUS_TERMINALS, {
+  "sao-mateus": [{ text: "Terminal urbano e metropolitano São Mateus.", source: TEAM }],
+  varginha: [{ text: "Terminal de ônibus integrado à estação, com linhas para Jardim Varginha, Marsilac, Colônia e Parelheiros.", source: TEAM }],
+} satisfies Record<string, BusTerminal[]>);
+
 export function busTerminalsAt(stationId: string): BusTerminal[] {
   return BUS_TERMINALS[stationId] ?? [];
 }
