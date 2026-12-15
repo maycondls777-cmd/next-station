@@ -28,8 +28,9 @@ está a linha agora (lotação e circulação), e o site mostra o resumo dos úl
 30 minutos, separado da situação oficial e rotulado como não oficial. A escrita
 passa só pela função `rate_line` (uma avaliação por aparelho e linha a cada 10
 minutos, no máximo 6 por conexão); aparelho e IP ficam só como hash e são
-apagados em 1 dia. O entorno das estações abre num mapa do OpenStreetMap
-embutido no próprio site. O schema já foi desenhado
+apagados em 1 dia. O entorno das estações abre num mapa embutido no próprio site:
+Google Maps quando `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` está configurada (veja
+`web/.env.example`), OpenStreetMap quando não está ou se o Google falhar. O schema já foi desenhado
 para a vertente Route.
 
 | Peça | Onde |

@@ -85,6 +85,13 @@ Escala: CRÍTICO, ALTO, MÉDIO, BAIXO (definições do pedido).
   projeto, `frame-src` só o OpenStreetMap (Entorno), `object-src 'none'`,
   `base-uri`/`form-action 'self'`, `frame-ancestors 'none'`,
   `upgrade-insecure-requests`.
+  A política é montada em `web/lib/csp.ts` (com teste). Os domínios do Google
+  Maps (`*.googleapis.com`, `*.gstatic.com`, `*.google.com`, `*.ggpht.com`,
+  `*.googleusercontent.com`, sempre por https) só entram quando
+  `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` está definida no build; sem ela a política
+  é a mesma de antes. A chave do Maps é pública por natureza (vai ao
+  navegador): deve ser restrita no Google Cloud ao domínio do site e à Maps
+  JavaScript API.
 - **Risco residual:** `script-src` mantém `'unsafe-inline'`, exigido pelos
   scripts inline do Next. A alternativa (nonce) tornaria todas as páginas
   dinâmicas e desligaria o pré-render. Mitigação: não há `dangerouslySetInnerHTML`,
