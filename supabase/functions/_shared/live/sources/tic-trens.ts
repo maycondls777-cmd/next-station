@@ -136,7 +136,9 @@ async function get(path: string, fetchImpl: typeof fetch, timeoutMs: number): Pr
   return { httpStatus: response.status, body: await response.text() };
 }
 
-export const fetchTicLines = (fetchImpl: typeof fetch = fetch, timeoutMs = 15_000) =>
+// Este endpoint junta várias operadoras e oscila entre 6 e 26 s (medido em
+// 15/12/2026). 25 s cabe nos 30 s que o pg_net dá à rodada inteira.
+export const fetchTicLines = (fetchImpl: typeof fetch = fetch, timeoutMs = 25_000) =>
   get("/helper/line-statuses", fetchImpl, timeoutMs);
 
 export const fetchTicLine7 = (fetchImpl: typeof fetch = fetch, timeoutMs = 15_000) =>
