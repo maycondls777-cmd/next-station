@@ -28,6 +28,17 @@ function isStandalone(): boolean {
 
 const noSubscribe = () => () => {};
 
+/** Chrome no Android: diz se o próprio app (ver related_applications no manifest) já está instalado. */
+async function hasInstalledApp(): Promise<boolean> {
+  const nav = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<unknown[]> };
+  if (!nav.getInstalledRelatedApps) return false;
+  try {
+    return (await nav.getInstalledRelatedApps()).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 // O aviso de instalação chega uma vez só, no carregamento: guardado aqui para
 // que o botão do rodapé e o do menu (que monta depois) usem o mesmo.
 let deferred: InstallPromptEvent | null = null;
@@ -79,6 +90,7 @@ export function InstallButton({ helpId = "instalar-ajuda" }: { helpId?: string }
   const prompt = useSyncExternalStore(subscribe, promptSnapshot, promptServer);
   const justInstalled = useSyncExternalStore(subscribe, installedSnapshot, installedServer);
   const [help, setHelp] = useState(false);
+  const [alreadyInstalled, setAlreadyInstalled] = useState(false);
   const closeHelp = useCallback(() => setHelp(false), []);
   const env = useSyncExternalStore(noSubscribe, envSnapshot, envServer);
 
@@ -88,6 +100,7 @@ export function InstallButton({ helpId = "instalar-ajuda" }: { helpId?: string }
   const onClick = async () => {
     trackEvent("instalar_toque");
     if (!prompt) {
+      setAlreadyInstalled(await hasInstalledApp());
       setHelp((v) => !v);
       return;
     }
@@ -110,7 +123,7 @@ export function InstallButton({ helpId = "instalar-ajuda" }: { helpId?: string }
         <Download className="size-4" aria-hidden="true" />
         Instalar app
       </button>
-      {help && !prompt && <InstallGuide id={helpId} platform={platform} onClose={closeHelp} />}
+      {help && !prompt && <InstallGuide id={helpId} platform={alreadyInstalled ? "instalado" : platform} onClose={closeHelp} />}
     </div>
   );
 }
@@ -134,7 +147,7 @@ function Key({ icon: Icon, children }: { icon: typeof Share; children: React.Rea
 }
 
 /** Passo a passo de instalação quando o navegador não instala sozinho. */
-function InstallGuide({ id, platform, onClose }: { id: string; platform: Platform; onClose: () => void }) {
+function InstallGuide({ id, platform, onClose }: { id: string; platform: Platform | "instalado"; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -176,9 +189,18 @@ function InstallGuide({ id, platform, onClose }: { id: string; platform: Platfor
         <X className="size-4" aria-hidden="true" />
       </button>
       <p id={`${id}-titulo`} className="mb-4 pr-8 text-base font-semibold text-ink">
-        {platform === "app-social" ? "Abra no navegador para instalar" : "Instale em 3 toques"}
+        {platform === "app-social"
+          ? "Abra no navegador para instalar"
+          : platform === "instalado"
+            ? "O Nextsampa já está instalado"
+            : "Instale em 3 toques"}
       </p>
-      {platform === "app-social" ? (
+      {platform === "instalado" ? (
+        <p>
+          Procure o ícone do <strong className="text-ink">Nextsampa</strong> na tela inicial ou na lista de apps do celular. Pelo
+          app, ele abre em tela cheia, sem a barra do navegador.
+        </p>
+      ) : platform === "app-social" ? (
         <div className="space-y-3">
           <p>Dentro do Instagram, Facebook ou LinkedIn não dá para instalar apps. Abra o Nextsampa no Safari ou no Chrome:</p>
           <ol className="space-y-2.5">
@@ -212,10 +234,11 @@ function InstallGuide({ id, platform, onClose }: { id: string; platform: Platfor
       ) : (
         <ol className="space-y-2.5">
           <Step n={1}>
-            Toque em <Key icon={EllipsisVertical}>menu</Key> do navegador.
+            Toque em <Key icon={EllipsisVertical}>menu</Key> do navegador, no canto da tela.
           </Step>
           <Step n={2}>
             Escolha <strong className="text-ink">Instalar app</strong> ou <strong className="text-ink">Adicionar à tela inicial</strong>.
+            Se aparecer <strong className="text-ink">Abrir app</strong>, ele já está instalado.
           </Step>
           <Step n={3}>Confirme. O Nextsampa abre como app, sem barra do navegador.</Step>
         </ol>
