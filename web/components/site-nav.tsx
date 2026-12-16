@@ -4,6 +4,7 @@ import { Bell, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { InstallButton } from "@/components/pwa";
 
 const ITEMS = [
   { href: "/", label: "Início" },
@@ -109,6 +110,9 @@ export function SiteNav() {
         <div id="menu-movel" className="absolute inset-x-0 top-full border-b border-rule bg-surface px-4 pb-4 pt-2 lg:hidden">
           <StationSearch className="mb-2 md:hidden" />
           <nav aria-label="Principal (celular)">{link(true)}</nav>
+          <div className="mt-2 border-t border-rule px-3 pt-3 empty:hidden">
+            <InstallButton helpId="instalar-ajuda-menu" />
+          </div>
         </div>
       )}
     </>
