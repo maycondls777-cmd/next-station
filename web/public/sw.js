@@ -8,7 +8,7 @@
 //   supabase/functions/collect-live-status/push.ts). Mesmo "tag" por linha:
 //   o aviso novo substitui o anterior e toca de novo.
 
-const CACHE = "nextsampa-shell-v2";
+const CACHE = "nextsampa-shell-v3";
 const STATIC = "nextsampa-static-v1";
 const OFFLINE_URL = "/offline";
 const REFRESH_MS = 60 * 60 * 1000;

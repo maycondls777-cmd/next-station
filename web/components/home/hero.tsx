@@ -4,6 +4,7 @@ import { CollectorHealthNote } from "@/components/collector-health";
 import { LiveRefresh } from "@/components/live-refresh";
 import { LineBadge, TONE_BG } from "@/components/status";
 import { TravelAdvice } from "@/components/travel-advice";
+import { toSnapshotLines } from "@/lib/offline-status";
 import { STATUS } from "@/lib/status";
 import type { CollectorHealth, CurrentLine } from "@/lib/types";
 import type { networkHeadline } from "./network-headline";
@@ -37,7 +38,7 @@ export function HomeHero({
         <div className="relative z-10 space-y-7">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-              <LiveRefresh every={60} />
+              <LiveRefresh every={60} snapshot={toSnapshotLines(lines)} />
               <span className="text-sm text-ink-2">Metrô e CPTM · São Paulo</span>
             </div>
             <h1

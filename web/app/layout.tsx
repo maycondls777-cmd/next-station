@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { OfflineNotice } from "@/components/offline-status";
 import { PageView } from "@/components/page-view";
 import { PrivacyNotice } from "@/components/privacy-notice";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -111,6 +112,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <BottomNav />
         <ServiceWorkerRegister />
         <PageView />
+        <OfflineNotice />
         <PrivacyNotice />
       </body>
     </html>

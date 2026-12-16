@@ -8,6 +8,7 @@ import { Heatmap } from "@/components/heatmap";
 import { LineHoursPanel, SourceLink } from "@/components/line-hours";
 import { LineAlert } from "@/components/alerts/line-alert";
 import { LiveRefresh } from "@/components/live-refresh";
+import { toSnapshotLines } from "@/lib/offline-status";
 import { LineRatings } from "@/components/ratings/line-ratings";
 import { RatingsProvider } from "@/components/ratings/ratings-provider";
 import { Panel } from "@/components/page-shell";
@@ -166,7 +167,7 @@ async function LineDetail({ params }: { params: PageProps<"/linha/[id]">["params
             </div>
           </div>
           <div className="flex flex-col items-start gap-3 sm:items-end sm:text-right">
-            <LiveRefresh every={60} />
+            <LiveRefresh every={60} snapshot={toSnapshotLines(lines)} />
             <LineAlert lineId={line.line_id} />
           </div>
         </div>
