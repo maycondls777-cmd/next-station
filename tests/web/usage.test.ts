@@ -47,7 +47,24 @@ describe("eventos de uso", () => {
     expect(isUsageEvent("instalar_toque")).toBe(true);
     expect(isUsageEvent("qualquer")).toBe(false);
     expect(isUsageEvent(1)).toBe(false);
-    const sql = readFileSync(new URL("../../supabase/migrations/20261216130000_site_usage_events.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../supabase/migrations/20261216140000_site_feedback.sql", import.meta.url), "utf8");
     for (const name of USAGE_EVENTS) expect(sql).toContain(`'${name}'`);
+  });
+});
+
+import { PROMPT_AFTER_MS, PROMPT_EVERY_MS, shouldPrompt } from "../../web/lib/feedback-prompt";
+
+describe("pedido de avaliação", () => {
+  const now = Date.UTC(2026, 11, 16, 15);
+  it("só depois de 5 minutos de uso", () => {
+    expect(shouldPrompt(PROMPT_AFTER_MS - 1, null, now)).toBe(false);
+    expect(shouldPrompt(PROMPT_AFTER_MS, null, now)).toBe(true);
+  });
+  it("no máximo a cada 5 dias", () => {
+    expect(shouldPrompt(PROMPT_AFTER_MS, now - PROMPT_EVERY_MS + 1000, now)).toBe(false);
+    expect(shouldPrompt(PROMPT_AFTER_MS, now - PROMPT_EVERY_MS, now)).toBe(true);
+  });
+  it("ignora valores inválidos", () => {
+    expect(shouldPrompt(Number.NaN, null, now)).toBe(false);
   });
 });

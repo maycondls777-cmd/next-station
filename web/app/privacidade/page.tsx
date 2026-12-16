@@ -66,6 +66,11 @@ export default function PrivacyPage() {
 
           <Section id="participacao" title="2. Quando você participa">
             <p>
+              <strong>Nota do site:</strong> depois de uns 5 minutos de uso (e no máximo a cada 5 dias) pedimos uma nota de 1 a
+              5. Guardamos só quantas notas de cada valor chegaram em cada dia, sem nada que identifique quem votou. O tempo de uso
+              é somado só no seu navegador.
+            </p>
+            <p>
               <strong>Avaliações das linhas e relatos de estações:</strong> guardamos a linha ou a estação, as respostas que
               você marcou e a hora. Para evitar abuso (a mesma pessoa votando muitas vezes), guardamos também códigos que não
               revelam seu IP nem seu aparelho.

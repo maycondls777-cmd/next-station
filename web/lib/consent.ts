@@ -1,3 +1,5 @@
+import type { UsageEvent } from "@/lib/usage-events";
+
 // Escolha da pessoa sobre a contagem anônima de uso (aviso de privacidade).
 // Guardada só no navegador; sem escolha ou com "recusado", nada é enviado.
 
@@ -25,17 +27,29 @@ export function saveConsent(value: Consent) {
 
 /** Só no site publicado e com aceite; respeita Do Not Track e Global Privacy Control. */
 export function canTrack(): boolean {
-  if (typeof window === "undefined" || !/(^|\.)nextsampa\.online$/.test(window.location.hostname)) return false;
+  if (!isLiveSite()) return false;
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
   if (nav.doNotTrack === "1" || nav.globalPrivacyControl) return false;
   return readConsent() === "aceito";
 }
 
-export type TrackedEvent = "instalar_toque" | "instalar_aceito" | "app_instalado" | "privacidade_aceita";
+function isLiveSite(): boolean {
+  return typeof window !== "undefined" && /(^|\.)nextsampa\.online$/.test(window.location.hostname);
+}
 
 /** Conta um evento (só totais por dia), se a pessoa aceitou. */
-export function trackEvent(name: TrackedEvent) {
+export function trackEvent(name: UsageEvent) {
   if (!canTrack()) return;
+  postEvent(name);
+}
+
+/** Nota dada de propósito pela pessoa: enviada mesmo sem aceite da contagem (só soma o total do dia). */
+export function sendRating(score: 1 | 2 | 3 | 4 | 5) {
+  if (!isLiveSite()) return;
+  postEvent(`nota_${score}`);
+}
+
+function postEvent(name: UsageEvent) {
   fetch("/api/event", {
     method: "POST",
     headers: { "content-type": "application/json" },
