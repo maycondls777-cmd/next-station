@@ -13,13 +13,14 @@ export const SEEN_KEY = "nextsampa:boas-vindas";
 
 const PIX_STEPS = ["Copie a chave", "No app do banco, vá em Pix › Pagar com chave", "Cole, confira o destinatário e escolha o valor"];
 
-function PixBox() {
+export function PixBox({ onCopied, compact = false }: { onCopied?: () => void; compact?: boolean } = {}) {
   const [copied, setCopied] = useState(false);
   const [shown, setShown] = useState(false);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(PIX_KEY);
       setCopied(true);
+      onCopied?.();
     } catch {
       // sem acesso à área de transferência: mostra a chave para copiar à mão
       setShown(true);
@@ -28,6 +29,7 @@ function PixBox() {
 
   return (
     <div className="overflow-hidden rounded-xl border border-rule bg-surface/60">
+      {!compact && (
       <div className="flex items-start gap-3 p-4">
         <span
           className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#ff7a92] to-[#e0466a] text-white shadow-[0_8px_18px_-10px_#ff5c7c]"
@@ -42,8 +44,9 @@ function PixBox() {
           </p>
         </div>
       </div>
+      )}
 
-      <div className="space-y-3 border-t border-rule bg-surface-1/40 p-4">
+      <div className={`space-y-3 bg-surface-1/40 p-4 ${compact ? "" : "border-t border-rule"}`}>
         <ol className="space-y-1.5">
           {PIX_STEPS.map((step, i) => (
             <li key={step} className="flex items-center gap-2.5 text-[13px] text-ink">

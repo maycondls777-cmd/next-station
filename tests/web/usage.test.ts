@@ -47,7 +47,7 @@ describe("eventos de uso", () => {
     expect(isUsageEvent("instalar_toque")).toBe(true);
     expect(isUsageEvent("qualquer")).toBe(false);
     expect(isUsageEvent(1)).toBe(false);
-    const sql = readFileSync(new URL("../../supabase/migrations/20261216140000_site_feedback.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../supabase/migrations/20261216150000_support_events.sql", import.meta.url), "utf8");
     for (const name of USAGE_EVENTS) expect(sql).toContain(`'${name}'`);
   });
 });

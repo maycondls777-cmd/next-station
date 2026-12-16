@@ -3,6 +3,7 @@
 import { Star, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CONSENT_EVENT, readConsent, saveConsent, sendRating, type Consent } from "@/lib/consent";
+import { claimSlot, releaseSlot } from "@/lib/prompt-slot";
 import { LAST_PROMPT_KEY, readNumber, shouldPrompt, USED_KEY, writeNumber } from "@/lib/feedback-prompt";
 
 const TICK_MS = 15_000;
@@ -24,7 +25,7 @@ export function PrivacyNotice() {
       const delta = visible ? Math.min(now - last, TICK_MS * 2) : 0;
       last = now;
       const used = (readNumber(USED_KEY) ?? 0) + delta;
-      if (shouldPrompt(used, readNumber(LAST_PROMPT_KEY), now)) {
+      if (shouldPrompt(used, readNumber(LAST_PROMPT_KEY), now) && claimSlot("avaliacao")) {
         writeNumber(LAST_PROMPT_KEY, now);
         writeNumber(USED_KEY, 0);
         setStep("nota");
@@ -52,6 +53,10 @@ export function PrivacyNotice() {
     const id = window.setTimeout(() => setOpen(false), 2500);
     return () => window.clearTimeout(id);
   }, [open, step]);
+
+  useEffect(() => {
+    if (!open) releaseSlot("avaliacao");
+  }, [open]);
 
   if (!open) return null;
 

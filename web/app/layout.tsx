@@ -14,6 +14,7 @@ import { SiteNav } from "@/components/site-nav";
 import { BottomNav } from "@/components/bottom-nav";
 import { AgendaPopup } from "@/components/agenda-popup";
 import { DonateButton, WelcomeDialog } from "@/components/support";
+import { SupportNudge } from "@/components/support-nudge";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -109,6 +110,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ReportProblemButton />
         <WelcomeDialog />
         <AgendaPopup />
+        <SupportNudge />
         <BottomNav />
         <ServiceWorkerRegister />
         <PageView />

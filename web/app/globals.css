@@ -510,3 +510,18 @@ a.card:active {
     bottom: 2.75rem;
   }
 }
+
+/* Lembrete de apoio: entra de baixo, coração bate duas vezes. */
+@keyframes nudge-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nudge-beat {
+  0%, 40%, 100% { transform: scale(1); }
+  10%, 30% { transform: scale(1.15); }
+}
+.nudge-in { animation: nudge-in 0.35s ease-out; }
+.nudge-heart { animation: nudge-beat 1.6s ease-in-out 0.4s 2; }
+@media (prefers-reduced-motion: reduce) {
+  .nudge-in, .nudge-heart { animation: none; }
+}
