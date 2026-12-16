@@ -426,21 +426,39 @@ a.card:active {
 }
 
 /* Animação da ilustração do trem (página inicial). Só em telas largas, onde
-   ela aparece, e só para quem não pediu menos movimento. */
+   ela aparece, e só para quem não pediu menos movimento. Ciclo de 14 s:
+   chegada (0-30%), freada (30-36%), letreiro "PRÓXIMA PARADA" (33-54%),
+   "NEXTSAMPA" (55% em diante) e a cena apaga (88-100%).
+   Sem animação, o letreiro mostra só "NEXTSAMPA". */
+.ta-sign-a,
+.ta-sign-b {
+  opacity: 0;
+}
 @media (min-width: 1536px) and (prefers-reduced-motion: no-preference) {
-  .ta-train {
+  .ta-approach {
     transform-box: view-box;
-    transform-origin: 320px 380px;
-    animation: ta-arrive 6s ease-in-out infinite alternate;
+    transform-origin: 320px 318px;
+    animation: ta-approach 14s infinite;
   }
-  .ta-lamp {
-    animation: ta-glow 2.6s ease-in-out infinite;
+  .ta-sign-a {
+    animation: ta-sign-a 14s infinite;
   }
-  .ta-beam {
+  .ta-sign-b {
+    animation: ta-sign-b 14s infinite;
+  }
+  .ta-sign-c {
+    animation: ta-sign-c 14s infinite;
+  }
+  .ta-sign-halo {
+    animation: ta-sign-halo 14s infinite;
+  }
+  .ta-lamp,
+  .ta-beam,
+  .ta-led-brow {
     animation: ta-glow 2.6s ease-in-out infinite;
   }
   .ta-sleepers {
-    animation: ta-run 0.7s linear infinite;
+    animation: ta-run 14s infinite;
   }
   .ta-ceiling,
   .ta-panel {
@@ -452,16 +470,44 @@ a.card:active {
     animation: ta-pulse 2s ease-in-out infinite;
   }
 }
-@keyframes ta-arrive {
-  from { transform: translateY(2px) scale(0.975); }
-  to { transform: translateY(-2px) scale(1); }
+@keyframes ta-approach {
+  0% { transform: translateY(-6px) scale(0.42); opacity: 0; animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1); }
+  7% { opacity: 1; }
+  30% { transform: translateY(0) scale(1); animation-timing-function: ease-out; }
+  33% { transform: translateY(2.5px) scale(1.006); animation-timing-function: ease-in-out; }
+  37% { transform: translateY(0) scale(1); }
+  88% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 0; }
+}
+/* Dormentes: correm rápido na chegada e param junto com o trem
+   (400 = 20 períodos do tracejado, então o recomeço não dá salto). */
+@keyframes ta-run {
+  0% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1); }
+  30%, 100% { stroke-dashoffset: -400; }
+}
+@keyframes ta-sign-a {
+  0%, 29% { opacity: 1; }
+  32%, 100% { opacity: 0; }
+}
+@keyframes ta-sign-b {
+  0%, 33% { opacity: 0; }
+  36%, 42% { opacity: 1; }
+  44% { opacity: 0.15; }
+  46%, 52% { opacity: 1; }
+  54%, 100% { opacity: 0; }
+}
+@keyframes ta-sign-c {
+  0%, 55% { opacity: 0; }
+  58%, 100% { opacity: 1; }
+}
+@keyframes ta-sign-halo {
+  0%, 55% { opacity: 0.12; }
+  60% { opacity: 0.55; }
+  70%, 100% { opacity: 0.3; }
 }
 @keyframes ta-glow {
   0%, 100% { opacity: 0.75; }
   50% { opacity: 1; }
-}
-@keyframes ta-run {
-  to { stroke-dashoffset: -20; }
 }
 @keyframes ta-blink {
   0%, 100% { filter: brightness(1); }
