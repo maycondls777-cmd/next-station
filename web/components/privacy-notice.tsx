@@ -1,25 +1,19 @@
 "use client";
 
-import { ShieldCheck, Star, X } from "lucide-react";
-import Link from "next/link";
+import { Star, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { CONSENT_EVENT, readConsent, saveConsent, sendRating, trackEvent, type Consent } from "@/lib/consent";
+import { CONSENT_EVENT, readConsent, saveConsent, sendRating, type Consent } from "@/lib/consent";
 import { LAST_PROMPT_KEY, readNumber, shouldPrompt, USED_KEY, writeNumber } from "@/lib/feedback-prompt";
 
 const TICK_MS = 15_000;
 type Step = "nota" | "obrigado";
 
-/**
- * Pedido de avaliação: aparece depois de 5 minutos de uso, no máximo a cada
- * 5 dias. Na primeira vez também pergunta sobre a contagem anônima de visitas;
- * nada é contado antes do "Ok".
- */
+/** Pedido de avaliação: aparece depois de 5 minutos de uso, no máximo a cada 5 dias. */
 export function PrivacyNotice() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("nota");
   const [score, setScore] = useState(0);
   const [hover, setHover] = useState(0);
-  const [askConsent, setAskConsent] = useState(false);
 
   useEffect(() => {
     let last = Date.now();
@@ -33,7 +27,6 @@ export function PrivacyNotice() {
       if (shouldPrompt(used, readNumber(LAST_PROMPT_KEY), now)) {
         writeNumber(LAST_PROMPT_KEY, now);
         writeNumber(USED_KEY, 0);
-        setAskConsent(readConsent() === null);
         setStep("nota");
         setScore(0);
         setOpen(true);
@@ -53,20 +46,12 @@ export function PrivacyNotice() {
     };
   }, []);
 
+  // Depois da nota: agradece e fecha sozinho.
   useEffect(() => {
-    const update = () => {
-      if (readConsent() !== null) setAskConsent(false);
-    };
-    window.addEventListener(CONSENT_EVENT, update);
-    return () => window.removeEventListener(CONSENT_EVENT, update);
-  }, []);
-
-  // Depois da nota, sem nada a perguntar: fecha sozinho.
-  useEffect(() => {
-    if (!open || step !== "obrigado" || askConsent) return;
+    if (!open || step !== "obrigado") return;
     const id = window.setTimeout(() => setOpen(false), 2500);
     return () => window.clearTimeout(id);
-  }, [open, step, askConsent]);
+  }, [open, step]);
 
   if (!open) return null;
 
@@ -132,31 +117,17 @@ export function PrivacyNotice() {
         </div>
       ) : (
         <div className="space-y-3 pr-6" aria-live="polite">
-          <p id="avaliacao-titulo" className="font-semibold text-ink">
+          <p id="avaliacao-titulo" className="flex items-center gap-2 font-semibold text-ink">
+            <Star className="size-4 fill-[#ffc531] text-[#ffc531]" aria-hidden="true" />
             Obrigado pela nota!
           </p>
-          {askConsent && (
-            <>
-              <p className="flex gap-2 leading-relaxed text-ink-2">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-2" aria-hidden="true" />
-                <span>
-                  Podemos também contar suas visitas de forma anônima? Sem cookies, sem guardar seu IP e sem seguir você
-                  entre dias.{" "}
-                  <Link href="/privacidade" className="font-medium text-brand-2 underline-offset-2 hover:underline">
-                    Política de privacidade
-                  </Link>
-                </span>
-              </p>
-              <ConsentButtons onChoose={() => setOpen(false)} />
-            </>
-          )}
         </div>
       )}
     </div>
   );
 }
 
-/** Botões de escolha; também usados na página /privacidade para mudar de ideia. */
+/** Botões de escolha da página /privacidade. */
 export function ConsentButtons({ showCurrent = false, onChoose }: { showCurrent?: boolean; onChoose?: () => void }) {
   const [current, setCurrent] = useState<Consent | null>(null);
   useEffect(() => {
@@ -168,7 +139,6 @@ export function ConsentButtons({ showCurrent = false, onChoose }: { showCurrent?
 
   const choose = (value: Consent) => {
     saveConsent(value);
-    if (value === "aceito") trackEvent("privacidade_aceita");
     onChoose?.();
   };
 
@@ -178,7 +148,7 @@ export function ConsentButtons({ showCurrent = false, onChoose }: { showCurrent?
         <p className="text-sm text-ink-2" aria-live="polite">
           Sua escolha neste aparelho:{" "}
           <span className="font-medium text-ink">
-            {current === "aceito" ? "contagem anônima aceita" : current === "recusado" ? "contagem recusada" : "ainda não escolhida"}
+            {current === "recusado" ? "suas visitas não são contadas" : "suas visitas entram na contagem anônima"}
           </span>
           .
         </p>
@@ -187,10 +157,10 @@ export function ConsentButtons({ showCurrent = false, onChoose }: { showCurrent?
         <button
           type="button"
           onClick={() => choose("aceito")}
-          aria-pressed={showCurrent ? current === "aceito" : undefined}
+          aria-pressed={showCurrent ? current !== "recusado" : undefined}
           className="h-9 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-2"
         >
-          Ok, aceito
+          Contar minhas visitas
         </button>
         <button
           type="button"
@@ -198,7 +168,7 @@ export function ConsentButtons({ showCurrent = false, onChoose }: { showCurrent?
           aria-pressed={showCurrent ? current === "recusado" : undefined}
           className="h-9 rounded-lg border border-rule px-4 text-sm font-medium text-ink hover:bg-surface-2"
         >
-          Não, obrigado
+          Não contar minhas visitas
         </button>
       </div>
     </div>

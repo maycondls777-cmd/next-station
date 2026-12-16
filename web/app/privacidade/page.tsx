@@ -7,7 +7,7 @@ import { REPORT_EMAIL } from "@/lib/contact";
 export const metadata: Metadata = {
   title: "Privacidade",
   description:
-    "O que o Nextsampa guarda e o que não guarda: contagem anônima de visitas só com seu aceite, sem cookies, sem conta e sem guardar seu IP.",
+    "O que o Nextsampa guarda e o que não guarda: contagem anônima de visitas, sem cookies, sem conta e sem guardar seu IP.",
   alternates: { canonical: "/privacidade" },
 };
 
@@ -38,12 +38,12 @@ export default function PrivacyPage() {
           <div className="card space-y-3 p-5">
             <h2 className="text-base font-semibold text-strong">Contagem anônima de visitas</h2>
             <p className="text-sm leading-relaxed text-ink-2">
-              Só contamos visitas se você aceitar. Você pode mudar de ideia a qualquer momento por aqui.
+              A contagem de visitas é anônima. Se preferir ficar de fora, é só escolher aqui; vale para este aparelho.
             </p>
             <ConsentButtons showCurrent />
           </div>
 
-          <Section id="visitas" title="1. Contagem de visitas (só com seu aceite)">
+          <Section id="visitas" title="1. Contagem anônima de visitas">
             <p>
               Para saber quantas pessoas usam o site, registramos cada página aberta: o endereço da página (por exemplo,{" "}
               <code>/rede</code>), o dia e, na primeira página, o site de onde você veio (por exemplo, instagram.com).
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
               também só em totais por dia.
             </p>
             <p>
-              Não contamos nada se você recusar, se ainda não escolheu, ou se o seu navegador pede para não ser rastreado (Do Not
+              Não contamos nada se você escolher &ldquo;Não contar minhas visitas&rdquo; ou se o seu navegador pede para não ser rastreado (Do Not
               Track ou Global Privacy Control).
             </p>
           </Section>

@@ -1,7 +1,8 @@
 import type { UsageEvent } from "@/lib/usage-events";
 
-// Escolha da pessoa sobre a contagem anônima de uso (aviso de privacidade).
-// Guardada só no navegador; sem escolha ou com "recusado", nada é enviado.
+// Escolha da pessoa sobre a contagem anônima de uso. A contagem é anônima
+// (sem cookies, sem guardar IP) e vale por padrão; quem marcar "recusado" em
+// /privacidade, ou pedir Do Not Track / Global Privacy Control, não é contado.
 
 export const CONSENT_KEY = "nextsampa:privacidade";
 export const CONSENT_EVENT = "nextsampa:privacidade";
@@ -25,19 +26,19 @@ export function saveConsent(value: Consent) {
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: value }));
 }
 
-/** Só no site publicado e com aceite; respeita Do Not Track e Global Privacy Control. */
+/** Só no site publicado e sem recusa; respeita Do Not Track e Global Privacy Control. */
 export function canTrack(): boolean {
   if (!isLiveSite()) return false;
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
   if (nav.doNotTrack === "1" || nav.globalPrivacyControl) return false;
-  return readConsent() === "aceito";
+  return readConsent() !== "recusado";
 }
 
 function isLiveSite(): boolean {
   return typeof window !== "undefined" && /(^|\.)nextsampa\.online$/.test(window.location.hostname);
 }
 
-/** Conta um evento (só totais por dia), se a pessoa aceitou. */
+/** Conta um evento (só totais por dia), se a pessoa não recusou. */
 export function trackEvent(name: UsageEvent) {
   if (!canTrack()) return;
   postEvent(name);
