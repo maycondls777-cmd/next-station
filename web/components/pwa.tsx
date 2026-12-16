@@ -2,6 +2,7 @@
 
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/consent";
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -25,7 +26,10 @@ export function InstallButton() {
       e.preventDefault();
       setPrompt(e as InstallPromptEvent);
     };
-    const onInstalled = () => setPrompt(null);
+    const onInstalled = () => {
+      setPrompt(null);
+      trackEvent("app_instalado");
+    };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
@@ -38,8 +42,10 @@ export function InstallButton() {
     <button
       type="button"
       onClick={async () => {
+        trackEvent("instalar_toque");
         await prompt.prompt();
-        await prompt.userChoice;
+        const choice = await prompt.userChoice;
+        if (choice.outcome === "accepted") trackEvent("instalar_aceito");
         setPrompt(null);
       }}
       className="inline-flex h-9 items-center gap-2 rounded-lg border border-rule px-3 text-sm font-medium text-ink hover:bg-surface-2"

@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { PageView } from "@/components/page-view";
+import { PrivacyNotice } from "@/components/privacy-notice";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
@@ -71,6 +73,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <br />
                 CNPJ 67.638.459/0001-96
               </p>
+              <p>
+                <Link href="/privacidade" className="text-ink underline-offset-2 hover:underline">
+                  Privacidade
+                </Link>
+              </p>
               <InstallButton />
             </div>
             <div className="space-y-2">
@@ -103,6 +110,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AgendaPopup />
         <BottomNav />
         <ServiceWorkerRegister />
+        <PageView />
+        <PrivacyNotice />
       </body>
     </html>
   );

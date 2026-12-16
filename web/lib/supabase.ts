@@ -22,7 +22,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new Error(`Supabase ${path.split("?")[0]} respondeu HTTP ${response.status}: ${await response.text()}`);
   }
-  return (await response.json()) as T;
+  // Funções que não devolvem nada (returns void) respondem sem corpo.
+  const text = await response.text();
+  return (text ? JSON.parse(text) : null) as T;
 }
 
 /** GET em uma tabela ou view, com a query do PostgREST. */

@@ -15,6 +15,7 @@ export interface Limit {
 export const LIMITS = {
   routeSearch: { max: 60, windowMs: 60_000 },
   stationSearch: { max: 120, windowMs: 60_000 },
+  pageView: { max: 30, windowMs: 60_000 },
 } satisfies Record<string, Limit>;
 
 const MAX_KEYS = 10_000;
