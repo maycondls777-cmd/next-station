@@ -15,6 +15,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { AgendaPopup } from "@/components/agenda-popup";
 import { DonateButton, WelcomeDialog } from "@/components/support";
 import { SupportNudge } from "@/components/support-nudge";
+import { TributeBanner } from "@/components/tribute-banner";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-white">
           Pular para o conteúdo
         </a>
+        <TributeBanner />
         <header className="sticky top-0 z-40 border-b border-rule bg-surface/92 backdrop-blur-xl backdrop-saturate-150">
           <div className="relative mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4">
             <Link href="/" aria-label="NextSampa, início" className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-focus">

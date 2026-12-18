@@ -4,6 +4,7 @@ import { Heart, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { trackEvent } from "@/lib/consent";
 import { claimSlot, releaseSlot } from "@/lib/prompt-slot";
+import { tributeActive } from "@/lib/tribute";
 import { NUDGE_DELAY_MS, NUDGE_KEY, nudgeDue } from "@/lib/support-nudge";
 import { PixBox, SEEN_KEY } from "./support";
 
@@ -46,6 +47,8 @@ export function SupportNudge() {
       if (document.visibilityState === "visible") visibleMs += Math.min(now - last, 10_000);
       last = now;
       if (visibleMs < NUDGE_DELAY_MS || !nudgeDue(read(NUDGE_KEY), now)) return;
+      // Sem pedido de apoio enquanto a mensagem de pesar estiver no ar.
+      if (tributeActive(now)) return;
       if (document.querySelector("dialog[open]") || !navigator.onLine || !claimSlot(SLOT)) return;
       write(NUDGE_KEY, `visto:${now}`);
       trackEvent("apoio_aviso");
