@@ -8,7 +8,9 @@ import type { LiveLine, Network } from "@/lib/network";
 import { LineLegend } from "./line-legend";
 import type { MapHandle, MapRoute } from "./network-map";
 
-const HOME = { center: SP_CENTER, zoom: 10.4, pitch: 52, bearing: -14 };
+const HOME_3D = { center: SP_CENTER, zoom: 10.4, pitch: 52, bearing: -14 };
+/** Modo "Ruas": visto de cima, sem inclinar nem girar. */
+const HOME_FLAT = { center: SP_CENTER, zoom: 11, pitch: 0, bearing: 0 };
 const OK = "#2fd06a";
 const PROBLEM = "#ff5c5f";
 const NEUTRAL_FILL = "#0b1530";
@@ -29,6 +31,7 @@ export default function NetworkMap3D({
   selectedId,
   onSelect,
   route = null,
+  flat = false,
   ref,
 }: {
   network: Network;
@@ -37,8 +40,11 @@ export default function NetworkMap3D({
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   route?: MapRoute | null;
+  /** Modo "Ruas": mapa plano, com nomes das ruas. Fixo durante a vida do mapa. */
+  flat?: boolean;
   ref?: Ref<MapHandle>;
 }) {
+  const HOME = flat ? HOME_FLAT : HOME_3D;
   const wrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [ready, setReady] = useState(false);
@@ -70,12 +76,15 @@ export default function NetworkMap3D({
           map = new maplibregl.Map({
             container: wrapRef.current,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            style: baseStyle() as any,
+            style: baseStyle({ flat }) as any,
             center: HOME.center,
             zoom: HOME.zoom,
             pitch: HOME.pitch,
-            bearing: reduced ? HOME.bearing : HOME.bearing - 28,
-            maxPitch: 70,
+            bearing: reduced || flat ? HOME.bearing : HOME.bearing - 28,
+            maxPitch: flat ? 0 : 70,
+            dragRotate: !flat,
+            pitchWithRotate: !flat,
+            touchPitch: !flat,
             minZoom: 8.5,
             maxZoom: 18,
             attributionControl: { compact: true },
@@ -91,12 +100,13 @@ export default function NetworkMap3D({
           return;
         }
         mapRef.current = map;
-        map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+        map.addControl(new maplibregl.NavigationControl({ visualizePitch: !flat, showCompass: !flat }), "top-right");
         map.on("error", (e) => {
           // Sem WebGL o MapLibre avisa por aqui; falhas de um mosaico isolado não derrubam o mapa.
           if (String(e.error?.message ?? "").toLowerCase().includes("webgl")) setFailed(true);
         });
 
+        if (flat) map.touchZoomRotate.disableRotation();
         map.on("load", () => {
           if (!map) return;
           const d = dataRef.current;
@@ -246,7 +256,7 @@ export default function NetworkMap3D({
               raf = requestAnimationFrame(tick);
             };
             raf = requestAnimationFrame(tick);
-            map.easeTo({ bearing: HOME.bearing, duration: 2600 });
+            if (!flat) map.easeTo({ bearing: HOME.bearing, duration: 2600 });
           }
           setReady(true);
         });
@@ -259,6 +269,8 @@ export default function NetworkMap3D({
       map?.remove();
       mapRef.current = null;
     };
+    // O mapa nasce uma vez; trocar entre "Ruas" e "3D" remonta o componente (key).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Situação ao vivo, linhas escolhidas e estação selecionada.
@@ -301,20 +313,20 @@ export default function NetworkMap3D({
       return {
         focusStation: (id: string) => {
           const s = network.stations[id];
-          if (s) move({ center: [s.lon, s.lat], zoom: 15.2, pitch: 62 });
+          if (s) move({ center: [s.lon, s.lat], zoom: flat ? 16 : 15.2, pitch: flat ? 0 : 62 });
         },
         focusStations: fit,
         focusLine: (id: number) => fit(network.lines.find((l) => l.id === id)?.stations ?? []),
         reset: () => move(HOME),
       };
     },
-    [network],
+    [network, HOME, flat],
   );
 
   if (failed) {
     return (
       <div className="grid h-full place-items-center p-6 text-center text-sm text-ink-2">
-        O mapa 3D não abriu neste aparelho (ele precisa de WebGL). Use o mapa Esquemático ou o Geográfico.
+        Este mapa não abriu neste aparelho (ele precisa de WebGL). Use o mapa Esquemático ou o Geográfico.
       </div>
     );
   }

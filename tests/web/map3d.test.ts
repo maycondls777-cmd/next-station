@@ -56,3 +56,17 @@ describe("mapa 3D", () => {
     expect(json).toContain("colaboradores do OpenStreetMap");
   });
 });
+
+describe("estilo do modo Ruas", () => {
+  it("troca prédios em relevo por prédios planos e mostra nomes das ruas", () => {
+    const ids = (st: Record<string, unknown>) => (st.layers as { id: string; type: string }[]).map((l) => l.id);
+    const flat = baseStyle({ flat: true });
+    expect(ids(flat)).toContain("road-names");
+    expect(ids(flat)).toContain("buildings");
+    expect(ids(flat)).not.toContain("buildings-3d");
+    expect((flat.layers as { type: string }[]).some((l) => l.type === "fill-extrusion")).toBe(false);
+    expect(ids(baseStyle())).toContain("buildings-3d");
+    expect(ids(baseStyle())).not.toContain("road-names");
+  });
+});
+

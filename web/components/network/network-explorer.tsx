@@ -19,7 +19,7 @@ const NetworkMap3D = dynamic(() => import("./network-map-3d"), {
   loading: () => <div className="grid h-full place-items-center text-sm text-ink-2">Carregando mapa 3D…</div>,
 });
 
-type ViewMode = MapMode | "3d";
+type ViewMode = MapMode | "ruas" | "3d";
 
 /**
  * Explorador da rede metropolitana.
@@ -124,8 +124,10 @@ export function NetworkExplorer({
     <div className="relative h-full">
       <ModeToggle mode={mode} onChange={setMode} />
       {compact && <NetworkSummary live={live} total={network.lines.length} />}
-      {mode === "3d" ? (
+      {mode === "3d" || mode === "ruas" ? (
         <NetworkMap3D
+          key={mode}
+          flat={mode === "ruas"}
           network={network}
           live={live}
           activeLines={activeLines}
@@ -256,6 +258,7 @@ export function NetworkExplorer({
 const MODE_TITLE: Record<ViewMode, string> = {
   schematic: "Diagrama: centro ampliado, pontas comprimidas",
   geographic: "Posições reais, em escala",
+  ruas: "Mapa com ruas e nomes, visto de cima",
   "3d": "Mapa 3D com ruas e prédios, posições reais",
 };
 
@@ -263,6 +266,7 @@ function ModeToggle({ mode, onChange }: { mode: ViewMode; onChange: (m: ViewMode
   const opts: [ViewMode, string][] = [
     ["schematic", "Esquemático"],
     ["geographic", "Geográfico"],
+    ["ruas", "Ruas"],
     ["3d", "3D"],
   ];
   return (

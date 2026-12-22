@@ -128,9 +128,13 @@ const C = {
 const isLine = ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false];
 const isPolygon = ["match", ["geometry-type"], ["Polygon", "MultiPolygon"], true, false];
 
-/** Estilo do mapa de fundo, sobre o mapa vetorial (OpenMapTiles) do OpenFreeMap. */
-export function baseStyle(): Record<string, unknown> {
-  return {
+/**
+ * Estilo do mapa de fundo, sobre o mapa vetorial (OpenMapTiles) do OpenFreeMap.
+ * `flat`: modo "Ruas", visto de cima: prédios planos e nomes das ruas, em
+ * vez dos prédios em relevo do 3D.
+ */
+export function baseStyle({ flat = false }: { flat?: boolean } = {}): Record<string, unknown> {
+  const style = {
     version: 8,
     glyphs: `${MAP_TILES_ORIGIN}/fonts/{fontstack}/{range}.pbf`,
     sources: {
@@ -271,6 +275,40 @@ export function baseStyle(): Record<string, unknown> {
       },
     ],
   };
+  if (!flat) return style;
+  const layers: Record<string, unknown>[] = style.layers.filter((l) => l.id !== "buildings-3d");
+  const at = layers.findIndex((l) => l.id === "place-suburb");
+  layers.splice(
+    at,
+    0,
+    {
+      id: "buildings",
+      type: "fill",
+      source: "openmaptiles",
+      "source-layer": "building",
+      minzoom: 14,
+      filter: isPolygon,
+      paint: { "fill-color": C.building, "fill-outline-color": C.buildingTop, "fill-opacity": 0.75 },
+    },
+    {
+      id: "road-names",
+      type: "symbol",
+      source: "openmaptiles",
+      "source-layer": "transportation_name",
+      minzoom: 13,
+      filter: isLine,
+      layout: {
+        "symbol-placement": "line",
+        "text-field": ["coalesce", ["get", "name:pt"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10, 17, 13],
+        "text-max-angle": 30,
+        "symbol-spacing": 280,
+      },
+      paint: { "text-color": "#9fb1da", "text-halo-color": C.labelHalo, "text-halo-width": 1.4 },
+    },
+  );
+  return { ...style, layers };
 }
 
 /** Trajeto planejado: trechos de trem (cor da linha) e trechos a pé. */
