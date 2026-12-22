@@ -425,8 +425,8 @@ a.card:active {
   background-clip: padding-box;
 }
 
-/* Animação da ilustração do trem (página inicial). Só em telas largas, onde
-   ela aparece, e só para quem não pediu menos movimento. Ciclo de 14 s:
+/* Animação da ilustração do trem (página inicial), em todas as telas, só
+   para quem não pediu menos movimento e pausada fora da vista. Ciclo de 14 s:
    chegada (0-30%), freada (30-36%), letreiro "PRÓXIMA PARADA" (33-54%),
    "NEXTSAMPA" (55% em diante) e a cena apaga (88-100%).
    Sem animação, o letreiro mostra só "NEXTSAMPA". */
@@ -434,7 +434,7 @@ a.card:active {
 .ta-sign-b {
   opacity: 0;
 }
-@media (min-width: 1536px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .ta-approach {
     transform-box: view-box;
     transform-origin: 320px 318px;
@@ -469,6 +469,9 @@ a.card:active {
     transform-origin: center;
     animation: ta-pulse 2s ease-in-out infinite;
   }
+}
+.ta-stage[data-paused] * {
+  animation-play-state: paused !important;
 }
 @keyframes ta-approach {
   0% { transform: translateY(-6px) scale(0.42); opacity: 0; animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1); }

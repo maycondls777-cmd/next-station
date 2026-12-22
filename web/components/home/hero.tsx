@@ -10,6 +10,7 @@ import type { CollectorHealth, CurrentLine } from "@/lib/types";
 import type { networkHeadline } from "./network-headline";
 import { QuickLinks } from "./quick-links";
 import { TrainArt } from "./train-art";
+import { TrainArtStage } from "./train-art-stage";
 
 type NetLine = { id: number; name: string; color: string };
 
@@ -85,13 +86,18 @@ export function HomeHero({
               <CollectorHealthNote health={health} />
             </div>
           </div>
+
+          {/* Ilustração em telas menores: um quadro largo abaixo das linhas. */}
+          <TrainArtStage className="pointer-events-none relative -mx-4 aspect-[16/10] max-h-80 overflow-hidden sm:mx-0 sm:rounded-2xl sm:ring-1 sm:ring-white/5 2xl:hidden">
+            <TrainArt idPrefix="m-" crop className="h-full w-full" />
+          </TrainArtStage>
         </div>
 
         {/* Ilustração: só em telas bem largas, entre o título e o "quando ir". */}
         <div className="pointer-events-none relative hidden 2xl:block" aria-hidden="true">
-          <div className="absolute -inset-x-16 -top-10 bottom-0">
-            <TrainArt className="h-full w-full" />
-          </div>
+          <TrainArtStage className="absolute -inset-x-16 -top-10 bottom-0">
+            <TrainArt idPrefix="d-" className="h-full w-full" />
+          </TrainArtStage>
         </div>
 
         <div className="relative z-10 self-start rounded-2xl bg-[#0b1838]/85 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)] ring-1 ring-white/5 backdrop-blur-md">
