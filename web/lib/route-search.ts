@@ -51,6 +51,8 @@ export interface RouteSearchLine {
   status: string | null;
   disruption: boolean;
   unknown: boolean;
+  /** Texto oficial da ocorrência, quando a linha tem falha em andamento. */
+  detail: string | null;
 }
 
 export interface RouteSearchStep {
@@ -114,6 +116,7 @@ export function describePlan(
       status: c?.label ?? null,
       disruption: c?.disruption ?? false,
       unknown: !c || c.unknown,
+      detail: c?.detail ?? null,
     };
   };
 
@@ -138,7 +141,10 @@ export function describePlan(
     const lines = r.lines.filter((id, i, all) => all.indexOf(id) === i).map(lineInfo);
     const warnings: string[] = [];
     for (const l of lines) {
-      if (l.disruption) warnings.push(`${l.name}: ${l.status ?? "ocorrência em andamento"}.`);
+      if (l.disruption) {
+        const base = `${l.name}: ${l.status ?? "ocorrência em andamento"}.`;
+        warnings.push(l.detail ? `${base} ${l.detail.replace(/\s+([,.;])/g, "$1").trim()}` : base);
+      }
     }
     const unknown = lines.filter((l) => l.unknown).map((l) => l.name);
     if (unknown.length) warnings.push(`Sem situação oficial agora: ${unknown.join(", ")}.`);

@@ -49,6 +49,7 @@ export function toCondition(line: CurrentLine): LineCondition {
     disruption: !unknown && line.is_disruption,
     label: unknown ? null : line.status_label,
     unknown,
+    detail: unknown || !line.is_disruption ? null : (line.detail_text ?? null),
   };
 }
 

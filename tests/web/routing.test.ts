@@ -124,6 +124,15 @@ describe("situação ao vivo", () => {
     expect(plan.routes.some((r) => !r.lines.includes(1) && r.labels.includes("Evita linhas com ocorrência"))).toBe(true);
   });
 
+  it("sem caminho que desvie, a opção pela linha com ocorrência não leva o rótulo de evitar", () => {
+    const partial = { usable: true, factor: 2, disruption: true, label: "Operação parcial", unknown: false };
+    // F -> G só existe pela linha 2.
+    const plan = planRoutes(network, "F", "G", { conditions: all({ 2: partial }) });
+    expect(plan.routes).toHaveLength(1);
+    expect(plan.routes[0].affectedLines).toEqual([2]);
+    expect(plan.routes[0].labels).not.toContain("Evita linhas com ocorrência");
+  });
+
   it("linha sem situação oficial é marcada como desconhecida", () => {
     const conditions = all();
     delete conditions[3];

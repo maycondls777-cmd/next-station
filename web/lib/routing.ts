@@ -52,6 +52,8 @@ export interface LineCondition {
   label: string | null;
   /** Leitura velha ou inexistente: sem informação oficial. */
   unknown: boolean;
+  /** Texto oficial da ocorrência (ex.: trecho interrompido), se houver. */
+  detail?: string | null;
 }
 
 export type RoutePreference = "fastest" | "fewer_transfers" | "avoid_issues";
@@ -388,6 +390,12 @@ export function planRoutes(
   const found: PlannedRoute[] = [];
   const addRoute = (r: RouteResult | null, label: string) => {
     if (!r) return;
+    const affectedLines = r.lines.filter((id, i, all) => conditions[id]?.disruption && all.indexOf(id) === i);
+    // Uma opção que ainda passa por linha com ocorrência não "evita" nada:
+    // sem esse rótulo (e sem entrar como opção nova só por ele).
+    if (label === ROUTE_PREFERENCES.avoid_issues && affectedLines.length > 0) {
+      return;
+    }
     const existing = found.find((f) => signature(f) === signature(r));
     if (existing) {
       // "Alternativa" que repete uma opção não acrescenta nada.
@@ -397,7 +405,7 @@ export function planRoutes(
     found.push({
       ...r,
       labels: [label],
-      affectedLines: r.lines.filter((id, i, all) => conditions[id]?.disruption && all.indexOf(id) === i),
+      affectedLines,
       unknownLines: r.lines.filter((id, i, all) => (!conditions[id] || conditions[id].unknown) && all.indexOf(id) === i),
     });
   };

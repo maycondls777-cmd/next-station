@@ -50,6 +50,13 @@ describe("parseRouteSearch", () => {
 describe("describePlan", () => {
   const walks = [{ from: "d", to: "e", seconds: 240 }];
 
+  it("o aviso da linha com ocorrência traz o texto oficial do trecho", () => {
+    const withDetail = { ...conditions, 2: { ...conditions[2], detail: "Circulação interrompida entre C e D ." } };
+    const plan = planRoutes(network, "a", "f", { conditions: withDetail, walks });
+    const out = describePlan(plan, { origin: "a", destination: "f", preference: "fastest" }, network, withDetail);
+    expect(out.options[0].warnings).toContain("Linha 2: Velocidade reduzida. Circulação interrompida entre C e D.");
+  });
+
   it("monta os passos na ordem do trajeto, com nomes e avisos", () => {
     const input = { origin: "a", destination: "f", preference: "fastest" as const };
     const plan = planRoutes(network, "a", "f", { conditions, walks });
